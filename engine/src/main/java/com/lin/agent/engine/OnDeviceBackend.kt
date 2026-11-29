@@ -89,6 +89,18 @@ class OnDeviceBackend(
   /** Whether the loaded engine has its picture encoder. See [ensureLoaded]. */
   @Volatile private var loadedWithPictures = false
 
+  /**
+   * How long the last load took, in milliseconds, or zero if nothing has been loaded since this
+   * was last read.
+   *
+   * Read-and-clear, because what it answers is "did this turn wait for a load, and how long":
+   * a turn that found the weights already in memory must report nothing rather than the load
+   * somebody else paid for ten minutes ago.
+   */
+  fun takeLoadMillis(): Long = lastLoadMs.getAndSet(0)
+
+  private val lastLoadMs = java.util.concurrent.atomic.AtomicLong(0)
+
   override val capabilities =
     BackendCapabilities(
       supportsTools = true,
@@ -203,11 +215,14 @@ class OnDeviceBackend(
     // first attempt failing is ordinary - see DeviceChoice.acceleratorChain - so it is logged
     // rather than shown, and only an exhausted chain becomes an error in the conversation.
     var lastFailure: String? = null
+    val startedAt = android.os.SystemClock.elapsedRealtime()
     for (attempt in accelerators) {
       val failure = tryLoad(attempt, withPictures)
       if (failure == null) {
         activeAccelerator = attempt
         loadedWithPictures = withPictures
+        lastLoadMs.set(android.os.SystemClock.elapsedRealtime() - startedAt)
+        Log.i(TAG, "Loaded $modelPath on $attempt in ${lastLoadMs.get()} ms, pictures=$withPictures")
         return null
       }
       Log.w(TAG, "Could not load $modelPath on $attempt: $failure")

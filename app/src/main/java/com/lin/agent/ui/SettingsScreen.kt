@@ -2310,6 +2310,24 @@ private fun ColumnScope.DataTab(
 ) {
   NotesSection(state, viewModel)
 
+  Section(R.string.settings_timing, summary = onOff(state.showTiming)) {
+    Text(
+      stringResource(R.string.settings_timing_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    LinCard(Modifier.fillMaxWidth()) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(stringResource(R.string.settings_timing_show), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = state.showTiming, onCheckedChange = viewModel::setShowTiming)
+      }
+    }
+  }
+
   AboutSection(viewModel)
 
   Section(R.string.settings_memory_heading, open = true) {
