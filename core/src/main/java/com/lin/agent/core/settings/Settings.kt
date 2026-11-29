@@ -334,6 +334,14 @@ class SettingsRepository(private val context: Context) {
   suspend fun setNotesToSelf(value: Boolean) = write(NOTES_TO_SELF, value)
 
   /**
+   * How the app is laid out: "instrument" (a dial is home) or "foundry" (the conversation is).
+   * Stored as the id; anything unknown reads as the default, see [com.lin.agent.core.layout.AppLayout].
+   */
+  val layout: Flow<String> = read(LAYOUT, "")
+
+  suspend fun setLayout(value: String) = write(LAYOUT, value)
+
+  /**
    * Cloudflare's account id and a Browser Run API token, for reading and capturing pages in
    * Cloudflare's Kitesurf browser. Both optional; with both set, Lin falls back to it for pages
    * it cannot read itself. See [com.lin.agent.core.web.Kitesurf].
@@ -701,6 +709,7 @@ class SettingsRepository(private val context: Context) {
     val HF_TOKEN = stringPreferencesKey("hf_token")
     val NOTES_FOLDER = stringPreferencesKey("notes_folder")
     val NOTES_TO_SELF = booleanPreferencesKey("notes_to_self")
+    val LAYOUT = stringPreferencesKey("layout")
     val CLOUDFLARE_ACCOUNT = stringPreferencesKey("cloudflare_account")
     val CLOUDFLARE_TOKEN = stringPreferencesKey("cloudflare_token")
     val WEB_IMAGES = booleanPreferencesKey("web_images")

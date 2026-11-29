@@ -153,6 +153,8 @@ data class SettingsState(
   val notesMessage: String = "",
   /** Whether Lin may write notes of her own into the folder. */
   val notesToSelf: Boolean = true,
+  /** The layout id: "instrument" or "foundry". See [com.lin.agent.core.layout.AppLayout]. */
+  val layout: String = "",
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -279,6 +281,7 @@ constructor(
           tavilyKey = settings.tavilyKey.first(),
           hfToken = settings.hfToken.first(),
           notesToSelf = settings.notesToSelf.first(),
+          layout = settings.layout.first(),
           notesFolder = settings.notesFolder.first(),
           notesLabel = notesLabelFor(settings.notesFolder.first()),
           notesAccess = notesAccessFor(settings.notesFolder.first()),
@@ -773,6 +776,11 @@ constructor(
       settings.setNotesFolder(tree.toString())
       refreshNotes()
     }
+  }
+
+  fun setLayout(layout: com.lin.agent.core.layout.AppLayout) {
+    _state.update { it.copy(layout = layout.id) }
+    viewModelScope.launch { settings.setLayout(layout.id) }
   }
 
   fun setNotesToSelf(on: Boolean) {

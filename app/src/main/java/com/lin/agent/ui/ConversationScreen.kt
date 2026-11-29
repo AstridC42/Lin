@@ -157,6 +157,14 @@ import com.lin.agent.core.history.SavedChat
 import com.lin.agent.core.history.When
 import com.lin.agent.core.history.searchChats
 import com.lin.agent.core.history.shortModelName
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import com.lin.agent.core.layout.dialState
+import com.lin.agent.core.layout.AppLayout
 import com.lin.agent.core.history.whenHeading
 import com.lin.agent.core.media.PhotoLibrary
 import com.lin.agent.core.text.Step
@@ -275,15 +283,16 @@ private fun ConversationFrame(
   if (switching) {
     AnswerSwitcher(viewModel = viewModel, onDismiss = { switching = false }, onSettings = { switching = false; onOpenSettings() })
   }
+  val layout by viewModel.layout.collectAsStateWithLifecycle()
+  val instrument = layout == AppLayout.INSTRUMENT
+  val started = state.messages.isNotEmpty() || state.streaming.isNotEmpty()
   Scaffold(
     topBar = {
+      Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
       Row(
-        // statusBarsPadding, because this replaced a TopAppBar: that applied the inset
-        // itself, and a plain Row in the same slot draws under the clock.
-        modifier =
-          Modifier.fillMaxWidth()
-            .statusBarsPadding()
-            .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        // statusBarsPadding on the column, because this replaced a TopAppBar: that applied the
+        // inset itself, and a plain Row in the same slot draws under the clock.
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
       ) {
@@ -295,48 +304,27 @@ private fun ConversationFrame(
         } else {
           Spacer(modifier = Modifier.width(12.dp))
         }
-        Text(
-          stringResource(R.string.app_name),
-          style = MaterialTheme.typography.titleLarge,
-          fontWeight = FontWeight.SemiBold,
-        )
-        // Which model answered, as a short chip beside the name: "gemma-4-12B · server", not
-        // the whole download path. The full name is on the settings screen.
-        Surface(
-          shape = RoundedCornerShape(50),
-          color = MaterialTheme.colorScheme.surfaceContainerHigh,
-          // Tapping it is the quickest way to move between the server and this phone.
-          onClick = { switching = true },
-          modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
-        ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-          ) {
-            // Where the answer comes from, at a glance: green when it is your server, brass when
-            // it is this phone, and nothing when there is no model yet.
-            if (state.backendId.isNotEmpty()) {
-              Box(
-                Modifier.size(8.dp)
-                  .clip(CircleShape)
-                  .background(
-                    if (state.backendId.endsWith("server")) Color(0xFF3DBE86)
-                    else MaterialTheme.colorScheme.secondary
-                  )
-              )
-            }
+        if (instrument && started) {
+          // Over a transcript, the dial in small: what Lin is doing, at a glance, in a word.
+          Spacer(modifier = Modifier.weight(1f))
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Dial(state = dialOf(state), size = 52.dp)
             Text(
-              if (state.backendId.isEmpty()) stringResource(R.string.no_model)
-              else shortModelName(state.backendId),
-              style = MaterialTheme.typography.labelMedium,
+              stateWord(dialOf(state)),
+              style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
             )
           }
+          Spacer(modifier = Modifier.weight(1f))
+        } else {
+          Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+          )
+          Spacer(modifier = Modifier.weight(1f))
         }
-        Spacer(modifier = Modifier.weight(0.001f))
         // Only once there is something to end. On an empty conversation it would do nothing
         // visible, which reads as a broken button.
         if (state.messages.isNotEmpty()) {
@@ -347,6 +335,12 @@ private fun ConversationFrame(
         IconButton(onClick = onOpenSettings) {
           Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.open_settings))
         }
+      }
+      // Where the answers come from, under the header. On the instrument's home it is under the
+      // dial instead, where there is room to say it.
+      if (!instrument || started) {
+        StatusLine(state, onClick = { switching = true }, modifier = Modifier.padding(horizontal = 20.dp))
+      }
       }
     },
     modifier = Modifier.imePadding(),
@@ -371,6 +365,7 @@ private fun ConversationFrame(
         halfHeight = split,
         onGetModel = onGetModel,
         viewModel = viewModel,
+        onSwitch = { switching = true },
       )
     }
   }
@@ -511,10 +506,31 @@ private fun ColumnScope.ConversationBody(
   halfHeight: Boolean = false,
   onGetModel: () -> Unit,
   viewModel: ConversationViewModel,
+  /** Opens the choice between the server and this phone; the panel has no such choice. */
+  onSwitch: () -> Unit = {},
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   var draft by rememberSaveable { mutableStateOf("") }
   val context = LocalContext.current
+  // The dial only where there is room for it: the panel over another app keeps the compact look.
+  val layout by viewModel.layout.collectAsStateWithLifecycle()
+  val instrument = layout == AppLayout.INSTRUMENT && fillHeight
+  // In the instrument layout the text box is summoned rather than always there.
+  var typing by rememberSaveable { mutableStateOf(false) }
+  val micPermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      if (granted) viewModel.startListening()
+    }
+  val toggleMic: () -> Unit = {
+    if (state.listening) viewModel.stopListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+  }
+  val barPhotoPicker =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+      uri?.let {
+        viewModel.attach(it, asPicture = true, context = context)
+        typing = true
+      }
+    }
 
   // "The conversation is over" is what being backgrounded looks like, and onCleared does not
   // run for that - so the digest is triggered from the lifecycle rather than from teardown.
@@ -612,14 +628,24 @@ private fun ColumnScope.ConversationBody(
     // box. Only when there is genuinely nothing: a half-finished turn is not an empty screen.
     if (state.messages.isEmpty() && state.streaming.isEmpty() && state.missingModel == null) {
       item {
-        NothingYet(
-          greeting = greetingFor(java.time.LocalTime.now().hour, state.name),
-          onPick = { viewModel.send(it) },
-        )
+        if (instrument) {
+          InstrumentHome(
+            state = state,
+            onTalk = toggleMic,
+            onPick = { viewModel.send(it) },
+            onSwitch = onSwitch,
+            modifier = Modifier.fillParentMaxHeight(),
+          )
+        } else {
+          NothingYet(
+            greeting = greetingFor(java.time.LocalTime.now().hour, state.name),
+            onPick = { viewModel.send(it) },
+          )
+        }
       }
     }
 
-    itemsIndexed(shown) { index, message -> Said(message, actionsFor(index, message)) }
+    itemsIndexed(shown) { index, message -> Said(message, actionsFor(index, message), plate = instrument) }
 
     // Before the answer, collapsed, and visibly not the answer. Thinking contradicts itself
     // and abandons approaches on the way to being right, so it is offered rather than shown.
@@ -629,7 +655,7 @@ private fun ColumnScope.ConversationBody(
 
     // What Lin did, in one line, before the answer. See Steps.
     if (state.toolRuns.isNotEmpty()) {
-      item { Steps(state.toolRuns) }
+      item { if (instrument) StepsRail(state.toolRuns) else Steps(state.toolRuns) }
     }
 
     // Between sending and the first word there is nothing to look at, and a screen that does not
@@ -645,10 +671,10 @@ private fun ColumnScope.ConversationBody(
     }
 
     if (state.streaming.isNotEmpty()) {
-      item { Said(Message(Message.Role.ASSISTANT, state.streaming)) }
+      item { Said(Message(Message.Role.ASSISTANT, state.streaming), plate = instrument) }
     }
     if (answerAfterSteps) {
-      item { Said(state.messages.last(), actionsFor(state.messages.lastIndex, state.messages.last())) }
+      item { Said(state.messages.last(), actionsFor(state.messages.lastIndex, state.messages.last()), plate = instrument) }
     }
 
     // The pictures themselves, not a description of them. A model that cannot see an image
@@ -819,13 +845,35 @@ private fun ColumnScope.ConversationBody(
   // under the crease, which is where a hand resting on the table reaches.
   if (halfHeight) Spacer(modifier = Modifier.weight(1f))
 
-  Composer(
-    draft = draft,
-    onDraft = { draft = it },
-    state = state,
-    viewModel = viewModel,
-    onSent = { draft = "" },
-  )
+  if (instrument && !typing) {
+    InstrumentBar(
+      state = state,
+      homeEmpty = state.messages.isEmpty() && state.streaming.isEmpty(),
+      onType = { typing = true },
+      onTalk = toggleMic,
+      onStop = viewModel::stop,
+      onPhoto = {
+        barPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+      },
+    )
+  } else {
+    Composer(
+      draft = draft,
+      onDraft = { draft = it },
+      state = state,
+      viewModel = viewModel,
+      onSent = {
+        draft = ""
+        if (instrument) typing = false
+      },
+      brassMic = !instrument,
+      focusOnStart = instrument,
+      // Back to the bar when the box is left empty: it was only ever summoned to type in.
+      onBlur = {
+        if (instrument && draft.isBlank() && state.attached.isEmpty()) typing = false
+      },
+    )
+  }
 }
 
 /**
@@ -922,7 +970,7 @@ private class AnswerActions(
 
 /** One turn. The person gets a bubble; Lin's answer sits on the page beside its mark. */
 @Composable
-private fun Said(message: Message, actions: AnswerActions? = null) {
+private fun Said(message: Message, actions: AnswerActions? = null, plate: Boolean = false) {
   val fromUser = message.role == Message.Role.USER
   // Hebrew or Arabic: Lin's answer is laid out right to left, so it sits on the right with
   // its mark beside it. The person's own bubble stays on the right whatever the language;
@@ -940,7 +988,12 @@ private fun Said(message: Message, actions: AnswerActions? = null) {
       Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 6.dp, bottomStart = 22.dp),
+        // The instrument layout sets the person's words on an engraved plate: squarer, with a
+        // brass edge. The other layout keeps the round bubble.
+        shape =
+          if (plate) RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 4.dp, bottomStart = 12.dp)
+          else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 6.dp, bottomStart = 22.dp),
+        border = if (plate) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
         modifier = Modifier.widthIn(max = 300.dp),
       ) {
         Column {
@@ -1219,8 +1272,17 @@ private fun ColumnScope.Composer(
   state: ConversationState,
   viewModel: ConversationViewModel,
   onSent: () -> Unit,
+  /** The microphone as a brass button with a rim, for the foundry layout. */
+  brassMic: Boolean = false,
+  /** Put the cursor in the box as soon as it appears. */
+  focusOnStart: Boolean = false,
+  /** The box was left. Only called after it had been entered. */
+  onBlur: () -> Unit = {},
 ) {
   val attachContext = LocalContext.current
+  val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+  var hadFocus by remember { mutableStateOf(false) }
+  LaunchedEffect(focusOnStart) { if (focusOnStart) runCatching { focus.requestFocus() } }
   val photoPicker =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
       uri?.let { viewModel.attach(it, asPicture = true, context = attachContext) }
@@ -1320,7 +1382,16 @@ private fun ColumnScope.Composer(
       // open microphone is never ambiguous and never silent-looking.
       value = if (state.listening) state.heard else draft,
       onValueChange = onDraft,
-      modifier = Modifier.weight(1f),
+      modifier =
+        Modifier.weight(1f)
+          .focusRequester(focus)
+          .onFocusChanged {
+            if (it.isFocused) hadFocus = true
+            else if (hadFocus) {
+              hadFocus = false
+              onBlur()
+            }
+          },
       placeholder = {
         Text(stringResource(if (state.listening) R.string.listening else R.string.ask_placeholder))
       },
@@ -1347,10 +1418,19 @@ private fun ColumnScope.Composer(
         else micPermission.launch(Manifest.permission.RECORD_AUDIO)
       },
       shape = CircleShape,
-      color = if (state.listening) MaterialTheme.colorScheme.error else Color.Transparent,
+      color =
+        when {
+          state.listening -> MaterialTheme.colorScheme.error
+          brassMic -> MaterialTheme.colorScheme.primary
+          else -> Color.Transparent
+        },
       contentColor =
-        if (state.listening) MaterialTheme.colorScheme.onError
-        else MaterialTheme.colorScheme.onSurface,
+        when {
+          state.listening -> MaterialTheme.colorScheme.onError
+          brassMic -> MaterialTheme.colorScheme.onPrimary
+          else -> MaterialTheme.colorScheme.onSurface
+        },
+      border = if (brassMic && !state.listening) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.outline) else null,
       modifier = Modifier.size(44.dp),
     ) {
       Box(contentAlignment = Alignment.Center) {
@@ -1874,6 +1954,281 @@ private fun AnswerSwitcher(viewModel: ConversationViewModel, onDismiss: () -> Un
         }
       }
       TextButton(onClick = onSettings) { Text(stringResource(R.string.switch_manage)) }
+    }
+  }
+}
+
+/** What the dial shows for this conversation, right now. */
+private fun dialOf(state: ConversationState) =
+  dialState(
+    listening = state.listening,
+    inProgress = state.inProgress,
+    toolRunning = state.toolRuns.any { it.state == ToolState.RUNNING },
+    failed = state.error.isNotEmpty(),
+    answered = state.messages.lastOrNull()?.role == Message.Role.ASSISTANT,
+  )
+
+/**
+ * Where the answers are coming from, as one line: a verdigris lamp for the server, copper for
+ * this phone, then the model's short name. Tapping it opens the switch between the two.
+ *
+ * Replaces the old chip in the header. The word is there as well as the colour, so the state is
+ * never only a hue.
+ */
+@Composable
+private fun StatusLine(state: ConversationState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  val colors = MaterialTheme.colorScheme
+  val server = state.backendId.endsWith("server")
+  val change = stringResource(R.string.status_switch)
+  Row(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .heightIn(min = 44.dp)
+        .clickable(onClickLabel = change, onClick = onClick),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (state.backendId.isNotEmpty()) {
+      Box(
+        Modifier.size(8.dp)
+          .shadow(if (server) 6.dp else 0.dp, CircleShape, ambientColor = colors.tertiary, spotColor = colors.tertiary)
+          .clip(CircleShape)
+          .background(if (server) colors.tertiary else colors.secondary)
+      )
+    }
+    Text(
+      if (state.backendId.isEmpty()) stringResource(R.string.no_model)
+      else
+        stringResource(if (server) R.string.status_server else R.string.status_phone) +
+          " · " +
+          shortModelName(state.backendId),
+      style = MaterialTheme.typography.labelMedium,
+      color = colors.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Icon(
+      Icons.Filled.KeyboardArrowDown,
+      contentDescription = null,
+      tint = colors.onSurfaceVariant,
+      modifier = Modifier.size(16.dp),
+    )
+  }
+}
+
+/**
+ * The brass microphone: the one big round control in either layout. Becomes a red stop while it
+ * is listening and a brass stop while an answer is being written.
+ */
+@Composable
+private fun BrassMic(size: Dp, state: ConversationState, onTalk: () -> Unit, onStop: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  val stopping = state.inProgress && !state.listening
+  val listening = state.listening
+  val label =
+    stringResource(
+      when {
+        listening -> R.string.stop_listening
+        stopping -> R.string.stop_answer
+        else -> R.string.speak
+      }
+    )
+  Box(
+    modifier = Modifier.size(size + 12.dp).border(2.dp, colors.outline, CircleShape).padding(5.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Surface(
+      onClick = if (stopping) onStop else onTalk,
+      shape = CircleShape,
+      color = if (listening) colors.error else colors.primary,
+      contentColor = if (listening) colors.onError else colors.onPrimary,
+      shadowElevation = 8.dp,
+      modifier = Modifier.size(size).semantics { contentDescription = label },
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        Icon(
+          painterResource(if (listening || stopping) R.drawable.ic_stop else R.drawable.ic_mic),
+          contentDescription = null,
+          modifier = Modifier.size(size * 0.38f),
+        )
+      }
+    }
+  }
+}
+
+/**
+ * The instrument layout's home: a big dial with the microphone at its centre, what Lin is,
+ * and four things she can actually do.
+ */
+@Composable
+private fun InstrumentHome(
+  state: ConversationState,
+  onTalk: () -> Unit,
+  onPick: (String) -> Unit,
+  onSwitch: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  val shortcuts =
+    listOf(
+      Triple(R.string.shortcut_today, R.string.empty_today, rememberVectorPainter(Icons.Filled.DateRange)),
+      Triple(R.string.shortcut_music, R.string.empty_music, rememberVectorPainter(Icons.Filled.PlayArrow)),
+      Triple(R.string.shortcut_torch, R.string.empty_flashlight, painterResource(R.drawable.ic_flashlight)),
+      Triple(R.string.shortcut_missed, R.string.empty_missed, rememberVectorPainter(Icons.Filled.Notifications)),
+    )
+  val tints = listOf(colors.primary, colors.tertiary, colors.secondary, colors.primary)
+  BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    val dial = minOf(280.dp, maxWidth - 40.dp, maxHeight * 0.44f)
+    Column(
+      modifier = Modifier.fillMaxSize(),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.SpaceEvenly,
+    ) {
+      Dial(state = dialOf(state), size = dial) {
+        BrassMic(size = dial * 0.37f, state = state, onTalk = onTalk, onStop = {})
+      }
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+          stateWord(dialOf(state)),
+          style = MaterialTheme.typography.headlineSmall,
+        )
+        StatusLine(state, onClick = onSwitch, modifier = Modifier.width(IntrinsicSize.Max))
+        Text(
+          stringResource(R.string.dial_hint),
+          style = MaterialTheme.typography.bodyMedium,
+          color = colors.onSurfaceVariant,
+        )
+      }
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        shortcuts.forEachIndexed { index, (label, ask, icon) ->
+          val text = stringResource(ask)
+          Column(
+            modifier = Modifier.widthIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).clickable { onPick(text) }.padding(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Surface(
+              shape = CircleShape,
+              color = colors.surfaceContainer,
+              border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+              modifier = Modifier.size(56.dp),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = tints[index], modifier = Modifier.size(22.dp))
+              }
+            }
+            Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * The instrument layout's bottom bar: type, the microphone, a photo. On the home screen the dial
+ * is the microphone, so there is only "Type instead".
+ */
+@Composable
+private fun InstrumentBar(
+  state: ConversationState,
+  homeEmpty: Boolean,
+  onType: () -> Unit,
+  onTalk: () -> Unit,
+  onStop: () -> Unit,
+  onPhoto: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  if (homeEmpty) {
+    Surface(
+      onClick = onType,
+      shape = RoundedCornerShape(28.dp),
+      color = colors.surfaceContainer,
+      border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+      modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 14.dp).heightIn(min = 52.dp),
+    ) {
+      Row(
+        modifier = Modifier.padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Icon(painterResource(R.drawable.ic_keyboard), null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(stringResource(R.string.dial_type_instead), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+      }
+    }
+    return
+  }
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    BarButton(R.drawable.ic_keyboard, R.string.bar_type, onType)
+    BrassMic(size = 60.dp, state = state, onTalk = onTalk, onStop = onStop)
+    BarButton(R.drawable.ic_photo, R.string.bar_photo, onPhoto)
+  }
+}
+
+@Composable
+private fun BarButton(icon: Int, label: Int, onClick: () -> Unit) {
+  Column(
+    modifier = Modifier.width(84.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.Center,
+  ) {
+    Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+    Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+  }
+}
+
+/**
+ * What Lin did, drawn as a rail: a lamp for each step, joined by a line, with the word for what
+ * became of it. Always open, because in this layout the work is part of the answer; tapping a
+ * step shows what the tool itself said.
+ */
+@Composable
+private fun StepsRail(runs: List<ToolRun>) {
+  val colors = MaterialTheme.colorScheme
+  Column(modifier = Modifier.padding(start = 4.dp)) {
+    runs.forEachIndexed { index, run ->
+      val last = index == runs.lastIndex
+      var open by rememberSaveable(run.name, run.said) { mutableStateOf(false) }
+      val (word, tint) =
+        when (run.state) {
+          ToolState.RUNNING -> stringResource(R.string.tool_running) to colors.onSurfaceVariant
+          ToolState.DONE -> stringResource(R.string.tool_done) to colors.tertiary
+          ToolState.FAILED -> stringResource(R.string.tool_failed_short) to colors.error
+        }
+      Row(
+        modifier =
+          Modifier.height(IntrinsicSize.Min)
+            .then(if (run.said.isNotBlank()) Modifier.clickable { open = !open } else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        Column(modifier = Modifier.width(16.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+          Box(modifier = Modifier.padding(top = 5.dp).size(12.dp), contentAlignment = Alignment.Center) {
+            when (run.state) {
+              ToolState.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp, color = colors.primary)
+              ToolState.DONE ->
+                Box(Modifier.size(12.dp).shadow(6.dp, CircleShape, ambientColor = tint, spotColor = tint).clip(CircleShape).background(tint))
+              ToolState.FAILED -> Box(Modifier.size(12.dp).border(2.dp, tint, CircleShape))
+            }
+          }
+          if (!last) {
+            Box(Modifier.padding(top = 3.dp).width(2.dp).weight(1f).background(colors.outline.copy(alpha = 0.5f)))
+          }
+        }
+        Column(modifier = Modifier.padding(bottom = if (last) 0.dp else 14.dp)) {
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(run.name.replace('_', ' '), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+            Text(word, style = MaterialTheme.typography.labelMedium, color = tint)
+          }
+          if (open) {
+            Text(run.said, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+          }
+        }
+      }
     }
   }
 }
