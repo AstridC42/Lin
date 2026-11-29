@@ -212,9 +212,8 @@ fun SettingsScreen(
       // Exhaustive on the enum, with no else: adding a group to the list below without giving
       // it anything to show is then a compile error rather than an empty tab.
       when (SettingsTab.entries[page]) {
-        SettingsTab.MODELS -> ModelsTab(state, viewModel)
+        SettingsTab.BRAIN -> BrainTab(state, viewModel)
         SettingsTab.PERSONA -> PersonaTab(state, viewModel)
-        SettingsTab.SERVER -> ServerTab(state, viewModel)
         SettingsTab.VOICE -> VoiceTab(state, viewModel)
         SettingsTab.PHONE -> PhoneTab(state, viewModel)
         SettingsTab.ROUTINES -> Routines(state, viewModel)
@@ -240,9 +239,8 @@ fun SettingsScreen(
  * sets Lin up in: a model first, because nothing works without one.
  */
 private enum class SettingsTab(@param:StringRes val title: Int) {
-  MODELS(R.string.settings_tab_models),
+  BRAIN(R.string.settings_tab_brain),
   PERSONA(R.string.settings_tab_persona),
-  SERVER(R.string.settings_tab_server),
   VOICE(R.string.settings_tab_voice),
   PHONE(R.string.settings_tab_phone),
   ROUTINES(R.string.settings_tab_routines),
@@ -258,7 +256,7 @@ private enum class SettingsTab(@param:StringRes val title: Int) {
  */
 @Composable
 private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_models_heading, open = true, summary = modelsSummary(state)) {
+  Section(R.string.settings_models_heading, summary = modelsSummary(state)) {
     Text(
       stringResource(R.string.settings_device, state.memoryGb, state.socModel.ifEmpty { "?" }),
       style = MaterialTheme.typography.bodySmall,
@@ -495,7 +493,7 @@ private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewM
  */
 @Composable
 private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_server_heading, open = true, summary = serverSummary(state)) {
+  Section(R.string.settings_server_heading, summary = serverSummary(state)) {
     Text(
       stringResource(R.string.settings_server_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -575,7 +573,16 @@ private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewM
     )
   }
 
-  Section(R.string.settings_answer_heading, summary = stringResource(if (state.answerOnServer) R.string.summary_on_server else R.string.summary_on_phone)) {
+}
+
+/** Where answers come from: this phone or the user's server. The first thing on the Brain tab. */
+@Composable
+private fun ColumnScope.AnswerSection(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(
+    R.string.settings_answer_heading,
+    open = true,
+    summary = stringResource(if (state.answerOnServer) R.string.summary_on_server else R.string.summary_on_phone),
+  ) {
     Text(
       stringResource(R.string.settings_answer_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -597,10 +604,19 @@ private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewM
         )
       }
     }
-
-    Sampling(state, viewModel)
   }
+}
 
+/**
+ * Everything about what answers, in the order somebody works through it: who answers, the
+ * server it might be, the models on this phone, how hard they think, and fine-tuning.
+ */
+@Composable
+private fun ColumnScope.BrainTab(state: SettingsState, viewModel: SettingsViewModel) {
+  AnswerSection(state, viewModel)
+  ServerTab(state, viewModel)
+  ModelsTab(state, viewModel)
+  Sampling(state, viewModel)
 }
 
 /**
