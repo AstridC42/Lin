@@ -129,8 +129,19 @@ private val LinLight =
     onErrorContainer = Color(0xFF410E0B),
   )
 
-/** IBM Plex Mono, in its Nerd Font build: everything that is read. */
-private val Text =
+/**
+ * Three voices, each used for what it is good at.
+ *
+ *  - The phone's own sans-serif for everything that is read: chat, settings, buttons. Long
+ *    answers set in a monospace face tire the eye and read as a terminal; a proportional face
+ *    at a generous line height reads as a person talking.
+ *  - BigBlue Terminal, the pixel face from the Astrid-design system, for the wordmark and the
+ *    big greeting: the brand's one loud moment, never for body copy.
+ *  - IBM Plex Mono for the small, technical things: chips, captions, overlines and code.
+ */
+private val Sans = FontFamily.Default
+
+private val Mono =
   FontFamily(
     Font(R.font.blex_mono_regular, FontWeight.Normal),
     Font(R.font.blex_mono_medium, FontWeight.Medium),
@@ -144,8 +155,11 @@ private val Display = FontFamily(Font(R.font.big_blue_terminal, FontWeight.Norma
 private fun display(size: Int, line: Int, spacing: Float = 0f) =
   TextStyle(fontFamily = Display, fontWeight = FontWeight.Normal, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.em)
 
-private fun text(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, spacing: Float = 0f) =
-  TextStyle(fontFamily = Text, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.em)
+private fun sans(size: Float, line: Float, weight: FontWeight = FontWeight.Normal, spacing: Float = 0f) =
+  TextStyle(fontFamily = Sans, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.em)
+
+private fun mono(size: Float, line: Float, weight: FontWeight = FontWeight.Medium, spacing: Float = 0.02f) =
+  TextStyle(fontFamily = Mono, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.em)
 
 private val LinType =
   Typography(
@@ -153,28 +167,30 @@ private val LinType =
     displayMedium = display(48, 48),
     displaySmall = display(32, 40),
     headlineLarge = display(32, 40),
-    headlineMedium = display(32, 40),
-    headlineSmall = display(32, 40),
-    // The top bar's title: the pixel face, as an overline.
+    // The greeting: the readable face at a size that does not wrap a name onto a second line.
+    headlineMedium = sans(28f, 36f, FontWeight.SemiBold),
+    headlineSmall = sans(24f, 32f, FontWeight.SemiBold),
+    // The top bar's wordmark: the pixel face.
     titleLarge = display(16, 24, 0.08f),
-    titleMedium = text(16, 24, FontWeight.SemiBold),
-    titleSmall = text(14, 20, FontWeight.SemiBold),
-    bodyLarge = text(15, 24),
-    bodyMedium = text(14, 22),
-    bodySmall = text(13, 20),
-    labelLarge = text(14, 20, FontWeight.Medium),
-    labelMedium = text(12, 16, FontWeight.Medium, 0.04f),
-    labelSmall = text(11, 16, FontWeight.Medium, 0.04f),
+    titleMedium = sans(17f, 24f, FontWeight.SemiBold),
+    titleSmall = sans(15f, 22f, FontWeight.SemiBold),
+    // 16 on 25: roomy enough that a long answer is comfortable, not a wall.
+    bodyLarge = sans(16f, 25f),
+    bodyMedium = sans(14f, 21f),
+    bodySmall = sans(13f, 18f, spacing = 0.01f),
+    labelLarge = sans(14f, 20f, FontWeight.Medium, 0.01f),
+    labelMedium = mono(12f, 16f),
+    labelSmall = mono(11f, 16f),
   )
 
-/** radius-sm 3, radius-md 6 (buttons, inputs, bubbles), radius-lg 12 (cards). */
+/** Soft, rounded shapes: small controls 12, cards 20, sheets and the composer 28. */
 private val LinShapes =
   Shapes(
-    extraSmall = RoundedCornerShape(3.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(6.dp),
-    large = RoundedCornerShape(12.dp),
-    extraLarge = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
   )
 
 @Composable

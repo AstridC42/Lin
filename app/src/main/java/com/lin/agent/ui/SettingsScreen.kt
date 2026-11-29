@@ -26,6 +26,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -153,80 +168,203 @@ fun SettingsScreen(
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
 
-  // Which group is open. Saved, because on a foldable the screen is recreated every time the
-  // device is opened and losing your place mid-setup is the whole reason this is not one long
-  // page any more. Held as an ordinal rather than the enum, because that is what survives being
-  // written into a Bundle without a Saver.
-  var openTab by rememberSaveable { mutableIntStateOf(0) }
-  // Swipe between tabs, or tap one. The pager and the saved tab follow each other.
-  val pager =
-    androidx.compose.foundation.pager.rememberPagerState(
-      initialPage = openTab.coerceIn(SettingsTab.entries.indices)
-    ) { SettingsTab.entries.size }
-  LaunchedEffect(pager.currentPage) { openTab = pager.currentPage }
-  val pagerScope = rememberCoroutineScope()
-  val tab = SettingsTab.entries[pager.currentPage.coerceIn(SettingsTab.entries.indices)]
+  // Which category is open, or -1 for the home list. Saved, because on a foldable the screen is
+  // recreated every time the device is opened and losing your place mid-setup is the whole
+  // reason this is not one long page. An ordinal rather than the enum, because that is what
+  // survives being written into a Bundle without a Saver.
+  var openTab by rememberSaveable { mutableIntStateOf(-1) }
 
-  Scaffold(
-    topBar = {
-      Column {
+  BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    // Unfolded or on any wide screen: the categories stay on the left and the open one fills the
+    // right, the same list-and-detail layout the conversation uses. On a phone it is one screen
+    // at a time, with the list as home.
+    val wide = maxWidth >= 600.dp
+    val current = if (openTab >= 0) SettingsTab.entries[openTab.coerceIn(SettingsTab.entries.indices)] else null
+    val shown = current ?: if (wide) SettingsTab.BRAIN else null
+
+    androidx.activity.compose.BackHandler(enabled = !wide && current != null) { openTab = -1 }
+
+    Scaffold(
+      topBar = {
         TopAppBar(
-          title = { Text(stringResource(R.string.settings_title)) },
-          actions = { TextButton(onClick = onOpenSetup) { Text(stringResource(R.string.settings_run_setup)) } },
+          title = {
+            Text(
+              if (!wide && current != null) stringResource(current.title) else stringResource(R.string.settings_title)
+            )
+          },
+          actions = {
+            if (wide || current == null) {
+              TextButton(onClick = onOpenSetup) { Text(stringResource(R.string.settings_run_setup)) }
+            }
+          },
           navigationIcon = {
-            IconButton(onClick = onBack) {
-              Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-              )
+            IconButton(onClick = { if (!wide && current != null) openTab = -1 else onBack() }) {
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
           },
         )
-        // Scrollable: seven labels squeezed across a folded phone get cut off mid-word.
-        PrimaryScrollableTabRow(selectedTabIndex = tab.ordinal, edgePadding = 12.dp) {
-          SettingsTab.entries.forEachIndexed { index, each ->
-            Tab(
-              selected = each == tab,
-              onClick = { pagerScope.launch { pager.animateScrollToPage(index) } },
-              text = { Text(stringResource(each.title)) },
-            )
+      },
+      modifier = Modifier.imePadding(),
+    ) { padding ->
+      if (wide) {
+        Row(modifier = Modifier.fillMaxSize().padding(padding)) {
+          Column(
+            modifier = Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            SettingsHome(state, selected = shown, onPick = { openTab = it.ordinal })
+          }
+          shown?.let { tab ->
+            // Keyed on the tab so each category keeps its own scroll position.
+            androidx.compose.runtime.key(tab) {
+              SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, Modifier.weight(1f).fillMaxHeight())
+            }
+          }
+        }
+      } else {
+        androidx.compose.animation.AnimatedContent(
+          targetState = current,
+          transitionSpec = {
+            val forward = targetState != null
+            (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { if (forward) it / 4 else -it / 4 } +
+                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))) togetherWith
+              (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(200)) { if (forward) -it / 6 else it / 6 } +
+                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)))
+          },
+          label = "settings",
+          modifier = Modifier.padding(padding),
+        ) { tab ->
+          if (tab == null) {
+            Column(
+              modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              SettingsHome(state, selected = null, onPick = { openTab = it.ordinal })
+            }
+          } else {
+            SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, Modifier.fillMaxSize())
           }
         }
       }
-    },
-    modifier = Modifier.imePadding(),
-  ) { padding ->
-    androidx.compose.foundation.pager.HorizontalPager(
-      state = pager,
-      modifier = Modifier.fillMaxSize().padding(padding),
-      beyondViewportPageCount = 0,
-    ) { page ->
-    // Each tab keeps its own scroll, and starts at its top.
-    Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(horizontal = 20.dp)
-          .verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      // Exhaustive on the enum, with no else: adding a group to the list below without giving
-      // it anything to show is then a compile error rather than an empty tab.
-      when (SettingsTab.entries[page]) {
-        SettingsTab.BRAIN -> BrainTab(state, viewModel)
-        SettingsTab.PERSONA -> PersonaTab(state, viewModel)
-        SettingsTab.VOICE -> VoiceTab(state, viewModel)
-        SettingsTab.PHONE -> PhoneTab(state, viewModel)
-        SettingsTab.ROUTINES -> Routines(state, viewModel)
-        SettingsTab.TOOLS -> ToolsTab(state, viewModel)
-        SettingsTab.DATA ->
-          DataTab(state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup)
-      }
-      // The last section of any tab should not sit against the navigation bar.
-      Spacer(modifier = Modifier.height(24.dp))
-    }
     }
   }
 }
+
+/** One category's page: its sections, scrolling on their own. */
+@Composable
+private fun SettingsPage(
+  tab: SettingsTab,
+  state: SettingsState,
+  viewModel: SettingsViewModel,
+  onOpenMemory: () -> Unit,
+  onOpenDocuments: () -> Unit,
+  onOpenTraining: () -> Unit,
+  onOpenBackup: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    // Exhaustive on the enum, with no else: adding a group without giving it anything to show
+    // is then a compile error rather than an empty page.
+    when (tab) {
+      SettingsTab.BRAIN -> BrainTab(state, viewModel)
+      SettingsTab.PERSONA -> PersonaTab(state, viewModel)
+      SettingsTab.VOICE -> VoiceTab(state, viewModel)
+      SettingsTab.PHONE -> PhoneTab(state, viewModel)
+      SettingsTab.ROUTINES -> Routines(state, viewModel)
+      SettingsTab.TOOLS -> ToolsTab(state, viewModel)
+      SettingsTab.DATA -> DataTab(state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup)
+    }
+    // The last section of any page should not sit against the navigation bar.
+    Spacer(modifier = Modifier.height(24.dp))
+  }
+}
+
+/** The list of categories: an icon, a name and one line of where it stands. */
+@Composable
+internal fun SettingsHome(state: SettingsState, selected: SettingsTab?, onPick: (SettingsTab) -> Unit) {
+  for (tab in SettingsTab.entries) {
+    CategoryRow(
+      title = stringResource(tab.title),
+      summary = categorySummary(tab, state),
+      icon = categoryIcon(tab),
+      selected = tab == selected,
+      onClick = { onPick(tab) },
+    )
+  }
+}
+
+@Composable
+private fun CategoryRow(title: String, summary: String, icon: androidx.compose.ui.graphics.painter.Painter, selected: Boolean, onClick: () -> Unit) {
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(20.dp),
+    color = if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      Box(
+        modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+      }
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          title,
+          style = MaterialTheme.typography.titleMedium,
+          color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        if (summary.isNotEmpty()) {
+          Text(
+            summary,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+          )
+        }
+      }
+      Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+  }
+}
+
+@Composable
+private fun categoryIcon(tab: SettingsTab): androidx.compose.ui.graphics.painter.Painter =
+  when (tab) {
+    SettingsTab.BRAIN -> painterResource(R.drawable.ic_cat_brain)
+    SettingsTab.PERSONA -> rememberVectorPainter(Icons.Filled.Face)
+    SettingsTab.VOICE -> painterResource(R.drawable.ic_cat_voice)
+    SettingsTab.PHONE -> rememberVectorPainter(Icons.Filled.Phone)
+    SettingsTab.ROUTINES -> painterResource(R.drawable.ic_cat_routines)
+    SettingsTab.TOOLS -> rememberVectorPainter(Icons.Filled.Build)
+    SettingsTab.DATA -> rememberVectorPainter(Icons.AutoMirrored.Filled.List)
+  }
+
+@Composable
+private fun categorySummary(tab: SettingsTab, state: SettingsState): String =
+  when (tab) {
+    SettingsTab.BRAIN ->
+      if (state.answerOnServer && state.serverModel.isNotBlank()) stringResource(R.string.summary_brain_server, state.serverModel)
+      else if (state.chatModel.isNotBlank()) stringResource(R.string.summary_brain_phone, state.chatModel)
+      else stringResource(R.string.summary_models_none)
+    SettingsTab.PERSONA ->
+      if (state.persona.isEmpty()) stringResource(R.string.summary_persona_default)
+      else stringResource(R.string.summary_persona_answered, com.lin.agent.core.persona.answeredCount(state.persona), Answers.entries.size)
+    SettingsTab.VOICE -> voiceSummary(state)
+    SettingsTab.PHONE -> stringResource(R.string.summary_phone)
+    SettingsTab.ROUTINES -> pluralStringResource(R.plurals.summary_routines, state.standing.size, state.standing.size)
+    SettingsTab.TOOLS ->
+      stringResource(R.string.summary_tools, (state.toolListing.size - state.disabledTools.size).coerceAtLeast(0), state.toolListing.size)
+    SettingsTab.DATA -> stringResource(R.string.summary_data)
+  }
 
 /**
  * The groups, in the order they are shown.
@@ -238,7 +376,7 @@ fun SettingsScreen(
  * The order is roughly "what answers" to "what it keeps", which is also the order somebody
  * sets Lin up in: a model first, because nothing works without one.
  */
-private enum class SettingsTab(@param:StringRes val title: Int) {
+internal enum class SettingsTab(@param:StringRes val title: Int) {
   BRAIN(R.string.settings_tab_brain),
   PERSONA(R.string.settings_tab_persona),
   VOICE(R.string.settings_tab_voice),
@@ -1860,7 +1998,7 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
     for (each in servers) {
       Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
       ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -2071,7 +2209,7 @@ internal fun ColumnScope.NotesSection(state: SettingsState, viewModel: SettingsV
     if (state.notesFolder.isNotBlank()) {
       Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -2263,7 +2401,7 @@ private fun ColumnScope.Section(
   )
   Surface(
     color = MaterialTheme.colorScheme.surfaceContainerLow,
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column {
@@ -2327,7 +2465,7 @@ private fun CollapsedPicker(
   )
   Surface(
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column {
@@ -2538,7 +2676,7 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
     for (task in state.standing) {
       Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 4.dp)) {
