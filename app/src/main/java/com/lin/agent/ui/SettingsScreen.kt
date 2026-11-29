@@ -2036,6 +2036,23 @@ internal fun ColumnScope.NotesSection(state: SettingsState, viewModel: SettingsV
         TextButton(onClick = viewModel::removeNotesFolder) { Text(stringResource(R.string.settings_standing_remove)) }
       }
     }
+    if (state.notesFolder.isNotBlank()) {
+      Row(
+        modifier = Modifier.fillMaxWidth().clickable { viewModel.setNotesToSelf(!state.notesToSelf) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(stringResource(R.string.notes_to_self), style = MaterialTheme.typography.bodyLarge)
+          Text(
+            stringResource(R.string.notes_to_self_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(checked = state.notesToSelf, onCheckedChange = viewModel::setNotesToSelf)
+      }
+    }
     Text(
       stringResource(R.string.notes_tip),
       style = MaterialTheme.typography.bodySmall,

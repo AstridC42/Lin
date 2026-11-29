@@ -819,4 +819,6 @@
   <string name="notes_tip">The vault has to be in Obsidian\'s device storage (for example in Documents). If it is in Obsidian\'s app storage, Android keeps it private: move it, or make a new vault in Documents. Obsidian shows what Lin writes the next time it opens the vault.</string>
   <string name="setup_notes_title">Notes (Obsidian)</string>
   <string name="setup_notes_detail">Optional. Choose a folder in your Obsidian vault, and Lin can find, read and add to your notes. Lin can open only that folder, and never deletes or rewrites your text.</string>
+  <string name="notes_to_self">Lin writes notes to herself</string>
+  <string name="notes_to_self_detail">Lin keeps a notebook of her own, one note per topic, in a \"Lin notes\" folder inside the folder you chose: projects, plans, decisions and things to follow up. You can read them in Obsidian, and write in them to leave Lin a note.</string>
 </resources>

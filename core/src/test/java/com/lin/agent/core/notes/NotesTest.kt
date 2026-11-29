@@ -17,6 +17,7 @@
 package com.lin.agent.core.notes
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,10 +39,15 @@ class NotesTest {
 
     override suspend fun read(note: NoteInfo) = files[note.id]
 
-    override suspend fun create(fileName: String, text: String): NoteInfo? {
+    override suspend fun listIn(folder: String): List<NoteInfo> =
+      files.keys.filter { it.startsWith("$folder/") && !it.removePrefix("$folder/").contains('/') }
+        .map { NoteInfo(it, it, modified[it] ?: 0, files.getValue(it).length.toLong()) }
+
+    override suspend fun create(folder: String, fileName: String, text: String): NoteInfo? {
       if (failWrites) return null
-      files[fileName] = text
-      return NoteInfo(fileName, fileName)
+      val path = if (folder.isEmpty()) fileName else "$folder/$fileName"
+      files[path] = text
+      return NoteInfo(path, path)
     }
 
     override suspend fun append(note: NoteInfo, chunk: String): Boolean {
@@ -54,7 +60,7 @@ class NotesTest {
   private fun notes(vararg pairs: Pair<String, String>, today: LocalDate = LocalDate.of(2026, 11, 29)): Pair<Notes, Fake> {
     val store = Fake(pairs.toMap().toMutableMap())
     pairs.forEachIndexed { i, p -> store.modified[p.first] = (i + 1) * 1000L }
-    return Notes(store) { today } to store
+    return Notes(store) { today.atTime(9, 30) } to store
   }
 
   private fun <T> NoteResult<T>.ok(): T = (this as NoteResult.Ok).value
@@ -172,5 +178,59 @@ class NotesTest {
     val (notes, _) = notes("Old.md" to "a", "Mid.md" to "b", "New.md" to "c")
     assertEquals(listOf("New.md", "Mid.md", "Old.md"), notes.recent().ok().map { it.path })
     assertEquals(listOf("New.md"), notes.recent(1).ok().map { it.path })
+  }
+
+  @Test
+  fun entriesAreDatedBullets() {
+    val at = LocalDateTime.of(2026, 11, 29, 9, 30)
+    assertEquals("- 2026-11-29 09:30 - Likes short answers", selfEntry(at, "  Likes short answers "))
+    assertEquals("- 2026-11-29 09:30 - Plan:\n  one\n  two", selfEntry(at, "Plan:\none\ntwo"))
+    assertEquals(
+      "---\ntags: [lin]\n---\n# Trip\n\n- x\n",
+      selfNoteStart("Trip", "- x"),
+    )
+  }
+
+  @Test
+  fun linWritesAnOwnNoteAndAddsToItLater() = runTest {
+    val (notes, store) = notes("Groceries.md" to "milk")
+    val made = notes.writeToSelf("Trip planning", "Flights booked for March").ok()
+    assertEquals("Lin notes/Trip planning.md", made.path)
+    assertEquals(
+      "---\ntags: [lin]\n---\n# Trip planning\n\n- 2026-11-29 09:30 - Flights booked for March\n",
+      store.files["Lin notes/Trip planning.md"],
+    )
+    // The same topic, any capitals: added to, not made again.
+    notes.writeToSelf("trip PLANNING", "Hotel still to choose")
+    assertEquals(1, store.files.keys.count { it.startsWith("Lin notes/") })
+    assertTrue(store.files.getValue("Lin notes/Trip planning.md").endsWith("- 2026-11-29 09:30 - Hotel still to choose\n"))
+    // The user's own notes are untouched, and a note of theirs with the same name is not Lin's.
+    assertEquals("milk", store.files["Groceries.md"])
+    notes.writeToSelf("Groceries", "Out of oat milk")
+    assertEquals("milk", store.files["Groceries.md"])
+    assertTrue(store.files.containsKey("Lin notes/Groceries.md"))
+  }
+
+  @Test
+  fun linReadsHerOwnNotesBack() = runTest {
+    val (notes, store) = notes("Mine.md" to "x", "Lin notes/Old.md" to "old", "Lin notes/Trip.md" to "trip")
+    store.modified["Lin notes/Trip.md"] = 9000
+    assertEquals(listOf("Lin notes/Trip.md", "Lin notes/Old.md"), notes.ownNotes().ok().map { it.path })
+    assertEquals("trip", notes.readOwn("trip").ok().second)
+    assertTrue(notes.readOwn("Mine").why().contains("no note of Lin's"))
+    assertTrue(notes.writeToSelf("", "x").why().isNotEmpty())
+    assertTrue(notes.writeToSelf("Topic", " ").why().isNotEmpty())
+  }
+
+  @Test
+  fun anUnreachableFolderStopsSelfNotesToo() = runTest {
+    val (notes, store) = notes()
+    store.broken = "No notes folder is chosen."
+    assertEquals("No notes folder is chosen.", notes.writeToSelf("a", "b").why())
+    assertEquals("No notes folder is chosen.", notes.ownNotes().why())
+    assertEquals("No notes folder is chosen.", notes.readOwn("a").why())
+    store.broken = null
+    store.failWrites = true
+    assertTrue(notes.writeToSelf("a", "b").why().contains("could not be saved"))
   }
 }

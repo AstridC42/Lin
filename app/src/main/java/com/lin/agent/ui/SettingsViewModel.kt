@@ -151,6 +151,8 @@ data class SettingsState(
   /** False when a folder is chosen but Android no longer lets Lin use it. */
   val notesAccess: Boolean = true,
   val notesMessage: String = "",
+  /** Whether Lin may write notes of her own into the folder. */
+  val notesToSelf: Boolean = true,
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -276,6 +278,7 @@ constructor(
           firecrawlUrl = settings.firecrawlUrl.first(),
           tavilyKey = settings.tavilyKey.first(),
           hfToken = settings.hfToken.first(),
+          notesToSelf = settings.notesToSelf.first(),
           notesFolder = settings.notesFolder.first(),
           notesLabel = notesLabelFor(settings.notesFolder.first()),
           notesAccess = notesAccessFor(settings.notesFolder.first()),
@@ -770,6 +773,11 @@ constructor(
       settings.setNotesFolder(tree.toString())
       refreshNotes()
     }
+  }
+
+  fun setNotesToSelf(on: Boolean) {
+    _state.update { it.copy(notesToSelf = on) }
+    viewModelScope.launch { settings.setNotesToSelf(on) }
   }
 
   fun removeNotesFolder() {

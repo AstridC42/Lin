@@ -24,6 +24,7 @@ import com.lin.agent.engine.ParamType
 import com.lin.agent.engine.ToolParameter
 import com.lin.agent.engine.ToolResult
 import com.lin.agent.notes.NotesFolder
+import kotlinx.coroutines.flow.first
 
 /*
  * The user's notes: Markdown files in the one folder they gave Lin, usually inside an Obsidian
@@ -143,4 +144,62 @@ class AddToDailyNoteTool(private val notes: NotesFolder) : AgentTool {
     Notes(notes).addToDaily((arguments["text"] as? String).orEmpty()).asTool {
       "Done - added it to today's note, \"${it.title}\"."
     }
+}
+
+/** Lin's own notebook: notes she writes to herself, in a "Lin notes" folder of the user's vault. */
+class WriteNoteToSelfTool(
+  private val notes: NotesFolder,
+  private val settings: com.lin.agent.core.settings.SettingsRepository,
+) : AgentTool {
+  override val name = "write_note_to_self"
+  override val description =
+    "Write a note to yourself, kept in your own notebook in the user's Obsidian vault, to come back to later."
+  override val parameters =
+    listOf(
+      ToolParameter("topic", ParamType.STRING, "What it is about, as a short title. Entries on one topic go in one note."),
+      ToolParameter("text", ParamType.STRING, "What to keep: one or a few lines, in plain words."),
+    )
+  override val roles = setOf(AgentRole.ORCHESTRATOR)
+  override val guidance =
+    "Use write_note_to_self to keep something for later in your own notebook, which the user can " +
+      "read in their vault: an ongoing project or plan, a decision, a summary of something long, " +
+      "what to follow up on, or how the user likes things done. One topic per note; each entry goes " +
+      "on the end with its date. Use remember for a one-line fact and this for anything that " +
+      "deserves more. Never write passwords, keys or private details the user did not want kept. " +
+      "Tell the user in a few words what you noted." + LEAVE_MARKUP
+
+  override suspend fun run(arguments: Map<String, Any?>): ToolResult {
+    if (!runCatching { settings.notesToSelf.first() }.getOrDefault(true)) {
+      return ToolResult.Failed(
+        "Writing notes to yourself is switched off. Say so; the user can switch it on in Settings, under Data."
+      )
+    }
+    return Notes(notes).writeToSelf((arguments["topic"] as? String).orEmpty(), (arguments["text"] as? String).orEmpty()).asTool {
+      "Done - noted in your notebook, under \"${it.title}\"."
+    }
+  }
+}
+
+class ReadMyNotesTool(private val notes: NotesFolder) : AgentTool {
+  override val name = "read_my_notes"
+  override val description =
+    "Read your own notebook: with no topic, the list of topics you have notes on; with a topic, that note."
+  override val parameters =
+    listOf(ToolParameter("topic", ParamType.STRING, "The topic to read. Leave it out to list the topics.", required = false))
+  override val roles = setOf(AgentRole.ORCHESTRATOR)
+  override val guidance =
+    "Use read_my_notes to check your own notebook before answering about a project, plan or " +
+      "preference from an earlier conversation that you do not remember, and when asked what you " +
+      "have noted. The user can also write in it, so it may hold notes left for you." + LEAVE_MARKUP
+
+  override suspend fun run(arguments: Map<String, Any?>): ToolResult {
+    val topic = (arguments["topic"] as? String).orEmpty().trim()
+    if (topic.isEmpty()) {
+      return Notes(notes).ownNotes().asTool { own ->
+        if (own.isEmpty()) "Your notebook is empty: you have not written any notes to yourself yet."
+        else "Your notebook, newest first:" + own.joinToString("") { "\n- ${it.title}" }
+      }
+    }
+    return Notes(notes).readOwn(topic).asTool { (note, text) -> "Your note \"${note.title}\":\n\n$text" }
+  }
 }

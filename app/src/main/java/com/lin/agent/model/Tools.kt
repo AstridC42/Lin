@@ -136,6 +136,8 @@ constructor(
       CreateNoteTool(notesFolder),
       AppendToNoteTool(notesFolder),
       AddToDailyNoteTool(notesFolder),
+      WriteNoteToSelfTool(notesFolder, settings),
+      ReadMyNotesTool(notesFolder),
       ListDocumentsTool(documentLibrary),
       ReadDocumentTool(documentLibrary, documents),
       WriteDocumentTool(documentLibrary, documents, pdfPages),

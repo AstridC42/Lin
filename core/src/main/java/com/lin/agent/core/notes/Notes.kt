@@ -17,6 +17,8 @@
 package com.lin.agent.core.notes
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -41,8 +43,14 @@ interface NoteStore {
   /** A note's text, or null if it could not be read. */
   suspend fun read(note: NoteInfo): String?
 
-  /** Makes a new note directly in the folder. Null if it could not be made. */
-  suspend fun create(fileName: String, text: String): NoteInfo?
+  /** The notes directly inside [folder] (a folder below the chosen one), none if it does not exist. */
+  suspend fun listIn(folder: String): List<NoteInfo>?
+
+  /**
+   * Makes a new note in [folder] - a folder directly below the chosen one, made if it is not
+   * there yet; empty for the chosen folder itself. Null if it could not be made.
+   */
+  suspend fun create(folder: String, fileName: String, text: String): NoteInfo?
 
   /** Adds [chunk] to the end of a note. False if it could not be written. */
   suspend fun append(note: NoteInfo, chunk: String): Boolean
@@ -59,7 +67,9 @@ sealed interface NoteResult<out T> {
 }
 
 /** The note-keeping, on top of any [NoteStore]. Everything here is additive: nothing is deleted. */
-class Notes(private val store: NoteStore, private val today: () -> LocalDate = { LocalDate.now() }) {
+class Notes(private val store: NoteStore, private val clock: () -> LocalDateTime = { LocalDateTime.now() }) {
+
+  private fun today(): LocalDate = clock().toLocalDate()
 
   /** The newest notes first. */
   suspend fun recent(limit: Int = RECENT): NoteResult<List<NoteInfo>> {
@@ -111,7 +121,7 @@ class Notes(private val store: NoteStore, private val today: () -> LocalDate = {
           "append_to_note, or choose another title."
       )
     }
-    val made = store.create(fileName, content.trimEnd() + "\n")
+    val made = store.create("", fileName, content.trimEnd() + "\n")
       ?: return NoteResult.Failed("The note could not be saved in the folder.")
     return NoteResult.Ok(made)
   }
@@ -131,9 +141,49 @@ class Notes(private val store: NoteStore, private val today: () -> LocalDate = {
     val fileName = dailyFileName(today())
     val existing = all.notes.firstOrNull { it.path.equals(fileName, ignoreCase = true) }
     if (existing != null) return added(existing, text)
-    val made = store.create(fileName, text.trimEnd() + "\n")
+    val made = store.create("", fileName, text.trimEnd() + "\n")
       ?: return NoteResult.Failed("Today's note could not be made.")
     return NoteResult.Ok(made)
+  }
+
+  /**
+   * Lin's own notebook: a note per topic, in the "Lin notes" folder of the user's vault. Each
+   * entry goes on the end with its date and time, so a topic reads as a log the user can follow
+   * in Obsidian - and edit, which Lin reads back: it is a way to leave Lin a note, too.
+   */
+  suspend fun writeToSelf(topic: String, text: String): NoteResult<NoteInfo> {
+    if (topic.isBlank()) return NoteResult.Failed("Say what the note is about.")
+    if (text.isBlank()) return NoteResult.Failed("Say what to note.")
+    store.problem()?.let { return NoteResult.Failed(it) }
+    val own = store.listIn(OWN_FOLDER) ?: return unreachable()
+    val fileName = fileNameForTitle(topic)
+    val entry = selfEntry(clock(), text)
+    val existing = own.firstOrNull { it.path.substringAfterLast('/').equals(fileName, ignoreCase = true) }
+    if (existing != null) return added(existing, entry)
+    val made = store.create(OWN_FOLDER, fileName, selfNoteStart(fileName.removeSuffix(".md"), entry))
+      ?: return NoteResult.Failed("The note could not be saved in the folder.")
+    return NoteResult.Ok(made)
+  }
+
+  /** Lin's own notes, newest first. */
+  suspend fun ownNotes(): NoteResult<List<NoteInfo>> {
+    store.problem()?.let { return NoteResult.Failed(it) }
+    val own = store.listIn(OWN_FOLDER) ?: return unreachable()
+    return NoteResult.Ok(own.sortedByDescending { it.modified })
+  }
+
+  /** One of Lin's own notes, by topic. */
+  suspend fun readOwn(topic: String): NoteResult<Pair<NoteInfo, String>> {
+    store.problem()?.let { return NoteResult.Failed(it) }
+    val own = store.listIn(OWN_FOLDER) ?: return unreachable()
+    val note =
+      when (val found = findNote(own, topic)) {
+        is Found.One -> found.note
+        is Found.Several -> return NoteResult.Failed("More than one of Lin's notes fits \"$topic\": " + found.notes.take(6).joinToString(", ") { "\"${it.title}\"" } + ".")
+        Found.None -> return NoteResult.Failed("There is no note of Lin's about \"$topic\". Read the list of topics first.")
+      }
+    val text = store.read(note) ?: return NoteResult.Failed("\"${note.title}\" could not be read.")
+    return NoteResult.Ok(note to cutForReading(text))
   }
 
   private suspend fun added(note: NoteInfo, text: String): NoteResult<NoteInfo> {
@@ -167,11 +217,14 @@ class Notes(private val store: NoteStore, private val today: () -> LocalDate = {
     }
   }
 
-  private companion object {
-    const val RECENT = 25
-    const val HITS = 8
-    const val SEARCHED = 300
-    const val TITLE_WEIGHT = 3
+  companion object {
+    /** The folder, inside the one the user chose, where Lin keeps the notes she writes herself. */
+    const val OWN_FOLDER = "Lin notes"
+
+    private const val RECENT = 25
+    private const val HITS = 8
+    private const val SEARCHED = 300
+    private const val TITLE_WEIGHT = 3
   }
 }
 
@@ -227,6 +280,22 @@ fun fileNameForTitle(title: String): String {
       .trim()
   return (clean.ifEmpty { "Untitled" }) + ".md"
 }
+
+private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+/**
+ * One entry in one of Lin's notes: a dated bullet. A multi-line entry keeps its later lines
+ * under the bullet, so it stays one item in Obsidian.
+ */
+fun selfEntry(now: LocalDateTime, text: String): String {
+  val lines = text.trim().lines()
+  return "- ${now.format(STAMP)} - ${lines.first().trim()}" +
+    lines.drop(1).joinToString("") { "\n  ${it.trimEnd()}" }
+}
+
+/** The start of a new note of Lin's: Obsidian properties (a tag to filter them by), a title, the first entry. */
+fun selfNoteStart(topic: String, firstEntry: String): String =
+  "---\ntags: [lin]\n---\n# $topic\n\n$firstEntry\n"
 
 /** Obsidian's default daily-note name: the date, "2026-11-29.md". */
 fun dailyFileName(date: LocalDate): String = "$date.md"
