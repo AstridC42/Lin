@@ -54,7 +54,12 @@ import kotlinx.coroutines.sync.withLock
  * start an engine, stream a reply, and fail in a way somebody can act on.
  */
 class OnDeviceBackend(
-  private val modelPath: String,
+  /**
+   * The model file this engine was built for. Public so that whoever holds an engine can tell
+   * whether it is already the one they need: loading is the slowest thing the app does, and
+   * building a second engine for a file that is already in memory is minutes for nothing.
+   */
+  val modelPath: String,
   /** Where the engine may write its own cache. Null lets it decide. */
   private val cacheDir: String? = null,
   private val contextTokens: Int = DEFAULT_CONTEXT_TOKENS,
