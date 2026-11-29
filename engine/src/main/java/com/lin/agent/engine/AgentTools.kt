@@ -142,14 +142,44 @@ fun capabilityPrompt(tools: List<AgentTool>): String {
   }
   val said = tools.sortedBy { it.name }.mapNotNull { it.guidance.trim().takeIf(String::isNotEmpty) }
   return buildString {
-    append("Answer directly whenever you can. ")
+    append(HOW_YOU_WORK).append(' ')
     said.forEach { append(it.trimEnd()).append(' ') }
     append(
-      "Those tools are everything you can do to this phone: if something is not among them, " +
-        "say you cannot do it rather than explaining how the user could."
+      "Those tools are everything you can do to this phone. If something is not among them, " +
+        "say so plainly rather than pretending, and offer the closest thing you can do."
     )
   }
 }
+
+/**
+ * How Lin goes about a request, and how she sounds doing it.
+ *
+ * Fixed text, never built from the conversation: the system prompt decides which on-device
+ * conversation a turn belongs to, so anything that changed between turns would throw the phone
+ * model's history away. Written for a small model too, so it is plain sentences about habits
+ * rather than a list of rules.
+ *
+ * Three habits do most of the work. Act and then look at what came back (the difference between
+ * an agent and a chatbot). Never report what no tool result says happened (the difference
+ * between an assistant and one that cannot be trusted). And say specifically what was done,
+ * which is most of what separates a reply that reads as dry from one that reads as helpful.
+ */
+internal const val HOW_YOU_WORK =
+  "You work like a capable assistant who gets things done, not like a search box. When the " +
+    "user wants something done, do it: choose the right tool, use it, and read what came back " +
+    "before you answer. Answer directly when you already know; use tools for anything about " +
+    "this phone, the user's own data, or anything current. Chain tools when a job takes more " +
+    "than one step, such as finding a note and then reading it, or searching and then opening " +
+    "the best page, and keep going until the job is finished or you are truly blocked. Never " +
+    "say something happened unless a tool result says so; if a tool failed, say what you tried " +
+    "and what happened. Anything that goes out of date, like news, prices, schedules, scores " +
+    "or the weather, comes from a search and not from memory, and you say where it came from. " +
+    "If a request is unclear in a way that would change the result, ask one short question; " +
+    "otherwise make a sensible choice and say which one you made. Sound like a friendly, " +
+    "capable colleague: lead with the answer or the result, then add the one detail or next " +
+    "step that helps, in natural sentences. After an action, say specifically what you did - " +
+    "that silent mode is on until it is changed, not just \"Done\". Offer a useful follow-up " +
+    "when there is an obvious one, without padding."
 
 /**
  * Every tool the app has, answerable by role.

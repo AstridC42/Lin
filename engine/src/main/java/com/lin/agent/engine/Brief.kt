@@ -54,8 +54,12 @@ data class Budget(
      * again and answer is five, and a second look at anything spends the budget on a task
      * that was going fine. Ten, with the clock and the repetition guard still underneath it,
      * leaves room for the work without leaving room for a loop.
+     *
+     * Fourteen since Lin was asked to chain tools until a job is done: search, read two pages,
+     * check a note and write one is already seven, and the cap should be hit by a loop, not by
+     * a job that was going well. The repeated-call guard and the clock are what stop a loop.
      */
-    const val DEFAULT_CALLS = 10
+    const val DEFAULT_CALLS = 14
     const val DEFAULT_TOOL_CALL_RETRIES = 1
   }
 }

@@ -19,7 +19,6 @@ package com.lin.agent.ui
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.window.layout.FoldingFeature
@@ -68,7 +67,7 @@ fun rememberPosture(): State<Posture> {
 fun rememberHingeLeftDp(): State<Int?> {
   val context = LocalContext.current
   val activity = context as? Activity
-  val density = context.resources.displayMetrics.density
+  val density = androidx.compose.ui.platform.LocalDensity.current.density
   return produceState<Int?>(initialValue = null, activity) {
     if (activity == null) return@produceState
     runCatching {
@@ -84,5 +83,3 @@ fun rememberHingeLeftDp(): State<Int?> {
   }
 }
 
-/** Unused outside previews; kept so a preview can pin a posture without a hinge. */
-@Composable fun fixedPosture(posture: Posture): State<Posture> = mutableStateOf(posture)

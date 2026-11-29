@@ -1939,6 +1939,8 @@ private fun ColumnScope.DataTab(
 ) {
   NotesSection(state, viewModel)
 
+  AboutSection(viewModel)
+
   Section(R.string.settings_memory_heading, open = true) {
     Card(modifier = Modifier.fillMaxWidth()) {
       Row(
@@ -1984,6 +1986,52 @@ private fun ColumnScope.DataTab(
     }
   }
 
+}
+
+/** Version, who made Lin, and a copy of the debug info for when something needs reporting. */
+@Composable
+internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
+  val context = LocalContext.current
+  val version = remember {
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+  }
+  val copied = stringResource(R.string.about_copied)
+  Section(R.string.about_heading) {
+    Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
+    Text(
+      stringResource(R.string.about_made_by),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      OutlinedButton(
+        onClick = {
+          val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+          clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Lin debug info", viewModel.debugInfo()))
+          android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_SHORT).show()
+        }
+      ) {
+        Text(stringResource(R.string.about_copy_debug))
+      }
+      TextButton(
+        onClick = {
+          runCatching {
+            context.startActivity(
+              android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/AstridC42/Lin"))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+          }
+        }
+      ) {
+        Text(stringResource(R.string.about_source))
+      }
+    }
+    Text(
+      stringResource(R.string.about_debug_note),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
 }
 
 /**

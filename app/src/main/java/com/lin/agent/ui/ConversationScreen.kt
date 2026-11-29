@@ -660,18 +660,14 @@ private fun ColumnScope.ConversationBody(
 
     if (state.error.isNotEmpty()) {
       item {
-        Card(
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Text(
-            state.error,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(16.dp),
-          )
-        }
+        ErrorCard(
+          message = state.error,
+          // A failed turn leaves the person's own message last; that is the case Try again fits.
+          canRetry = state.messages.lastOrNull()?.role == Message.Role.USER && !state.inProgress,
+          onRetry = viewModel::retry,
+          onSettings = onGetModel,
+          onDismiss = viewModel::dismissError,
+        )
       }
     }
   }
@@ -1661,4 +1657,76 @@ private fun PicturePreview(picture: com.lin.agent.engine.Attachment.Picture) {
         .heightIn(max = 320.dp)
         .clip(RoundedCornerShape(12.dp)),
   )
+}
+
+/**
+ * What went wrong, said as a headline and a sentence, with the buttons that fit it.
+ *
+ * The messages underneath are written to say what to go and change; this puts them where a
+ * person looks first. The first paragraph leads, the rest (a status line, a server's own words)
+ * is behind "Details", and Try again is there whenever the failed turn can be asked again.
+ */
+@Composable
+private fun ErrorCard(
+  message: String,
+  canRetry: Boolean,
+  onRetry: () -> Unit,
+  onSettings: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val kind = remember(message) { com.lin.agent.core.text.classifyFailure(message) }
+  val (lead, detail) = remember(message) { com.lin.agent.core.text.splitFailure(message) }
+  var showDetail by rememberSaveable(message) { mutableStateOf(false) }
+  val headline =
+    when (kind) {
+      com.lin.agent.core.text.FailureKind.SERVER_UNREACHABLE -> R.string.error_server_unreachable
+      com.lin.agent.core.text.FailureKind.SERVER_BUSY -> R.string.error_server_busy
+      com.lin.agent.core.text.FailureKind.SERVER_REFUSED -> R.string.error_server_refused
+      com.lin.agent.core.text.FailureKind.MODEL_TOO_BIG -> R.string.error_model_too_big
+      com.lin.agent.core.text.FailureKind.MODEL_STUCK -> R.string.error_model_stuck
+      com.lin.agent.core.text.FailureKind.NO_MODEL -> R.string.error_no_model
+      com.lin.agent.core.text.FailureKind.OTHER -> R.string.error_other
+    }
+  val settingsHelps =
+    kind in
+      setOf(
+        com.lin.agent.core.text.FailureKind.SERVER_UNREACHABLE,
+        com.lin.agent.core.text.FailureKind.SERVER_REFUSED,
+        com.lin.agent.core.text.FailureKind.MODEL_TOO_BIG,
+        com.lin.agent.core.text.FailureKind.NO_MODEL,
+      )
+  Surface(
+    color = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    shape = RoundedCornerShape(12.dp),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(headline), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        IconButton(onClick = onDismiss) {
+          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.error_dismiss), modifier = Modifier.size(18.dp))
+        }
+      }
+      Text(lead, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp, bottom = 4.dp))
+      if (detail.isNotEmpty() && showDetail) {
+        Text(
+          detail,
+          style = MaterialTheme.typography.bodySmall,
+          modifier = Modifier.padding(end = 8.dp, bottom = 4.dp),
+        )
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (canRetry) TextButton(onClick = onRetry) { Text(stringResource(R.string.error_retry)) }
+        if (settingsHelps) TextButton(onClick = onSettings) { Text(stringResource(R.string.error_settings)) }
+        if (detail.isNotEmpty()) {
+          TextButton(onClick = { showDetail = !showDetail }) {
+            Text(stringResource(if (showDetail) R.string.error_hide_details else R.string.error_details))
+          }
+        }
+      }
+    }
+  }
 }

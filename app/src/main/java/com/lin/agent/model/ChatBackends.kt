@@ -64,11 +64,42 @@ sealed interface ChatReadiness {
 @Singleton
 class ChatBackends
 @Inject
-constructor(private val store: ModelStore, private val settings: SettingsRepository) {
+constructor(
+  private val store: ModelStore,
+  private val settings: SettingsRepository,
+  @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+) {
 
   private val lock = Mutex()
 
   @Volatile private var cached: ChatReadiness? = null
+
+  /** When [cached] was decided, in uptime millis. Zero marks it stale: the network just changed. */
+  @Volatile private var decidedAt: Long = 0
+
+  init {
+    // A new network is a new answer to "can the server be reached": the phone has left the home
+    // Wi-Fi, or come back to it. Marks the decision stale; the next turn looks again.
+    runCatching {
+      context.getSystemService(android.net.ConnectivityManager::class.java)
+        ?.registerDefaultNetworkCallback(
+          object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+              decidedAt = 0
+            }
+          }
+        )
+    }
+  }
+
+  private fun expired(ready: ChatReadiness): Boolean {
+    val backend = (ready as? ChatReadiness.Ready)?.backend ?: return false
+    return com.lin.agent.core.backend.readinessExpired(
+      standingIn = (ready as ChatReadiness.Ready).notice.isNotEmpty(),
+      onServer = backend is ServerBackend,
+      ageMs = if (decidedAt == 0L) Long.MAX_VALUE else android.os.SystemClock.uptimeMillis() - decidedAt,
+    )
+  }
 
   /**
    * The current state, loading nothing until a turn actually needs it.
@@ -78,10 +109,29 @@ constructor(private val store: ModelStore, private val settings: SettingsReposit
    * getter would have put a network round trip on whatever thread asked.
    */
   suspend fun readiness(): ChatReadiness {
-    cached?.let {
+    cached?.takeIf { !expired(it) }?.let {
       return it
     }
-    return lock.withLock { cached ?: resolve().also { cached = it } }
+    return lock.withLock {
+      cached?.takeIf { !expired(it) }
+        ?: run {
+          // Letting go of a stand-in's engine before choosing again matters: if the server is
+          // back, two loaded models would be several gigabytes for nothing.
+          dropCached()
+          resolve().also {
+            cached = it
+            decidedAt = android.os.SystemClock.uptimeMillis()
+          }
+        }
+    }
+  }
+
+  /** Forgets what was decided, closing a phone engine that was loaded for it. */
+  private fun dropCached() {
+    (cached as? ChatReadiness.Ready)?.let { ready ->
+      (ready.backend as? AutoCloseable)?.let { closeable -> runCatching { closeable.close() } }
+    }
+    cached = null
   }
 
   /** Called when a download finishes or a setting changes, so the next turn re-decides. */
@@ -104,13 +154,10 @@ constructor(private val store: ModelStore, private val settings: SettingsReposit
 
   suspend fun refresh() {
     lock.withLock {
-      (cached as? ChatReadiness.Ready)?.let { ready ->
-        // Closing the old engine matters: two loaded models is several gigabytes, and on a 12 GB
-        // phone that is the difference between working and being killed. The server backend
-        // holds nothing, so this does nothing for it.
-        (ready.backend as? AutoCloseable)?.let { closeable -> runCatching { closeable.close() } }
-      }
-      cached = null
+      // Closing the old engine matters: two loaded models is several gigabytes, and on a 12 GB
+      // phone that is the difference between working and being killed. The server backend
+      // holds nothing, so this does nothing for it.
+      dropCached()
     }
   }
 
