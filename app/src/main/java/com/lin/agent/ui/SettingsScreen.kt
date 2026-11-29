@@ -258,7 +258,7 @@ private enum class SettingsTab(@param:StringRes val title: Int) {
  */
 @Composable
 private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_models_heading, open = true) {
+  Section(R.string.settings_models_heading, open = true, summary = modelsSummary(state)) {
     Text(
       stringResource(R.string.settings_device, state.memoryGb, state.socModel.ifEmpty { "?" }),
       style = MaterialTheme.typography.bodySmall,
@@ -435,7 +435,7 @@ private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewM
     )
   }
 
-  Section(R.string.settings_reasoning_heading) {
+  Section(R.string.settings_reasoning_heading, summary = reasoningSummary(state)) {
     Text(
       stringResource(R.string.settings_reasoning_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -495,7 +495,7 @@ private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewM
  */
 @Composable
 private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_server_heading, open = true) {
+  Section(R.string.settings_server_heading, open = true, summary = serverSummary(state)) {
     Text(
       stringResource(R.string.settings_server_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -575,7 +575,7 @@ private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewM
     )
   }
 
-  Section(R.string.settings_answer_heading) {
+  Section(R.string.settings_answer_heading, summary = stringResource(if (state.answerOnServer) R.string.summary_on_server else R.string.summary_on_phone)) {
     Text(
       stringResource(R.string.settings_answer_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -733,7 +733,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     onDispose { systemLifecycle.lifecycle.removeObserver(observer) }
   }
 
-  Section(R.string.settings_voice_heading, open = true) {
+  Section(R.string.settings_voice_heading, open = true, summary = voiceSummary(state)) {
     Text(
       stringResource(R.string.settings_voice_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -945,7 +945,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     )
   }
 
-  Section(R.string.settings_wake_heading) {
+  Section(R.string.settings_wake_heading, summary = onOff(state.wakeWord)) {
     Text(
       stringResource(R.string.settings_wake_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -1739,7 +1739,7 @@ private fun ColumnScope.WebSearch(state: SettingsState, viewModel: SettingsViewM
     }
   }
 
-  Section(R.string.settings_kitesurf_heading) {
+  Section(R.string.settings_kitesurf_heading, summary = onOff(com.lin.agent.core.web.Kitesurf.configured(state.cloudflareAccount, state.cloudflareToken))) {
     Text(
       stringResource(R.string.settings_kitesurf_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -2046,7 +2046,7 @@ internal fun ColumnScope.NotesSection(state: SettingsState, viewModel: SettingsV
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
       uri?.let(viewModel::chooseNotesFolder)
     }
-  Section(R.string.notes_heading, open = true) {
+  Section(R.string.notes_heading, open = true, summary = notesSummary(state)) {
     Text(
       stringResource(R.string.notes_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -2235,6 +2235,8 @@ private fun ColumnScope.Section(
   @StringRes title: Int,
   open: Boolean = false,
   collapsible: Boolean = true,
+  /** One line of where this stands, shown under the title while the section is closed. */
+  summary: String = "",
   content: @Composable ColumnScope.() -> Unit,
 ) {
   // Saved per section, so turning the phone or unfolding it keeps what was open.
@@ -2256,12 +2258,22 @@ private fun ColumnScope.Section(
             .padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = if (expanded) 4.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Text(
-          stringResource(title),
-          style = MaterialTheme.typography.titleSmall,
-          color = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            stringResource(title),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+          )
+          if (!expanded && summary.isNotEmpty()) {
+            Text(
+              summary,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+          }
+        }
         if (collapsible) {
           Icon(
             Icons.Filled.KeyboardArrowDown,
@@ -2496,7 +2508,7 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
   // Routines added by voice while this screen was closed.
   LaunchedEffect(Unit) { viewModel.reloadStanding() }
 
-  Section(R.string.settings_standing_heading, open = true) {
+  Section(R.string.settings_standing_heading, open = true, summary = pluralStringResource(R.plurals.summary_routines, state.standing.size, state.standing.size)) {
     Text(
       stringResource(R.string.settings_standing_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -3055,3 +3067,40 @@ private fun OwnModelRow(
     }
   }
 }
+
+// One-line summaries for closed sections: where each one stands, so the screen can be read
+// without opening anything.
+
+@Composable
+private fun onOff(on: Boolean): String = stringResource(if (on) R.string.summary_on else R.string.summary_off)
+
+@Composable
+private fun modelsSummary(state: SettingsState): String {
+  val downloaded = state.models.count { it.present && it.model.role == ModelRole.CHAT }
+  return if (state.chatModel.isNotBlank()) stringResource(R.string.summary_models_chosen, state.chatModel, downloaded)
+  else stringResource(R.string.summary_models_none)
+}
+
+@Composable
+private fun reasoningSummary(state: SettingsState): String =
+  state.reasoning.name.lowercase().replaceFirstChar { it.uppercase() }
+
+@Composable
+private fun serverSummary(state: SettingsState): String =
+  if (state.ollamaUrl.isBlank()) stringResource(R.string.summary_server_none)
+  else
+    com.lin.agent.core.diag.describeServerAddress(state.ollamaUrl) +
+      " · " + state.serverModel.ifBlank { stringResource(R.string.summary_server_no_model) }
+
+@Composable
+private fun voiceSummary(state: SettingsState): String =
+  if (state.ownVoice) stringResource(R.string.summary_voice_own, state.linVoice) else stringResource(R.string.summary_voice_phone)
+
+@Composable
+private fun notesSummary(state: SettingsState): String =
+  when {
+    state.notesFolder.isBlank() -> stringResource(R.string.summary_notes_none)
+    !state.notesAccess -> stringResource(R.string.notes_access_lost)
+    state.notesCount != null -> state.notesLabel + " · " + pluralStringResource(R.plurals.notes_count, state.notesCount, state.notesCount)
+    else -> state.notesLabel
+  }

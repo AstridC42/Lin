@@ -197,6 +197,7 @@ constructor(
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val history: com.lin.agent.history.ChatHistory,
   private val quickActions: com.lin.agent.model.QuickActions,
+  private val models: com.lin.agent.core.models.ModelStore,
   private val saved: SavedStateHandle,
 ) : ViewModel() {
 
@@ -886,6 +887,47 @@ constructor(
     describeFault(failure::class.simpleName, failure.message)
 
   fun dismissError() = _state.update { it.copy(error = "") }
+
+  /** One place Lin can answer from, for the switcher on the header chip. */
+  data class AnswerChoice(val onServer: Boolean, val title: String, val detail: String, val available: Boolean, val selected: Boolean)
+
+  /** Where answers can come from now, and which is in use. Read fresh each time the switcher opens. */
+  suspend fun answerChoices(): List<AnswerChoice> {
+    val onServer = settings.answerOnServer.first()
+    val url = settings.serverUrl.first()
+    val serverModel = settings.serverModelName.first()
+    val serverReady = url.isNotBlank() && serverModel.isNotBlank()
+    val phoneModel =
+      com.lin.agent.core.models.ModelCatalog.byName(settings.chatModelName.first())?.takeIf { models.isPresent(it) }
+        ?: com.lin.agent.core.models.ModelCatalog.chatModels.firstOrNull { models.isPresent(it) }
+    return listOf(
+      AnswerChoice(
+        onServer = true,
+        title = appContext.getString(R.string.switch_server),
+        detail =
+          if (serverReady) "$serverModel · ${com.lin.agent.core.diag.describeServerAddress(url)}"
+          else appContext.getString(R.string.switch_server_unset),
+        available = serverReady,
+        selected = onServer && serverReady,
+      ),
+      AnswerChoice(
+        onServer = false,
+        title = appContext.getString(R.string.switch_phone),
+        detail = phoneModel?.name ?: appContext.getString(R.string.switch_phone_unset),
+        available = phoneModel != null,
+        selected = !onServer || !serverReady,
+      ),
+    )
+  }
+
+  /** Switches where answers come from, and looks again at once so the chip and the next turn agree. */
+  fun chooseAnswerer(onServer: Boolean) {
+    viewModelScope.launch {
+      settings.setAnswerOnServer(onServer)
+      backends.refresh()
+      refreshReadiness()
+    }
+  }
 
   // Saved as two parallel string lists rather than a serialised blob: SavedStateHandle survives a
   // configuration change, and keeping the shape trivial means a format mistake cannot throw during
