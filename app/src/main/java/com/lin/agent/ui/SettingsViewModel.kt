@@ -157,6 +157,8 @@ data class SettingsState(
   val layout: String = "",
   /** The four tiles on Lin's car screen. Always four; an empty one is a slot nobody filled. */
   val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
+  /** Whether each answer carries how long it took. */
+  val showTiming: Boolean = false,
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -284,6 +286,7 @@ constructor(
           hfToken = settings.hfToken.first(),
           notesToSelf = settings.notesToSelf.first(),
           layout = settings.layout.first(),
+          showTiming = settings.showTiming.first(),
           carShortcuts =
             com.lin.agent.core.car.carShortcutsFrom(
               settings.carShortcuts.first(),
@@ -793,6 +796,11 @@ constructor(
     val all = com.lin.agent.core.car.withCarShortcut(_state.value.carShortcuts, slot, shortcut)
     _state.update { it.copy(carShortcuts = all) }
     viewModelScope.launch { settings.setCarShortcuts(com.lin.agent.core.car.carShortcutsToStore(all)) }
+  }
+
+  fun setShowTiming(on: Boolean) {
+    _state.update { it.copy(showTiming = on) }
+    viewModelScope.launch { settings.setShowTiming(on) }
   }
 
   fun setLayout(layout: com.lin.agent.core.layout.AppLayout) {

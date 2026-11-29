@@ -677,6 +677,19 @@ private fun ColumnScope.ConversationBody(
       item { Said(state.messages.last(), actionsFor(state.messages.lastIndex, state.messages.last()), plate = instrument) }
     }
 
+    // How long that took, split into loading, reading the prompt and generating - so the three
+    // cannot be mistaken for each other. Off unless it was asked for in settings.
+    if (state.showTiming && !state.inProgress && !state.timing.isEmpty) {
+      item(key = "timing") {
+        Text(
+          com.lin.agent.core.diag.describeTiming(state.timing),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(start = 32.dp),
+        )
+      }
+    }
+
     // The pictures themselves, not a description of them. A model that cannot see an image
     // has nothing true to say about it, so the screen shows and the model stays quiet.
     if (state.shows.isNotEmpty()) {

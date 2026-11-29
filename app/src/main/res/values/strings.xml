@@ -941,4 +941,7 @@
     <string name="settings_car_shortcut_say">What it asks Lin</string>
     <string name="car_needs_notifications">Lin needs notifications to answer in the car. Allow them on the phone.</string>
     <string name="working_loading">Loading %1$s. This takes a minute the first time.</string>
+    <string name="settings_timing">Timing</string>
+    <string name="settings_timing_show">Show how long each answer took</string>
+    <string name="settings_timing_detail">Puts a line under each answer: how long the model took to load, how long before the first word, and words per second. Loading happens once; the wait before the first word is Lin reading the prompt and the list of tools; the rate is the model itself. If two models of different sizes show the same numbers, the time is not going into the model.</string>
 </resources>

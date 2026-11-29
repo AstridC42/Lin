@@ -131,6 +131,10 @@ data class ConversationState(
    * hang; one with a name and a reason reads as a wait.
    */
   val loadingModel: String = "",
+  /** How long the last turn took, when the timing readout is switched on. */
+  val timing: com.lin.agent.core.diag.TurnTiming = com.lin.agent.core.diag.TurnTiming(),
+  /** Whether to show [timing] at all. The setting, read per turn. */
+  val showTiming: Boolean = false,
   /** The tool running right now, so a long delegation reads as busy rather than stuck. */
   /**
    * What Lin did on this turn, in order, with what became of each.
@@ -693,10 +697,23 @@ constructor(
             }
         var noticeNow = (readiness as ChatReadiness.Ready).notice
         var canFallBack = true
+        // Measured from here: everything between the question going in and the answer coming
+        // out, split so that a load, a long prompt and a slow model cannot be mistaken for
+        // each other. See [TurnTiming].
+        val askedAt = android.os.SystemClock.elapsedRealtime()
+        var firstTokenAt = 0L
+        var tokenCount = 0
+        val wantsTiming = runCatching { settings.showTiming.first() }.getOrDefault(false)
+        _state.update { it.copy(showTiming = wantsTiming, timing = com.lin.agent.core.diag.TurnTiming()) }
         // Said while the weights are read, and only then: a model already in memory answers
-        // without a wait worth naming.
-        (backend as? com.lin.agent.engine.OnDeviceBackend)?.takeIf { !it.isLoaded }?.let { cold ->
-          _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(cold.id)) }
+        // without a wait worth naming. A picture counts as a load of its own, because the
+        // picture encoder is only brought up when one arrives.
+        (backend as? com.lin.agent.engine.OnDeviceBackend)?.let { phone ->
+          val wantsPictures = carried.any { it is Attachment.Picture }
+          val waiting = !phone.isLoaded || (wantsPictures && !phone.isLoadedForPictures)
+          if (waiting) {
+            _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(phone.id)) }
+          }
         }
 
         // Run again on the phone when the server drops out half way through a turn.
@@ -745,6 +762,8 @@ constructor(
           .collect { event ->
             when (event) {
               is LoopEvent.Token -> {
+                if (firstTokenAt == 0L) firstTokenAt = android.os.SystemClock.elapsedRealtime()
+                tokenCount++
                 builder.append(event.text)
                 _state.update { it.copy(streaming = builder.toString(), loadingModel = "") }
               }
@@ -788,6 +807,7 @@ constructor(
                     inProgress = false,
                     loadingModel = "",
                     backendId = backend.id,
+                    timing = timingNow(backend, askedAt, firstTokenAt, tokenCount),
                   )
                 }
                 persist(complete)
@@ -1101,6 +1121,29 @@ constructor(
       if (who.isNotBlank()) append(who).append(' ')
       append(capabilityPrompt(offered))
     }
+  }
+
+  /**
+   * What the turn cost, in the three parts.
+   *
+   * The load is taken from the backend rather than timed here, because only the engine knows
+   * whether this turn waited for one: a question asked against weights that were already in
+   * memory must report no load at all.
+   */
+  private fun timingNow(
+    backend: com.lin.agent.engine.LlmBackend,
+    askedAt: Long,
+    firstTokenAt: Long,
+    tokens: Int,
+  ): com.lin.agent.core.diag.TurnTiming {
+    val now = android.os.SystemClock.elapsedRealtime()
+    val loadMs = (backend as? com.lin.agent.engine.OnDeviceBackend)?.takeLoadMillis() ?: 0L
+    return com.lin.agent.core.diag.TurnTiming(
+      loadMs = loadMs,
+      firstTokenMs = if (firstTokenAt == 0L) 0 else (firstTokenAt - askedAt - loadMs).coerceAtLeast(0),
+      generateMs = if (firstTokenAt == 0L) 0 else now - firstTokenAt,
+      tokens = tokens,
+    )
   }
 
   private fun persist(messages: List<Message>) {

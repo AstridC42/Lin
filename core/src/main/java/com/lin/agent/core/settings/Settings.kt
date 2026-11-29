@@ -496,6 +496,11 @@ class SettingsRepository(private val context: Context) {
 
   suspend fun setCarShortcuts(value: String) = write(CAR_SHORTCUTS, value)
 
+  /** Whether each answer carries how long it took. Off; for working out where the time goes. */
+  val showTiming: Flow<Boolean> = read(SHOW_TIMING, false)
+
+  suspend fun setShowTiming(value: Boolean) = write(SHOW_TIMING, value)
+
   /**
    * Whether Lin reads its replies out when it was spoken to.
    *
@@ -749,6 +754,7 @@ class SettingsRepository(private val context: Context) {
     val CAR_NOTIFICATION = booleanPreferencesKey("car_notification")
     val CAR_CHAT = booleanPreferencesKey("car_chat")
     val CAR_SHORTCUTS = stringPreferencesKey("car_shortcuts")
+    val SHOW_TIMING = booleanPreferencesKey("show_timing")
     val SPOKEN_REPLIES = booleanPreferencesKey("spoken_replies")
     val DIGEST_CONVERSATIONS = booleanPreferencesKey("digest_conversations")
     val REASONING = stringPreferencesKey("reasoning")
