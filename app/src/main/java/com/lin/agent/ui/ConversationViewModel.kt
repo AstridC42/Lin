@@ -694,9 +694,14 @@ constructor(
         var noticeNow = (readiness as ChatReadiness.Ready).notice
         var canFallBack = true
         // Said while the weights are read, and only then: a model already in memory answers
-        // without a wait worth naming.
-        (backend as? com.lin.agent.engine.OnDeviceBackend)?.takeIf { !it.isLoaded }?.let { cold ->
-          _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(cold.id)) }
+        // without a wait worth naming. A picture counts as a load of its own, because the
+        // picture encoder is only brought up when one arrives.
+        (backend as? com.lin.agent.engine.OnDeviceBackend)?.let { phone ->
+          val wantsPictures = carried.any { it is Attachment.Picture }
+          val waiting = !phone.isLoaded || (wantsPictures && !phone.isLoadedForPictures)
+          if (waiting) {
+            _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(phone.id)) }
+          }
         }
 
         // Run again on the phone when the server drops out half way through a turn.

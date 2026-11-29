@@ -86,6 +86,9 @@ class OnDeviceBackend(
   /** Which accelerator the loaded engine is actually using. Null until it loads. */
   @Volatile private var activeAccelerator: DeviceChoice.Accelerator? = null
 
+  /** Whether the loaded engine has its picture encoder. See [ensureLoaded]. */
+  @Volatile private var loadedWithPictures = false
+
   override val capabilities =
     BackendCapabilities(
       supportsTools = true,
@@ -130,7 +133,7 @@ class OnDeviceBackend(
   private val generation = Mutex()
 
   /** Reachable means loaded, and loading it is this method's job if it has not happened. */
-  override suspend fun reachable(): Boolean = ensureLoaded() == null
+  override suspend fun reachable(): Boolean = ensureLoaded(withPictures = false) == null
 
   /**
    * Loads the engine if it is not already loaded, returning a message on failure.
@@ -151,16 +154,42 @@ class OnDeviceBackend(
    * fails changes nothing, because the question itself loads the model the same way and
    * reports properly.
    */
-  fun load(): String? = ensureLoaded()
+  fun load(): String? = ensureLoaded(withPictures = false)
 
   /** Whether the weights are in memory now, so a question will not wait for them. */
   val isLoaded: Boolean
     get() = conversation != null
 
+  /**
+   * Whether a picture can be looked at without loading anything.
+   *
+   * False on an engine that was loaded without its picture encoder, which is how it is loaded
+   * until a picture arrives: the turn that brings the first one waits for a reload.
+   */
+  val isLoadedForPictures: Boolean
+    get() = conversation != null && loadedWithPictures
+
+  /**
+   * Loads the weights if they are not loaded, or loads them again if this turn needs a tower
+   * the loaded engine does not have.
+   *
+   * [withPictures] is the whole reason this takes an argument. These models carry a picture
+   * encoder beside the text one, and bringing it up costs time on every load - time a text
+   * conversation never gets back, which is most of them. So the engine starts without it, and
+   * the first picture is what pays for it.
+   *
+   * The price of that is stated plainly: reloading drops what the engine was holding, so the
+   * turns before the picture are not carried over. It is paid once per conversation and only
+   * by somebody who sent a picture, rather than by everybody on every load.
+   */
   @Synchronized
-  private fun ensureLoaded(): String? {
+  private fun ensureLoaded(withPictures: Boolean): String? {
     conversation?.let {
-      return null
+      if (!withPictures || loadedWithPictures) return null
+      // Loaded, but this turn needs the picture encoder and this engine has not got one.
+      Log.i(TAG, "Reloading $modelPath with its picture encoder")
+      closeQuietly()
+      loadFailure = null
     }
     loadFailure?.let {
       return it
@@ -175,9 +204,10 @@ class OnDeviceBackend(
     // rather than shown, and only an exhausted chain becomes an error in the conversation.
     var lastFailure: String? = null
     for (attempt in accelerators) {
-      val failure = tryLoad(attempt)
+      val failure = tryLoad(attempt, withPictures)
       if (failure == null) {
         activeAccelerator = attempt
+        loadedWithPictures = withPictures
         return null
       }
       Log.w(TAG, "Could not load $modelPath on $attempt: $failure")
@@ -191,7 +221,7 @@ class OnDeviceBackend(
   }
 
   /** One load attempt, on one accelerator. Returns null on success, or a message. */
-  private fun tryLoad(accelerator: DeviceChoice.Accelerator): String? =
+  private fun tryLoad(accelerator: DeviceChoice.Accelerator, withPictures: Boolean): String? =
     try {
       val started =
         Engine(
@@ -203,11 +233,14 @@ class OnDeviceBackend(
             // is how the fallback attempt would fail for the same reason as the attempt before
             // it - which would make the fallback pointless.
             visionBackend =
-              if (supportsImages && accelerator == DeviceChoice.Accelerator.GPU) {
+              if (withPictures && supportsImages && accelerator == DeviceChoice.Accelerator.GPU) {
                 asLiteRtBackend(DeviceChoice.Accelerator.GPU)
               } else null,
-            audioBackend =
-              if (supportsAudio) asLiteRtBackend(DeviceChoice.audioAccelerator()) else null,
+            // Never. Nothing in this app sends the model audio - there is no path that could -
+            // and an audio encoder that is brought up on every load and then never asked
+            // anything is pure waiting. [supportsAudio] is still reported, so the day something
+            // does send audio this is the one line that changes.
+            audioBackend = null,
             maxNumTokens = contextTokens,
             cacheDir = cacheDir,
           )
@@ -251,9 +284,10 @@ class OnDeviceBackend(
   /** Closes and loads the model again. Returns null on success, or why it failed. */
   @Synchronized
   private fun reload(): String? {
+    val pictures = loadedWithPictures
     closeQuietly()
     loadFailure = null
-    return ensureLoaded()
+    return ensureLoaded(withPictures = pictures)
   }
 
   @Synchronized
@@ -283,7 +317,10 @@ class OnDeviceBackend(
    */
   override fun converse(request: TurnRequest): Flow<TurnEvent> =
     flow {
-        val failure = ensureLoaded()
+        // Asked before the engine is touched: a turn carrying a picture needs an engine with a
+        // picture encoder, and that may mean loading one.
+        val pictures = if (supportsImages) request.picturesOfLastMessage() else emptyList()
+        val failure = ensureLoaded(withPictures = pictures.isNotEmpty())
         if (failure != null) {
           emit(TurnEvent.Failed(message = failure))
           return@flow
@@ -322,7 +359,7 @@ class OnDeviceBackend(
                 live = target,
                 prompt = prompt,
                 format = current?.format,
-                pictures = if (supportsImages) request.picturesOfLastMessage() else emptyList(),
+                pictures = pictures,
                 thinking = thinkingFor(request.reasoning, structured = request.responseSchema != null),
                 // A structured turn's conversation is closed when the turn ends - see [Built].
                 closeAfter = current?.takeIf { it.throwaway }?.conversation,
