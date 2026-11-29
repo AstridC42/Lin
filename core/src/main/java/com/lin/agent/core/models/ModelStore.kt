@@ -61,9 +61,21 @@ class ModelStore(private val context: Context) {
   fun directory(): File =
     File(context.filesDir, "models").also { if (!it.exists()) it.mkdirs() }
 
-  /** Somewhere the engine may keep its own cache, kept apart from the weights. */
+  /**
+   * Somewhere the engine may keep its own cache, kept apart from the weights.
+   *
+   * Not `cacheDir`, which is where this started and which was costing minutes a load. What the
+   * engine writes here is the model prepared for this phone's accelerator, and preparing it
+   * again is most of what "loading" is. `cacheDir` is the directory Android empties by itself
+   * when storage runs short - and a phone holding several gigabytes of weights is a phone that
+   * runs short - so the work was being thrown away and done again, over and over, for a cache
+   * that is only worth having if it survives.
+   *
+   * `noBackupFilesDir` rather than `filesDir`: it is derived from the model and this phone, so
+   * carrying it to a new device in a backup would be pointless weight.
+   */
   fun cacheDirectory(): File =
-    File(context.cacheDir, "engine").also { if (!it.exists()) it.mkdirs() }
+    File(context.noBackupFilesDir, "engine").also { if (!it.exists()) it.mkdirs() }
 
   /**
    * Device memory in whole gigabytes, as Android reports it.

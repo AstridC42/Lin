@@ -940,4 +940,5 @@
     <string name="settings_car_shortcut_label">Tile %1$d</string>
     <string name="settings_car_shortcut_say">What it asks Lin</string>
     <string name="car_needs_notifications">Lin needs notifications to answer in the car. Allow them on the phone.</string>
+    <string name="working_loading">Loading %1$s. This takes a minute the first time.</string>
 </resources>

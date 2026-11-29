@@ -143,6 +143,20 @@ class OnDeviceBackend(
    * This cannot catch an allocation that fails inside the engine's native code: that ends the
    * process with no Java frame running. The launch breadcrumb is what covers that case.
    */
+  /**
+   * Loads the weights now, so the first question does not have to wait for them.
+   *
+   * Blocking and slow - tens of seconds to minutes - so it belongs on a background dispatcher.
+   * Returns the failure if there is one, which the caller is free to ignore: a warm-up that
+   * fails changes nothing, because the question itself loads the model the same way and
+   * reports properly.
+   */
+  fun load(): String? = ensureLoaded()
+
+  /** Whether the weights are in memory now, so a question will not wait for them. */
+  val isLoaded: Boolean
+    get() = conversation != null
+
   @Synchronized
   private fun ensureLoaded(): String? {
     conversation?.let {

@@ -27,6 +27,8 @@ import com.lin.agent.engine.LlmBackend
 import com.lin.agent.engine.ServerBackend
 import com.lin.agent.engine.serverKindNamed
 import com.lin.agent.engine.OnDeviceBackend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -181,6 +183,24 @@ constructor(
   fun serverIsAnswering(): Boolean = (cached as? ChatReadiness.Ready)?.backend is ServerBackend
 
   suspend fun wantsServerToAnswer(): Boolean = settings.answerOnServer.first()
+
+  /**
+   * Loads whichever model is going to answer, ahead of the first question.
+   *
+   * The server's, by asking it to load; the phone's, by starting its engine. Both for the same
+   * reason: loading happens either while somebody is typing or after they have pressed send,
+   * and the first costs them nothing. On the phone that is the difference between a question
+   * that waits seconds and one that waits minutes, because a phone model is loaded by reading
+   * gigabytes off storage and preparing them for the accelerator.
+   */
+  suspend fun warm() {
+    val backend = (readiness() as? ChatReadiness.Ready)?.backend ?: return
+    when (backend) {
+      is ServerBackend -> backend.warm()
+      is OnDeviceBackend -> withContext(Dispatchers.IO) { runCatching { backend.load() } }
+      else -> Unit
+    }
+  }
 
   /** Loads the server's model ahead of the first question, when the server answers. */
   suspend fun warmServer() {

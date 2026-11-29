@@ -122,6 +122,15 @@ data class ConversationState(
   val notice: String = "",
   /** Files and pictures waiting to go with the next message. */
   val attached: List<Attachment> = emptyList(),
+  /**
+   * The phone model being read into memory right now, by name, or empty.
+   *
+   * Only while the weights are not loaded yet. Loading one is the slowest thing the app does -
+   * minutes on a big model - and until this was said the screen showed the same three dots it
+   * shows for a question that takes two seconds. A wait nobody can account for reads as a
+   * hang; one with a name and a reason reads as a wait.
+   */
+  val loadingModel: String = "",
   /** The tool running right now, so a long delegation reads as busy rather than stuck. */
   /**
    * What Lin did on this turn, in order, with what became of each.
@@ -383,8 +392,10 @@ constructor(
     // types. Failures are reported on the settings screen rather than here: a server that is
     // asleep should cost its own tools and nothing else, least of all the first screen.
     viewModelScope.launch { runCatching { mcp.refresh() } }
-    // The server's model starts loading while the first question is being typed.
-    viewModelScope.launch { runCatching { backends.warmServer() } }
+    // Whichever model is going to answer starts loading while the first question is being
+    // typed. On the phone that is minutes of reading and preparing weights, and it used to all
+    // happen after somebody pressed send.
+    viewModelScope.launch { runCatching { backends.warm() } }
     // The periodic check is re-synced at launch as well as when the list changes, because
     // WorkManager's queue does not survive the app's data being cleared and a routine that
     // silently stopped running is worse than one that never existed.
@@ -682,6 +693,11 @@ constructor(
             }
         var noticeNow = (readiness as ChatReadiness.Ready).notice
         var canFallBack = true
+        // Said while the weights are read, and only then: a model already in memory answers
+        // without a wait worth naming.
+        (backend as? com.lin.agent.engine.OnDeviceBackend)?.takeIf { !it.isLoaded }?.let { cold ->
+          _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(cold.id)) }
+        }
 
         // Run again on the phone when the server drops out half way through a turn.
         //
@@ -730,7 +746,7 @@ constructor(
             when (event) {
               is LoopEvent.Token -> {
                 builder.append(event.text)
-                _state.update { it.copy(streaming = builder.toString()) }
+                _state.update { it.copy(streaming = builder.toString(), loadingModel = "") }
               }
               // Shown as it arrives, for the same reason tool activity is: thinking is paid for
               // in silence before the first word, and silence is indistinguishable from a hang.
@@ -741,7 +757,9 @@ constructor(
               // Shown while it runs. A delegated task can take a minute on a big model, and
               // silence for a minute is indistinguishable from the app having given up.
               is LoopEvent.ToolStarted ->
-                _state.update { it.copy(toolRuns = it.toolRuns + ToolRun(event.name, ToolState.RUNNING)) }
+                _state.update {
+                  it.copy(toolRuns = it.toolRuns + ToolRun(event.name, ToolState.RUNNING), loadingModel = "")
+                }
               is LoopEvent.ToolFinished ->
                 _state.update {
                   it.copy(
@@ -768,6 +786,7 @@ constructor(
                     streaming = "",
                     thinking = "",
                     inProgress = false,
+                    loadingModel = "",
                     backendId = backend.id,
                   )
                 }
@@ -824,6 +843,7 @@ constructor(
                     streaming = "",
                     thinking = "",
                     inProgress = false,
+                    loadingModel = "",
                     error = shown,
                     backendId = backend.id,
                   )
