@@ -855,4 +855,11 @@
     <item quantity="one">%d routine</item>
     <item quantity="other">%d routines</item>
   </plurals>
+  <string name="summary_brain_server">Your server · %1$s</string>
+  <string name="summary_brain_phone">This phone · %1$s</string>
+  <string name="summary_persona_default">Lin\'s own defaults</string>
+  <string name="summary_persona_answered">%1$d of %2$d questions answered</string>
+  <string name="summary_phone">Calls, messages, calendar, music, photos</string>
+  <string name="summary_tools">%1$d of %2$d tools on</string>
+  <string name="summary_data">Memory, documents, notes folder, backup</string>
 </resources>

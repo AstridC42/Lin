@@ -68,7 +68,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
             block.spans.annotated(),
             style =
               when (block.level) {
-                1 -> MaterialTheme.typography.titleLarge
+                1 -> MaterialTheme.typography.headlineSmall
                 2 -> MaterialTheme.typography.titleMedium
                 else -> MaterialTheme.typography.titleSmall
               },
@@ -108,7 +108,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
             softWrap = false,
             modifier =
               Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(20.dp))
                 .horizontalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = 12.dp, vertical = 10.dp)),
           )

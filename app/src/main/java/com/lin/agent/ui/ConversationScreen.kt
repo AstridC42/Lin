@@ -306,15 +306,32 @@ private fun ConversationFrame(
           onClick = { switching = true },
           modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
         ) {
-          Text(
-            if (state.backendId.isEmpty()) stringResource(R.string.no_model)
-            else shortModelName(state.backendId),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          ) {
+            // Where the answer comes from, at a glance: green when it is your server, brass when
+            // it is this phone, and nothing when there is no model yet.
+            if (state.backendId.isNotEmpty()) {
+              Box(
+                Modifier.size(8.dp)
+                  .clip(CircleShape)
+                  .background(
+                    if (state.backendId.endsWith("server")) Color(0xFF3DBE86)
+                    else MaterialTheme.colorScheme.secondary
+                  )
+              )
+            }
+            Text(
+              if (state.backendId.isEmpty()) stringResource(R.string.no_model)
+              else shortModelName(state.backendId),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
         Spacer(modifier = Modifier.weight(0.001f))
         // Only once there is something to end. On an empty conversation it would do nothing
@@ -404,7 +421,7 @@ fun AssistPanel(
       )
 
       Surface(
-        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         tonalElevation = 3.dp,
         shadowElevation = 12.dp,
         modifier = Modifier.fillMaxWidth().heightIn(max = panelMaxHeight),
@@ -586,7 +603,7 @@ private fun ColumnScope.ConversationBody(
   LazyColumn(
     state = listState,
     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(18.dp),
   ) {
     // The first thing anybody sees, and until this redesign it was a title bar and a text
     // box. Only when there is genuinely nothing: a half-finished turn is not an empty screen.
@@ -657,7 +674,7 @@ private fun ColumnScope.ConversationBody(
           }
         Card(
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-          shape = RoundedCornerShape(12.dp),
+          shape = RoundedCornerShape(20.dp),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
@@ -718,7 +735,7 @@ private fun ColumnScope.ConversationBody(
     val replyContext = LocalContext.current
     Card(
       colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-      shape = RoundedCornerShape(12.dp),
+      shape = RoundedCornerShape(20.dp),
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
       Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -738,12 +755,12 @@ private fun ColumnScope.ConversationBody(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           Button(
             onClick = { viewModel.sendStagedReply(replyContext) },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier.weight(1f),
           ) {
             Text(stringResource(R.string.reply_send))
           }
-          TextButton(onClick = viewModel::discardStagedReply, shape = RoundedCornerShape(12.dp)) {
+          TextButton(onClick = viewModel::discardStagedReply, shape = RoundedCornerShape(20.dp)) {
             Text(stringResource(R.string.reply_discard))
           }
         }
@@ -754,7 +771,7 @@ private fun ColumnScope.ConversationBody(
   val missing = state.missingModel
   if (missing != null) {
     Card(
-      shape = RoundedCornerShape(12.dp),
+      shape = RoundedCornerShape(20.dp),
       colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
       modifier = Modifier.fillMaxWidth().padding(16.dp),
     ) {
@@ -769,7 +786,7 @@ private fun ColumnScope.ConversationBody(
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onGetModel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onGetModel, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
           Text(stringResource(R.string.no_model_action))
         }
       }
@@ -851,7 +868,7 @@ private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
           val tint = tints[row * 2 + column]
           Card(
             onClick = { onPick(text) },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             modifier = Modifier.weight(1f).height(108.dp),
           ) {
@@ -864,7 +881,7 @@ private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
                   Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
                 }
               }
-              Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+              Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
             }
           }
         }
@@ -908,7 +925,7 @@ private fun Said(message: Message, actions: AnswerActions? = null) {
       Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomEnd = 2.dp, bottomStart = 6.dp),
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 6.dp, bottomStart = 22.dp),
         modifier = Modifier.widthIn(max = 300.dp),
       ) {
         Column {
@@ -982,7 +999,7 @@ private fun Sources(urls: List<String>) {
             maxLines = 1,
           )
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
       )
     }
   }
@@ -1034,7 +1051,7 @@ private fun Steps(runs: List<ToolRun>) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Surface(
       onClick = { open = !open },
-      shape = RoundedCornerShape(12.dp),
+      shape = RoundedCornerShape(20.dp),
       color = colors.surfaceContainerLow,
       modifier = Modifier.widthIn(max = 560.dp),
     ) {
@@ -1096,7 +1113,7 @@ private fun ToolCard(run: ToolRun) {
 
   Surface(
     color = colors.surfaceContainer,
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(20.dp),
     modifier =
       Modifier.fillMaxWidth().then(
         if (canOpen) Modifier.clickable { open = !open } else Modifier
@@ -1139,7 +1156,7 @@ private fun ToolCard(run: ToolRun) {
 /** A word with a background: the one visual that says a state rather than describing it. */
 @Composable
 private fun StateChip(text: String, background: Color, foreground: Color) {
-  Surface(color = background, contentColor = foreground, shape = RoundedCornerShape(12.dp)) {
+  Surface(color = background, contentColor = foreground, shape = RoundedCornerShape(20.dp)) {
     Text(
       text,
       style = MaterialTheme.typography.labelSmall,
@@ -1233,8 +1250,9 @@ private fun ColumnScope.Composer(
   // left inside it, speak and send on the right inside it. Four separate shapes in a row read
   // as a toolbar; one shape reads as the place you talk.
   Surface(
-    shape = RoundedCornerShape(6.dp),
+    shape = RoundedCornerShape(28.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    tonalElevation = 2.dp,
     modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
   ) {
   Row(
@@ -1409,7 +1427,7 @@ private fun Thumbnail(uri: String) {
   val opener = LocalUriHandler.current
 
   Surface(
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(20.dp),
     color = MaterialTheme.colorScheme.surfaceContainer,
     modifier =
       Modifier.height(160.dp)
@@ -1446,7 +1464,7 @@ private fun Thinking(text: String, inProgress: Boolean) {
     if (open) {
       Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text(
@@ -1678,7 +1696,7 @@ private fun PicturePreview(picture: com.lin.agent.engine.Attachment.Picture) {
       Modifier.padding(4.dp)
         .widthIn(max = 292.dp)
         .heightIn(max = 320.dp)
-        .clip(RoundedCornerShape(12.dp)),
+        .clip(RoundedCornerShape(20.dp)),
   )
 }
 
@@ -1721,7 +1739,7 @@ private fun ErrorCard(
   Surface(
     color = MaterialTheme.colorScheme.errorContainer,
     contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
@@ -1823,7 +1841,7 @@ private fun AnswerSwitcher(viewModel: ConversationViewModel, onDismiss: () -> Un
         Surface(
           color = if (choice.selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
           contentColor = if (choice.selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-          shape = RoundedCornerShape(12.dp),
+          shape = RoundedCornerShape(20.dp),
           enabled = choice.available,
           onClick = {
             viewModel.chooseAnswerer(choice.onServer)
