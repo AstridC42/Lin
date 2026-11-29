@@ -52,6 +52,8 @@ jobs:
   release:
     name: Build and publish Lin
     runs-on: ubuntu-latest
+    # A build takes about 6 minutes. Without a limit, one that stalls sits for hours.
+    timeout-minutes: 30
 
     # Job level, and shared with keep-signing-key.yml. Two workflows racing to fill an empty
     # signing-key cache is not theoretical: it happened, and it produced two releases signed with
@@ -204,7 +206,14 @@ jobs:
           LIN_KEY_PASSWORD: ${{ steps.keystore.outputs.key_password }}
         # The phone app and the watch app, signed with the same key - which is what lets the two
         # find each other over Wear OS.
-        run: ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease --console=plain
+        run: |
+          # If the build ever stops making progress, say where: a thread dump of every Java
+          # process after 14 minutes. A normal build takes about 6.
+          ( sleep 840
+            for pid in $(pgrep -x java); do echo "=== thread dump of $pid"; jstack "$pid" 2>&1 | head -80; done ) &
+          watchdog=$!
+          trap 'kill $watchdog 2>/dev/null || true' EXIT
+          ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease --console=plain
 
       - name: Collect and rename the APKs
         env:
