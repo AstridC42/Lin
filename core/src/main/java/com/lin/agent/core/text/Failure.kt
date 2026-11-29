@@ -79,3 +79,15 @@ fun splitFailure(message: String): Pair<String, String> {
   val parts = message.trim().split(Regex("\n\\s*\n"), limit = 2)
   return parts.first().trim() to parts.getOrNull(1)?.trim().orEmpty()
 }
+
+/**
+ * Whether a failed turn is the server's fault rather than the model's.
+ *
+ * The one question every caller that can fall back to the phone has to answer, so it is asked
+ * here rather than three times over. A server that cannot be reached, is busy, or refuses the
+ * key is a turn the phone can still take; a model that went round in circles or ran out of room
+ * is not, and retrying it somewhere smaller would only fail again more slowly.
+ */
+fun serverMayBeGone(message: String): Boolean =
+  classifyFailure(message) in
+    setOf(FailureKind.SERVER_UNREACHABLE, FailureKind.SERVER_BUSY, FailureKind.SERVER_REFUSED)

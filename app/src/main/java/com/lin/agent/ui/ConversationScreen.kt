@@ -1999,10 +1999,16 @@ private fun StatusLine(state: ConversationState, onClick: () -> Unit, modifier: 
     }
     Text(
       if (state.backendId.isEmpty()) stringResource(R.string.no_model)
-      else
+      else {
+        // The id carries where it ran on the end: "gemma-4-12B · server" from the server, and
+        // "Gemma 4 E4B · GPU" from the phone. Saying "server" again in front of the first read
+        // as "server · gemma-4-12B · server", so the server's own suffix comes off. The phone's
+        // stays: which accelerator is running is worth knowing, and is not a repeat of anything.
+        val name = shortModelName(state.backendId)
         stringResource(if (server) R.string.status_server else R.string.status_phone) +
           " · " +
-          shortModelName(state.backendId),
+          if (server) name.removeSuffix(" · server") else name
+      },
       style = MaterialTheme.typography.labelMedium,
       color = colors.onSurfaceVariant,
       maxLines = 1,

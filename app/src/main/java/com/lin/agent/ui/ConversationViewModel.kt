@@ -23,6 +23,7 @@ import com.lin.agent.core.models.CatalogModel
 import com.lin.agent.model.ChatBackends
 import com.lin.agent.model.ChatReadiness
 import com.lin.agent.engine.AgentRole
+import com.lin.agent.engine.LlmBackend
 import com.lin.agent.engine.LoopEvent
 import com.lin.agent.engine.Attachment
 import com.lin.agent.engine.Message
@@ -667,7 +668,7 @@ constructor(
         // which can explain it or try another way.
         if (carried.isEmpty() && quickly(trimmed)) return@launch
         val readiness = backends.readiness()
-        val backend =
+        var backend =
           (readiness as? ChatReadiness.Ready)?.backend
             ?: run {
               _state.update {
@@ -679,12 +680,27 @@ constructor(
               }
               return@launch
             }
+        var noticeNow = (readiness as ChatReadiness.Ready).notice
+        var canFallBack = true
+
+        // Run again on the phone when the server drops out half way through a turn.
+        //
+        // Deciding who answers happens once, before the first token, and a server that was
+        // reachable then can be gone by the time the question is sent - a phone that moved off
+        // the wifi the server is on is the ordinary case, not an edge one. Until this loop that
+        // turn ended as an error card, and the stand-in everybody was promised only arrived if
+        // somebody tapped Try again. Now the failure re-decides and the phone answers the same
+        // question, with a notice saying so.
+        //
+        // Once only. The phone is the last resort, so a failure there is a real failure and
+        // showing it is the honest thing to do.
+        while (true) {
+        var fellBackTo: LlmBackend? = null
         // A model with no vision, handed a picture, answers about the question alone and sounds
         // entirely confident. Nothing on screen would suggest it never saw the thing.
         val unseen = picturesNotSeen(carried, backend.capabilities.supportsImages)
         _state.update {
-          val notice = (readiness as ChatReadiness.Ready).notice
-          it.copy(notice = listOf(notice, unseen).filter { line -> line.isNotBlank() }.joinToString(" "))
+          it.copy(notice = listOf(noticeNow, unseen).filter { line -> line.isNotBlank() }.joinToString(" "))
         }
 
           // Worked out once and used twice: the prompt describes exactly the tools the turn
@@ -775,6 +791,28 @@ constructor(
                 }
               }
               is LoopEvent.Failed -> {
+                // The server failed, so what was decided about it is no longer trusted: this
+                // looks again, and if the server really has gone the phone takes the turn.
+                val serverTrouble = com.lin.agent.core.text.serverMayBeGone(event.message)
+                if (serverTrouble) {
+                  runCatching { backends.refresh() }
+                  if (canFallBack) {
+                    val again = runCatching { backends.readiness() }.getOrNull()
+                    // Only the phone counts. A server that answers the reachability check again
+                    // would send this straight back to the failure it just had.
+                    fellBackTo =
+                      (again as? ChatReadiness.Ready)?.backend?.takeIf { !backends.serverIsAnswering() }
+                    noticeNow = (again as? ChatReadiness.Ready)?.notice.orEmpty()
+                  }
+                }
+                if (fellBackTo != null) {
+                  // Nothing of the failed attempt is kept: its half-written answer, its thinking
+                  // and its tool cards all belonged to a turn that did not happen.
+                  _state.update {
+                    it.copy(streaming = "", thinking = "", toolRuns = emptyList(), error = "")
+                  }
+                  return@collect
+                }
                 val shown =
                   if (event.detail.isBlank() || event.detail.trim() == event.message.trim()) {
                     event.message
@@ -790,16 +828,15 @@ constructor(
                     backendId = backend.id,
                   )
                 }
-                // The server failed, so what was decided about it is no longer trusted: the next
-                // try looks again, and if the server really has gone the phone answers, with a
-                // notice saying so.
-                if (com.lin.agent.core.text.classifyFailure(event.message) in SERVER_TROUBLE) {
-                  runCatching { backends.refresh() }
-                }
                 endVoiceSessionIfQuiet()
               }
             }
           }
+        val next = fellBackTo ?: break
+        backend = next
+        // One fall back only.
+        canFallBack = false
+        }
       } catch (stopped: kotlinx.coroutines.CancellationException) {
         throw stopped
       } catch (failure: Throwable) {
@@ -1140,9 +1177,3 @@ constructor(
 }
 
 /** Failures that mean the server, not the phone's model, was the problem. */
-private val SERVER_TROUBLE =
-  setOf(
-    com.lin.agent.core.text.FailureKind.SERVER_UNREACHABLE,
-    com.lin.agent.core.text.FailureKind.SERVER_BUSY,
-    com.lin.agent.core.text.FailureKind.SERVER_REFUSED,
-  )

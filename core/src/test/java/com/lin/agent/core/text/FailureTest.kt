@@ -16,6 +16,8 @@
 
 package com.lin.agent.core.text
 
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -50,5 +52,16 @@ class FailureTest {
     assertEquals("What happened." to "error code: 524", splitFailure("What happened.\n\nerror code: 524"))
     assertEquals("Only this." to "", splitFailure("  Only this.  "))
     assertEquals("A" to "B\n\nC", splitFailure("A\n\nB\n\nC"))
+  }
+
+  @Test
+  fun `a server that may be gone is one the phone can stand in for`() {
+    assertTrue(serverMayBeGone("Could not find that address."))
+    assertTrue(serverMayBeGone("The server took more than 100 seconds."))
+    assertTrue(serverMayBeGone("The server refused the request."))
+    // The phone's own troubles. Asking a smaller model the same question only fails again.
+    assertFalse(serverMayBeGone("The model started repeating itself."))
+    assertFalse(serverMayBeGone("That is too large for this phone."))
+    assertFalse(serverMayBeGone("Something else went wrong."))
   }
 }

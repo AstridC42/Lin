@@ -117,6 +117,13 @@
     <!-- Nearby devices: to see a Bluetooth device connect, for routines like "when I get in the car". -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Lets setup ask to exempt Lin from battery optimisation, so routines and the wake word are not killed. -->
+    <!--
+      The car's speed, asked of Android Auto and nothing else. Used for one decision: whether
+      Lin's four car tiles may be changed on the car's own screen, which is allowed only while
+      the car is standing still. A host that does not grant it simply never says "parked", and
+      the tiles are then edited on the phone. See Parked.kt.
+    -->
+    <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

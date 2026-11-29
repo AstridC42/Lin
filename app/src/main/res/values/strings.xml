@@ -894,4 +894,50 @@
     <string name="status_switch">Change where answers come from</string>
     <string name="gauge_server">srv</string>
     <string name="gauge_phone">phone</string>
+
+    <!-- Lin's Android Auto screen: one microphone and four tiles, and nothing else. -->
+    <string name="car_speak">Speak</string>
+    <string name="car_speak_stop">Stop</string>
+    <string name="car_grid_empty">Add shortcuts on your phone.</string>
+    <string name="car_now">Now</string>
+    <string name="car_edit">Edit</string>
+    <string name="car_edit_title">Car shortcuts</string>
+    <string name="car_edit_parked">You can change these when you are parked. Edit them on your phone.</string>
+    <string name="car_edit_slot">Tile %1$s</string>
+    <string name="car_edit_empty">Empty</string>
+    <string name="car_edit_clear">Clear this tile</string>
+    <string name="car_edit_pick">Pick what this tile asks</string>
+    <string name="car_asked">Asked Lin. The answer will be read out.</string>
+    <string name="car_shortcut_failed">That could not be asked right now.</string>
+    <!-- The four tiles a phone starts with: a label for the tile, and what Lin is asked. -->
+    <string-array name="car_default_labels">
+        <item>Today</item>
+        <item>Messages</item>
+        <item>Music</item>
+        <item>Home</item>
+    </string-array>
+    <string-array name="car_default_says">
+        <item>What have I got on today?</item>
+        <item>Read me my messages</item>
+        <item>Play something</item>
+        <item>How long until I get home?</item>
+    </string-array>
+    <!-- What a tile may be set to from the car itself, where there is no keyboard. -->
+    <string-array name="car_suggestions">
+        <item>What have I got on today?</item>
+        <item>Read me my messages</item>
+        <item>Play something</item>
+        <item>How long until I get home?</item>
+        <item>What is the next thing in my calendar?</item>
+        <item>Did I miss anything?</item>
+        <item>Remind me to fill up the car</item>
+        <item>What is the weather like?</item>
+        <item>Turn the volume down</item>
+        <item>Make a note of this</item>
+    </string-array>
+    <string name="settings_car_shortcuts">Car shortcuts</string>
+    <string name="settings_car_shortcuts_detail">Four tiles on Lin\'s Android Auto screen, beside the microphone. Each one asks Lin exactly what you write here. Change them while you are parked.</string>
+    <string name="settings_car_shortcut_label">Tile %1$d</string>
+    <string name="settings_car_shortcut_say">What it asks Lin</string>
+    <string name="car_needs_notifications">Lin needs notifications to answer in the car. Allow them on the phone.</string>
 </resources>
