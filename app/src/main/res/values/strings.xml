@@ -840,4 +840,29 @@
   <string name="about_source">Source code</string>
   <string name="about_copied">Debug info copied</string>
   <string name="about_debug_note">If something goes wrong, paste this into your report. It holds versions, your device, and what is switched on, and never keys, tokens, messages or your server\'s address.</string>
+  <string name="working_description">Lin is working on it</string>
+  <string name="working_a_while">Still working on it…</string>
+  <string name="working_long">This is taking a while. The model may still be loading.</string>
+  <string name="switch_title">Answer with</string>
+  <string name="switch_server">Your server</string>
+  <string name="switch_server_unset">Not set up yet</string>
+  <string name="switch_phone">This phone</string>
+  <string name="switch_phone_unset">No model downloaded yet</string>
+  <string name="switch_in_use">In use</string>
+  <string name="switch_manage">Manage models and server</string>
+  <string name="summary_on">On</string>
+  <string name="summary_off">Off</string>
+  <string name="summary_models_chosen">%1$s on this phone · %2$d downloaded</string>
+  <string name="summary_models_none">Nothing downloaded yet</string>
+  <string name="summary_server_none">Not connected</string>
+  <string name="summary_server_no_model">no model chosen</string>
+  <string name="summary_on_server">Answering on your server</string>
+  <string name="summary_on_phone">Answering on this phone</string>
+  <string name="summary_voice_own">Lin\'s own voice: %1$s</string>
+  <string name="summary_voice_phone">The phone\'s voice</string>
+  <string name="summary_notes_none">No folder chosen</string>
+  <plurals name="summary_routines">
+    <item quantity="one">%d routine</item>
+    <item quantity="other">%d routines</item>
+  </plurals>
 </resources>

@@ -90,6 +90,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -263,6 +268,10 @@ private fun ConversationFrame(
   viewModel: ConversationViewModel,
   onMenu: (() -> Unit)?,
 ) {
+  var switching by rememberSaveable { mutableStateOf(false) }
+  if (switching) {
+    AnswerSwitcher(viewModel = viewModel, onDismiss = { switching = false }, onSettings = { switching = false; onOpenSettings() })
+  }
   Scaffold(
     topBar = {
       Row(
@@ -293,6 +302,8 @@ private fun ConversationFrame(
         Surface(
           shape = RoundedCornerShape(50),
           color = MaterialTheme.colorScheme.surfaceContainerHigh,
+          // Tapping it is the quickest way to move between the server and this phone.
+          onClick = { switching = true },
           modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
         ) {
           Text(
@@ -599,6 +610,18 @@ private fun ColumnScope.ConversationBody(
     // What Lin did, in one line, before the answer. See Steps.
     if (state.toolRuns.isNotEmpty()) {
       item { Steps(state.toolRuns) }
+    }
+
+    // Between sending and the first word there is nothing to look at, and a screen that does not
+    // move reads as a screen that did not hear you. Dots straight away; a word of reassurance
+    // when it is taking long, which a cold server often does.
+    if (
+      state.inProgress &&
+        state.streaming.isEmpty() &&
+        state.thinking.isEmpty() &&
+        state.toolRuns.none { it.state == ToolState.RUNNING }
+    ) {
+      item(key = "working") { Working() }
     }
 
     if (state.streaming.isNotEmpty()) {
@@ -1718,15 +1741,106 @@ private fun ErrorCard(
           modifier = Modifier.padding(end = 8.dp, bottom = 4.dp),
         )
       }
+      // The card's own text colour: the accent colour reads as a clash on the red.
+      val onCard = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)
       Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (canRetry) TextButton(onClick = onRetry) { Text(stringResource(R.string.error_retry)) }
-        if (settingsHelps) TextButton(onClick = onSettings) { Text(stringResource(R.string.error_settings)) }
+        if (canRetry) TextButton(onClick = onRetry, colors = onCard) { Text(stringResource(R.string.error_retry)) }
+        if (settingsHelps) TextButton(onClick = onSettings, colors = onCard) { Text(stringResource(R.string.error_settings)) }
         if (detail.isNotEmpty()) {
-          TextButton(onClick = { showDetail = !showDetail }) {
+          TextButton(onClick = { showDetail = !showDetail }, colors = onCard) {
             Text(stringResource(if (showDetail) R.string.error_hide_details else R.string.error_details))
           }
         }
       }
+    }
+  }
+}
+
+/** Lin's mark and three dots that pulse while she works, with a line once it has been a while. */
+@Composable
+private fun Working() {
+  var seconds by remember { mutableIntStateOf(0) }
+  LaunchedEffect(Unit) {
+    while (true) {
+      kotlinx.coroutines.delay(1000)
+      seconds++
+    }
+  }
+  val phase by
+    androidx.compose.animation.core.rememberInfiniteTransition(label = "working").animateFloat(
+      initialValue = 0f,
+      targetValue = 3f,
+      animationSpec =
+        androidx.compose.animation.core.infiniteRepeatable(
+          androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)
+        ),
+      label = "dots",
+    )
+  val said = stringResource(R.string.working_description)
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    modifier = Modifier.semantics { contentDescription = said }.padding(vertical = 4.dp),
+  ) {
+    Image(painterResource(R.drawable.lin_logo), contentDescription = null, modifier = Modifier.size(22.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+      repeat(3) { index ->
+        val distance = kotlin.math.abs(phase - index).let { minOf(it, 3f - it) }
+        val strength = (1f - distance).coerceIn(0f, 1f)
+        Box(
+          Modifier.size(7.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f + 0.65f * strength))
+        )
+      }
+    }
+    val hint =
+      when {
+        seconds >= 25 -> R.string.working_long
+        seconds >= 8 -> R.string.working_a_while
+        else -> null
+      }
+    if (hint != null) {
+      Text(
+        stringResource(hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+/** The two places Lin can answer from, as a sheet: tap one to switch, and the chip follows. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AnswerSwitcher(viewModel: ConversationViewModel, onDismiss: () -> Unit, onSettings: () -> Unit) {
+  var choices by remember { mutableStateOf<List<ConversationViewModel.AnswerChoice>>(emptyList()) }
+  LaunchedEffect(Unit) { choices = viewModel.answerChoices() }
+  ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(stringResource(R.string.switch_title), style = MaterialTheme.typography.titleMedium)
+      for (choice in choices) {
+        Surface(
+          color = if (choice.selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+          contentColor = if (choice.selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+          shape = RoundedCornerShape(12.dp),
+          enabled = choice.available,
+          onClick = {
+            viewModel.chooseAnswerer(choice.onServer)
+            onDismiss()
+          },
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f).alpha(if (choice.available) 1f else 0.5f)) {
+              Text(choice.title, style = MaterialTheme.typography.bodyLarge)
+              Text(choice.detail, style = MaterialTheme.typography.bodySmall)
+            }
+            if (choice.selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.switch_in_use))
+          }
+        }
+      }
+      TextButton(onClick = onSettings) { Text(stringResource(R.string.switch_manage)) }
     }
   }
 }
