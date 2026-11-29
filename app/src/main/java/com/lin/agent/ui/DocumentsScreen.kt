@@ -38,13 +38,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -96,17 +96,10 @@ fun DocumentsScreen(
       uri?.let { viewModel.add(it, context) }
     }
 
+  val barScroll = rememberBarScroll()
   Scaffold(
-    topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.documents_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-          }
-        },
-      )
-    }
+    modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
+    topBar = { LinTopBar(stringResource(R.string.documents_title), barScroll, onBack = onBack) },
   ) { padding ->
     Column(
       modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
@@ -126,7 +119,7 @@ fun DocumentsScreen(
       }
 
       if (state.error.isNotEmpty()) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        LinCard(Modifier.fillMaxWidth()) {
           Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(state.error, style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = viewModel::dismissError) {
@@ -146,7 +139,7 @@ fun DocumentsScreen(
 
       LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(state.documents, key = { it.uri }) { document ->
-          Card(modifier = Modifier.fillMaxWidth()) {
+          LinCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
               Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

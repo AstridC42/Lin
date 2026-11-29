@@ -20,6 +20,8 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,10 +38,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -64,20 +66,13 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
       uri?.let { viewModel.restore(it, context) }
     }
 
+  val barScroll = rememberBarScroll()
   Scaffold(
-    topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.backup_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-          }
-        },
-      )
-    }
+    modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
+    topBar = { LinTopBar(stringResource(R.string.backup_title), barScroll, onBack = onBack) },
   ) { padding ->
     Column(
-      modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+      modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(
@@ -86,7 +81,7 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
 
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         Column(
           modifier = Modifier.padding(12.dp),
           verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -147,7 +142,7 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
       )
 
       if (state.said.isNotEmpty()) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        LinCard(Modifier.fillMaxWidth()) {
           Column(modifier = Modifier.padding(12.dp)) {
             Text(state.said, style = MaterialTheme.typography.bodyMedium)
           }

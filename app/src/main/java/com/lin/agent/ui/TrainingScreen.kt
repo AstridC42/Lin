@@ -40,12 +40,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -97,17 +97,10 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
     )
   }
 
+  val barScroll = rememberBarScroll()
   Scaffold(
-    topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.training_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-          }
-        },
-      )
-    }
+    modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
+    topBar = { LinTopBar(stringResource(R.string.training_title), barScroll, onBack = onBack) },
   ) { padding ->
     Column(
       modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
@@ -119,7 +112,7 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
 
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
           horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -138,7 +131,7 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
       }
 
       // The countdown, because "every thirty" is otherwise invisible until a file appears.
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         Column(
           modifier = Modifier.padding(12.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -180,7 +173,7 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         items(state.packs, key = { it.name }) { pack ->
-          Card(modifier = Modifier.fillMaxWidth()) {
+          LinCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
               Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

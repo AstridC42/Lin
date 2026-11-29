@@ -73,7 +73,7 @@ fun RecoveryScreen(
     }
 
     if (report.isNotBlank()) {
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         SelectionContainer {
           Text(
             report,

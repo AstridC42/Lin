@@ -23,6 +23,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -834,6 +837,8 @@ private fun ColumnScope.ConversationBody(
  */
 @Composable
 private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
+  var arrived by remember { mutableStateOf(false) }
+  LaunchedEffect(Unit) { arrived = true }
   Column(
     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -866,11 +871,20 @@ private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
         pair.forEachIndexed { column, (suggestion, icon) ->
           val text = stringResource(suggestion)
           val tint = tints[row * 2 + column]
+          // Each card comes in a beat after the one before it, so the screen settles rather than
+          // appearing all at once.
+          AnimatedVisibility(
+            visible = arrived,
+            enter =
+              fadeIn(tween(320, delayMillis = 120 + (row * 2 + column) * 70)) +
+                slideInVertically(tween(320, delayMillis = 120 + (row * 2 + column) * 70)) { it / 5 },
+            modifier = Modifier.weight(1f),
+          ) {
           Card(
             onClick = { onPick(text) },
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            modifier = Modifier.weight(1f).height(108.dp),
+            modifier = Modifier.fillMaxWidth().height(108.dp),
           ) {
             Column(
               modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -883,6 +897,7 @@ private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
               }
               Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
             }
+          }
           }
         }
       }

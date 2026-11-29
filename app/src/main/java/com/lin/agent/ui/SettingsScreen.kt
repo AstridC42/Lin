@@ -89,7 +89,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -104,6 +103,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -184,27 +184,21 @@ fun SettingsScreen(
 
     androidx.activity.compose.BackHandler(enabled = !wide && current != null) { openTab = -1 }
 
+    val barScroll = rememberBarScroll()
     Scaffold(
       topBar = {
-        TopAppBar(
-          title = {
-            Text(
-              if (!wide && current != null) stringResource(current.title) else stringResource(R.string.settings_title)
-            )
-          },
-          actions = {
-            if (wide || current == null) {
-              TextButton(onClick = onOpenSetup) { Text(stringResource(R.string.settings_run_setup)) }
-            }
-          },
-          navigationIcon = {
-            IconButton(onClick = { if (!wide && current != null) openTab = -1 else onBack() }) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-            }
-          },
-        )
+        LinTopBar(
+          title =
+            if (!wide && current != null) stringResource(current.title) else stringResource(R.string.settings_title),
+          scroll = barScroll,
+          onBack = { if (!wide && current != null) openTab = -1 else onBack() },
+        ) {
+          if (wide || current == null) {
+            TextButton(onClick = onOpenSetup) { Text(stringResource(R.string.settings_run_setup)) }
+          }
+        }
       },
-      modifier = Modifier.imePadding(),
+      modifier = Modifier.imePadding().nestedScroll(barScroll.nestedScrollConnection),
     ) { padding ->
       if (wide) {
         Row(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -411,7 +405,7 @@ private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewM
     }
     val shown = if (allModels) state.models else state.models.filter(busy).ifEmpty { state.models }
     for (line in shown) {
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         Column(
           modifier = Modifier.padding(12.dp),
           verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -577,7 +571,7 @@ private fun ColumnScope.ModelsTab(state: SettingsState, viewModel: SettingsViewM
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Column {
         // Radio rows rather than a slider: there are three of them and each one needs a
         // sentence saying what it costs, which a slider has nowhere to put.
@@ -726,7 +720,7 @@ private fun ColumnScope.AnswerSection(state: SettingsState, viewModel: SettingsV
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Column(modifier = Modifier.padding(vertical = 4.dp)) {
         ChoiceRow(
           title = stringResource(R.string.settings_answer_phone),
@@ -914,7 +908,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     // A conversation rather than a series of questions: ask out loud, hear the answer, reply,
     // without reaching for the phone in between. Off by default, because a microphone that
     // reopens by itself is the thing people are right to be wary of.
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -980,7 +974,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     }
 
     if (state.voices.isNotEmpty()) {
-      Card(modifier = Modifier.fillMaxWidth()) {
+      LinCard(Modifier.fillMaxWidth()) {
         Column(
           modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
           verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1111,7 +1105,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
         viewModel.setWakeWord(on = true, granted = granted)
         if (granted) WakeService.start(wakeContext)
       }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1143,7 +1137,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Column {
         // First, because it is the one that works inside Android Auto itself.
         Row(
@@ -2096,7 +2090,7 @@ private fun ColumnScope.DataTab(
   AboutSection(viewModel)
 
   Section(R.string.settings_memory_heading, open = true) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    LinCard(Modifier.fillMaxWidth()) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -2351,7 +2345,7 @@ private fun ServerModels(
               color = MaterialTheme.colorScheme.error,
             )
           }
-          Card(modifier = Modifier.fillMaxWidth()) {
+          LinCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
               for (model in state.models) {
                 ServerModelRow(
@@ -3131,7 +3125,7 @@ private fun openVoiceSettings(context: android.content.Context) {
 @Composable
 private fun OwnVoiceCard(state: SettingsState, viewModel: SettingsViewModel) {
   val sample = stringResource(R.string.own_voice_sample)
-  Card(modifier = Modifier.fillMaxWidth()) {
+  LinCard(Modifier.fillMaxWidth()) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(modifier = Modifier.weight(1f)) {
