@@ -39,12 +39,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -100,27 +100,18 @@ fun MemoryScreen(onBack: () -> Unit, viewModel: MemoryViewModel = hiltViewModel(
     )
   }
 
+  val barScroll = rememberBarScroll()
   Scaffold(
+    modifier = Modifier.nestedScroll(barScroll.nestedScrollConnection),
     topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.memory_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(
-              Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = stringResource(R.string.back),
-            )
+      LinTopBar(stringResource(R.string.memory_title), barScroll, onBack = onBack) {
+        if (state.memories.isNotEmpty()) {
+          TextButton(onClick = viewModel::askToForgetAll) {
+            Text(stringResource(R.string.memory_forget_all))
           }
-        },
-        actions = {
-          if (state.memories.isNotEmpty()) {
-            TextButton(onClick = viewModel::askToForgetAll) {
-              Text(stringResource(R.string.memory_forget_all))
-            }
-          }
-        },
-      )
-    }
+        }
+      }
+    },
   ) { padding ->
     LazyColumn(
       modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
@@ -185,7 +176,7 @@ fun MemoryScreen(onBack: () -> Unit, viewModel: MemoryViewModel = hiltViewModel(
 
 @Composable
 private fun MemoryRow(memory: Memory, onForget: () -> Unit) {
-  Card(modifier = Modifier.fillMaxWidth()) {
+  LinCard(Modifier.fillMaxWidth()) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
