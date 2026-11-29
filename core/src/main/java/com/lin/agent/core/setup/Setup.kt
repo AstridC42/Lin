@@ -30,6 +30,7 @@ enum class SetupStep(val essential: Boolean) {
   MESSAGES(false),
   SOUND(false),
   PHOTOS(false),
+  NOTES(false),
   SCREEN(false),
   ALARMS(false),
   BATTERY(false),

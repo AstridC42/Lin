@@ -55,6 +55,9 @@ a company's cloud unless you point it there.
 
 **Knowledge**
 - Web search with fallbacks: DuckDuckGo (no setup), SearXNG, Brave, Firecrawl, Tavily, Wikipedia.
+- Notes in your Obsidian vault: choose a folder in the vault and Lin can search, read, create and add to
+  your Markdown notes ("what did I write about the trip?", "add milk to my shopping list"). It opens only
+  that folder, through Android's folder picker, and never deletes or rewrites your text.
 - Optional [Cloudflare Kitesurf](https://developers.cloudflare.com/browser-run/kitesurf/) browser: reads pages that
   need JavaScript or turn phones away, and shows a screenshot of a page. Your own Cloudflare token; page
   addresses are sent to Cloudflare.
