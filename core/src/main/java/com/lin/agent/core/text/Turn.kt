@@ -106,6 +106,8 @@ private val VERBS: Map<String, Pair<String, String>> =
     "read_note" to ("Reading a note" to "Read a note"),
     "create_note" to ("Saving a note" to "Saved a note"),
     "append_to_note" to ("Adding to a note" to "Added to a note"),
+    "write_note_to_self" to ("Noting that down" to "Noted that down"),
+    "read_my_notes" to ("Checking my notes" to "Checked my notes"),
     "add_to_daily_note" to ("Adding to today's note" to "Added to today's note"),
     "list_documents" to ("Checking documents" to "Checked documents"),
     "read_document" to ("Reading a document" to "Read a document"),

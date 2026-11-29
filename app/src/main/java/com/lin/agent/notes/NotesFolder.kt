@@ -110,11 +110,39 @@ constructor(
         .getOrNull()
     }
 
-  override suspend fun create(fileName: String, text: String): NoteInfo? =
+  override suspend fun listIn(folder: String): List<NoteInfo>? =
     withContext(Dispatchers.IO) {
       val tree = tree() ?: return@withContext null
       runCatching {
-          val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+          val id = folderId(tree, folder, make = false) ?: return@runCatching emptyList()
+          children(tree, id)
+            .filter { !it.isFolder && !it.name.startsWith(".") && it.name.endsWith(".md", ignoreCase = true) }
+            .map { NoteInfo(it.id, "$folder/${it.name}", it.modified, it.size) }
+        }
+        .onFailure { Log.w(TAG, "Could not list $folder", it) }
+        .getOrNull()
+    }
+
+  /**
+   * The document id of [folder], a folder directly below the chosen one. Made if [make] and it is
+   * not there; null if it is not there and not asked for. An empty name is the chosen folder.
+   */
+  private fun folderId(tree: Uri, folder: String, make: Boolean): String? {
+    val rootId = DocumentsContract.getTreeDocumentId(tree)
+    if (folder.isEmpty()) return rootId
+    children(tree, rootId).firstOrNull { it.isFolder && it.name.equals(folder, ignoreCase = true) }?.let { return it.id }
+    if (!make) return null
+    val parent = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
+    val made = DocumentsContract.createDocument(resolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, folder) ?: return null
+    return DocumentsContract.getDocumentId(made)
+  }
+
+  override suspend fun create(folder: String, fileName: String, text: String): NoteInfo? =
+    withContext(Dispatchers.IO) {
+      val tree = tree() ?: return@withContext null
+      runCatching {
+          val parentId = folderId(tree, folder, make = true) ?: return@runCatching null
+          val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
           var made = DocumentsContract.createDocument(resolver, parent, MARKDOWN, fileName) ?: return@runCatching null
           // Some providers add an extension of their own to a name they do not recognise
           // ("Note.md.txt"); the name asked for is what Obsidian needs, so it is put right.
@@ -129,7 +157,12 @@ constructor(
             runCatching { DocumentsContract.deleteDocument(resolver, made) }
             return@runCatching null
           }
-          NoteInfo(DocumentsContract.getDocumentId(made), fileName, System.currentTimeMillis(), text.length.toLong())
+          NoteInfo(
+            DocumentsContract.getDocumentId(made),
+            if (folder.isEmpty()) fileName else "$folder/$fileName",
+            System.currentTimeMillis(),
+            text.length.toLong(),
+          )
         }
         .onFailure { Log.w(TAG, "Could not create $fileName", it) }
         .getOrNull()

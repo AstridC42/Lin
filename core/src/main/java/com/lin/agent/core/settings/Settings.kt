@@ -328,6 +328,11 @@ class SettingsRepository(private val context: Context) {
 
   suspend fun setNotesFolder(value: String) = write(NOTES_FOLDER, value)
 
+  /** Whether Lin may write notes of her own into the notes folder. On by default; reading is always allowed. */
+  val notesToSelf: Flow<Boolean> = read(NOTES_TO_SELF, true)
+
+  suspend fun setNotesToSelf(value: Boolean) = write(NOTES_TO_SELF, value)
+
   /**
    * Cloudflare's account id and a Browser Run API token, for reading and capturing pages in
    * Cloudflare's Kitesurf browser. Both optional; with both set, Lin falls back to it for pages
@@ -695,6 +700,7 @@ class SettingsRepository(private val context: Context) {
     val TAVILY_KEY = stringPreferencesKey("tavily_key")
     val HF_TOKEN = stringPreferencesKey("hf_token")
     val NOTES_FOLDER = stringPreferencesKey("notes_folder")
+    val NOTES_TO_SELF = booleanPreferencesKey("notes_to_self")
     val CLOUDFLARE_ACCOUNT = stringPreferencesKey("cloudflare_account")
     val CLOUDFLARE_TOKEN = stringPreferencesKey("cloudflare_token")
     val WEB_IMAGES = booleanPreferencesKey("web_images")
