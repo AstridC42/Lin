@@ -520,6 +520,66 @@ private fun CategoryRow(title: String, summary: String, icon: androidx.compose.u
 private fun carShortcutsSummary(state: SettingsState): String =
   state.carShortcuts.filterNot { it.isEmpty }.joinToString(", ") { com.lin.agent.core.car.carShortcutLabel(it) }
 
+/**
+ * The knowledge base: a Qdrant of the user's own, and what Lin may put in it.
+ *
+ * Address, key and collection, and a button that asks the database how much it holds - which
+ * is the only honest way to show that it works. A field that looks filled in says nothing
+ * about whether anything answers at the other end, and the failure people actually hit is a
+ * typo in an address they will swear is right.
+ */
+@Composable
+private fun ColumnScope.KnowledgeBase(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(R.string.settings_knowledge, summary = state.knowledgeCount) {
+    Text(
+      stringResource(R.string.settings_knowledge_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+      value = state.qdrantUrl,
+      onValueChange = viewModel::setQdrantUrl,
+      label = { Text(stringResource(R.string.settings_knowledge_url)) },
+      placeholder = { Text("http://192.168.1.10:6333") },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = state.qdrantKey,
+      onValueChange = viewModel::setQdrantKey,
+      label = { Text(stringResource(R.string.settings_knowledge_key)) },
+      singleLine = true,
+      visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = state.qdrantCollection,
+      onValueChange = viewModel::setQdrantCollection,
+      label = { Text(stringResource(R.string.settings_knowledge_collection)) },
+      placeholder = { Text(com.lin.agent.core.knowledge.Qdrant.DEFAULT_COLLECTION) },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      OutlinedButton(onClick = viewModel::checkKnowledge) {
+        Text(stringResource(R.string.settings_knowledge_check))
+      }
+      if (state.knowledgeCount.isNotBlank()) {
+        Text(
+          state.knowledgeCount,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    Text(
+      stringResource(R.string.settings_knowledge_fetching),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
 @Composable
 private fun categoryIcon(tab: SettingsTab): androidx.compose.ui.graphics.painter.Painter =
   when (tab) {
@@ -1931,6 +1991,8 @@ private fun shellStateLabel(state: ShizukuState) =
 @Composable
 private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewModel) {
   WebSearch(state, viewModel)
+
+  KnowledgeBase(state, viewModel)
 
   Section(R.string.settings_tools_heading, open = true) {
     Text(

@@ -944,4 +944,14 @@
     <string name="settings_timing">Timing</string>
     <string name="settings_timing_show">Show how long each answer took</string>
     <string name="settings_timing_detail">Puts a line under each answer: how long the model took to load, how long before the first word, and words per second. Loading happens once; the wait before the first word is Lin reading the prompt and the list of tools; the rate is the model itself. If two models of different sizes show the same numbers, the time is not going into the model.</string>
+    <string name="settings_knowledge">Knowledge base</string>
+    <string name="settings_knowledge_detail">Lin can read a page, a document or a whole site and keep it in a Qdrant database of your own, then search it to answer questions later. The reading is done by Firecrawl, set up under Web search; the passages are embedded on this phone and nothing is sent anywhere else.</string>
+    <string name="settings_knowledge_url">Qdrant address</string>
+    <string name="settings_knowledge_key">API key (only if yours needs one)</string>
+    <string name="settings_knowledge_collection">Collection</string>
+    <string name="settings_knowledge_check">Check</string>
+    <string name="settings_knowledge_checking">Asking…</string>
+    <string name="settings_knowledge_not_set">Add an address first</string>
+    <string name="settings_knowledge_reached">Reached it</string>
+    <string name="settings_knowledge_fetching">Reading pages into it needs Firecrawl. Add your own Firecrawl address under Web search, or a key for the hosted one.</string>
 </resources>

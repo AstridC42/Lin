@@ -79,6 +79,8 @@ constructor(
   private val lastSaid: LastSaid,
   private val web: com.lin.agent.web.Web,
   private val kitesurf: com.lin.agent.web.KitesurfClient,
+  private val qdrant: com.lin.agent.web.QdrantClient,
+  private val firecrawl: com.lin.agent.web.FirecrawlClient,
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val photoDesk: PhotoDesk,
   private val notesFolder: com.lin.agent.notes.NotesFolder,
@@ -116,7 +118,7 @@ constructor(
       // The web. The single largest thing Lin could not do: an assistant with a calendar, a
       // torch and no way to find out anything it was not trained on is a toy.
       SearchWebTool(settings, web),
-      ReadPageTool(web, kitesurf),
+      ReadPageTool(web, kitesurf, firecrawl),
       ScreenshotTool(context, kitesurf),
       ContactTool(context),
       NavigateTool(context, launchGuard),
@@ -138,6 +140,13 @@ constructor(
       AddToDailyNoteTool(notesFolder),
       WriteNoteToSelfTool(notesFolder, settings),
       ReadMyNotesTool(notesFolder),
+      // The knowledge base: read something once, find it for ever. Withheld per turn unless a
+      // database is set up - see KnowledgeTools and withheldThisTurn.
+      SearchKnowledgeTool(qdrant, embedders),
+      SaveKnowledgeTool(qdrant, embedders),
+      LearnPageTool(firecrawl, qdrant, embedders),
+      LearnSiteTool(firecrawl, qdrant, embedders),
+      MapSiteTool(firecrawl),
       ListDocumentsTool(documentLibrary),
       ReadDocumentTool(documentLibrary, documents),
       WriteDocumentTool(documentLibrary, documents, pdfPages),
