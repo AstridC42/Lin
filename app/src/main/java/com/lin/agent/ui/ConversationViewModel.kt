@@ -79,6 +79,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 
 /** A tool Lin used on this turn, and how it went. */
 data class ToolRun(val name: String, val state: ToolState, val said: String = "")
@@ -200,6 +202,16 @@ constructor(
   private val models: com.lin.agent.core.models.ModelStore,
   private val saved: SavedStateHandle,
 ) : ViewModel() {
+
+  /** How the app is laid out: a dial for home, or the conversation. See [AppLayout]. */
+  val layout: kotlinx.coroutines.flow.StateFlow<com.lin.agent.core.layout.AppLayout> =
+    settings.layout
+      .map { com.lin.agent.core.layout.AppLayout.from(it) }
+      .stateIn(
+        viewModelScope,
+        kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),
+        com.lin.agent.core.layout.AppLayout.INSTRUMENT,
+      )
 
   /**
    * What the orchestrator may do, as it stands right now.

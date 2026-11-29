@@ -862,4 +862,36 @@
   <string name="summary_phone">Calls, messages, calendar, music, photos</string>
   <string name="summary_tools">%1$d of %2$d tools on</string>
   <string name="summary_data">Memory, documents, notes folder, backup</string>
+
+    <!-- The dial: what Lin is doing, in a word. -->
+    <string name="dial_ready">Ready</string>
+    <string name="dial_listening">Listening</string>
+    <string name="dial_thinking">Thinking</string>
+    <string name="dial_working">Working</string>
+    <string name="dial_done">Done</string>
+    <string name="dial_problem">Something went wrong</string>
+    <string name="dial_hint">Tap the dial and speak</string>
+    <string name="dial_type_instead">Type instead</string>
+    <string name="bar_type">Type</string>
+    <string name="bar_photo">Photo</string>
+    <string name="layout_title">Layout</string>
+    <string name="layout_summary_instrument">Instrument</string>
+    <string name="layout_summary_foundry">Foundry</string>
+    <string name="layout_instrument">Instrument</string>
+    <string name="layout_instrument_detail">Voice first. A brass dial is home.</string>
+    <string name="layout_foundry">Foundry</string>
+    <string name="layout_foundry_detail">Chat first. The conversation is home.</string>
+    <string name="panel_title">Control panel</string>
+    <string name="gauge_tools">tools on</string>
+    <string name="gauge_memories">memories</string>
+    <string name="gauge_brain">brain</string>
+    <string name="shortcut_today">Today</string>
+    <string name="shortcut_music">Music</string>
+    <string name="shortcut_torch">Torch</string>
+    <string name="shortcut_missed">Missed</string>
+    <string name="status_server">server</string>
+    <string name="status_phone">this phone</string>
+    <string name="status_switch">Change where answers come from</string>
+    <string name="gauge_server">srv</string>
+    <string name="gauge_phone">phone</string>
 </resources>

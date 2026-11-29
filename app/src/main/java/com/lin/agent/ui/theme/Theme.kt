@@ -35,96 +35,96 @@ import androidx.compose.ui.unit.sp
 import com.lin.agent.R
 
 /*
- * Lin's look, from the Astrid-design system: the logo's near-black navy with warm bone ink,
- * orange for the one primary action, and copper, brass and arcane purple as accents. Dark is
- * the default; light swaps the ground to bone. Values are the system's tokens, named here as
- * they are there, so a change to the system can be carried over line by line.
+ * Lin's look: soot-black grounds, aged brass for the one primary action, copper as the second
+ * metal and verdigris for anything that is live (a server answering, a step that worked).
+ * Dark is the default; light swaps the ground to parchment and darkens the metals so they stay
+ * readable as text. The rim colour (`outline`) is the brass edge the dial and cards are drawn
+ * with.
  *
  * The rule the colours keep: a state that matters is never signalled by hue alone.
  */
 
 // Dark theme tokens.
-private val Surface = Color(0xFF0F1721)
-private val SurfaceRaised = Color(0xFF18222F)
-private val SurfaceSunken = Color(0xFF0A1119)
-private val Line = Color(0xFF2C3A4D)
-private val LineStrong = Color(0xFF6B7A90)
-private val Ink = Color(0xFFF8F6E8)
-private val InkMuted = Color(0xFFAAB2BD)
-// orange-text: the dark theme's orange, bright enough to read as text as well as fill.
-private val Orange = Color(0xFFF2701F)
-private val OnOrange = Color(0xFF0F1721)
-private val Brass = Color(0xFFC79848)
-private val ArcaneText = Color(0xFFB08CF0)
-private val Danger = Color(0xFFFF7A70)
-
-// The deep grounds, the same in both themes.
-private val SilentBlue = Color(0xFF0D365D)
-private val PurpleOfTheDeep = Color(0xFF352641)
-private val BloodRed = Color(0xFF5F1313)
+private val Soot = Color(0xFF14110D)
+private val SootRaised = Color(0xFF1B150E)
+private val SootCard = Color(0xFF211A12)
+private val SootHigh = Color(0xFF2C2318)
+private val SootLine = Color(0xFF4A3A20)
+private val Parchment = Color(0xFFEDE3CC)
+private val ParchmentMuted = Color(0xFFB3A382)
+private val BrassBright = Color(0xFFE3A63A)
+private val BrassRim = Color(0xFF8C6A2A)
+private val Copper = Color(0xFFD98A3D)
+private val Verdigris = Color(0xFF58C4AA)
+private val Danger = Color(0xFFFF8A70)
+private val BloodRed = Color(0xFF4A1A12)
+private val CopperDeep = Color(0xFF33200F)
 
 private val LinDark =
   darkColorScheme(
-    primary = Orange,
-    onPrimary = OnOrange,
-    // The person's own bubble: navy, the pair to orange in Marlin's hair.
-    primaryContainer = SilentBlue,
-    onPrimaryContainer = Ink,
-    secondary = Brass,
-    onSecondary = OnOrange,
+    primary = BrassBright,
+    onPrimary = Soot,
+    // The person's own bubble: a darker brass-brown, never a second accent.
+    primaryContainer = SootHigh,
+    onPrimaryContainer = Parchment,
+    secondary = Copper,
+    onSecondary = Soot,
     // Where a staged action lives: written, not sent.
-    secondaryContainer = PurpleOfTheDeep,
-    onSecondaryContainer = Ink,
-    tertiary = ArcaneText,
-    onTertiary = OnOrange,
-    background = Surface,
-    onBackground = Ink,
-    surface = Surface,
-    onSurface = Ink,
-    surfaceContainerLowest = SurfaceSunken,
-    surfaceContainerLow = SurfaceRaised,
-    surfaceContainer = SurfaceRaised,
-    surfaceContainerHigh = Color(0xFF223042),
-    surfaceContainerHighest = Line,
-    surfaceVariant = SurfaceRaised,
-    onSurfaceVariant = InkMuted,
-    outline = LineStrong,
-    outlineVariant = Line,
+    secondaryContainer = CopperDeep,
+    onSecondaryContainer = Parchment,
+    tertiary = Verdigris,
+    onTertiary = Soot,
+    tertiaryContainer = Color(0xFF14302B),
+    onTertiaryContainer = Parchment,
+    background = Soot,
+    onBackground = Parchment,
+    surface = Soot,
+    onSurface = Parchment,
+    surfaceContainerLowest = Color(0xFF0E0C09),
+    surfaceContainerLow = SootRaised,
+    surfaceContainer = SootCard,
+    surfaceContainerHigh = SootHigh,
+    surfaceContainerHighest = Color(0xFF3A2E1E),
+    surfaceVariant = SootRaised,
+    onSurfaceVariant = ParchmentMuted,
+    outline = BrassRim,
+    outlineVariant = SootLine,
     error = Danger,
-    onError = OnOrange,
+    onError = Soot,
     errorContainer = BloodRed,
-    onErrorContainer = Ink,
+    onErrorContainer = Parchment,
   )
 
 private val LinLight =
   lightColorScheme(
-    // The light theme's orange-text: Material uses primary for text and labels as well as
-    // fills, and plain orange is too faint as text on bone.
-    primary = Color(0xFFA84300),
-    onPrimary = Color(0xFFF8F6E8),
-    primaryContainer = SilentBlue,
-    onPrimaryContainer = Color(0xFFF8F6E8),
-    secondary = Color(0xFF7A5A10),
-    onSecondary = Color(0xFFF8F6E8),
-    secondaryContainer = Color(0xFFEFE2C4),
-    onSecondaryContainer = Color(0xFF0F1721),
-    tertiary = Color(0xFF5E3D94),
-    onTertiary = Color(0xFFF8F6E8),
-    background = Color(0xFFF8F6E8),
-    onBackground = Color(0xFF0F1721),
-    surface = Color(0xFFF8F6E8),
-    onSurface = Color(0xFF0F1721),
-    surfaceContainerLowest = Color(0xFFEFEADB),
-    surfaceContainerLow = Color(0xFFFDFDFD),
-    surfaceContainer = Color(0xFFFDFDFD),
-    surfaceContainerHigh = Color(0xFFEFEADB),
-    surfaceContainerHighest = Color(0xFFE4DECB),
-    surfaceVariant = Color(0xFFFDFDFD),
-    onSurfaceVariant = Color(0xFF4A5361),
-    outline = Color(0xFF6F6A58),
-    outlineVariant = Color(0xFFD6D0BD),
+    // Brass darkened until it reads as text on parchment.
+    primary = Color(0xFF7A4D06),
+    onPrimary = Color(0xFFF7EFD9),
+    primaryContainer = Color(0xFFE4D6B0),
+    onPrimaryContainer = Color(0xFF1E1710),
+    secondary = Color(0xFF9A4A1E),
+    onSecondary = Color(0xFFF7EFD9),
+    secondaryContainer = Color(0xFFF0DCC0),
+    onSecondaryContainer = Color(0xFF1E1710),
+    tertiary = Color(0xFF1F6F63),
+    onTertiary = Color(0xFFF7EFD9),
+    tertiaryContainer = Color(0xFFCDE6DD),
+    onTertiaryContainer = Color(0xFF0D2A25),
+    background = Color(0xFFEFE4C8),
+    onBackground = Color(0xFF1E1710),
+    surface = Color(0xFFEFE4C8),
+    onSurface = Color(0xFF1E1710),
+    surfaceContainerLowest = Color(0xFFE6DABB),
+    surfaceContainerLow = Color(0xFFF7EFD9),
+    surfaceContainer = Color(0xFFF7EFD9),
+    surfaceContainerHigh = Color(0xFFE9DDBE),
+    surfaceContainerHighest = Color(0xFFDDCFA8),
+    surfaceVariant = Color(0xFFF7EFD9),
+    onSurfaceVariant = Color(0xFF5E4F34),
+    outline = Color(0xFF8A6A2A),
+    outlineVariant = Color(0xFFCDBE97),
     error = Color(0xFFB3261E),
-    onError = Color(0xFFFDFDFD),
+    onError = Color(0xFFF7EFD9),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF410E0B),
   )

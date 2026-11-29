@@ -103,6 +103,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -189,7 +193,10 @@ fun SettingsScreen(
       topBar = {
         LinTopBar(
           title =
-            if (!wide && current != null) stringResource(current.title) else stringResource(R.string.settings_title),
+            if (!wide && current != null) stringResource(current.title)
+            else if (com.lin.agent.core.layout.AppLayout.from(state.layout) == com.lin.agent.core.layout.AppLayout.INSTRUMENT)
+              stringResource(R.string.panel_title)
+            else stringResource(R.string.settings_title),
           scroll = barScroll,
           onBack = { if (!wide && current != null) openTab = -1 else onBack() },
         ) {
@@ -206,7 +213,7 @@ fun SettingsScreen(
             modifier = Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            SettingsHome(state, selected = shown, onPick = { openTab = it.ordinal })
+            SettingsHome(state, selected = shown, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout)
           }
           shown?.let { tab ->
             // Keyed on the tab so each category keeps its own scroll position.
@@ -233,7 +240,7 @@ fun SettingsScreen(
               modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              SettingsHome(state, selected = null, onPick = { openTab = it.ordinal })
+              SettingsHome(state, selected = null, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout)
             }
           } else {
             SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, Modifier.fillMaxSize())
@@ -276,17 +283,195 @@ private fun SettingsPage(
   }
 }
 
-/** The list of categories: an icon, a name and one line of where it stands. */
+/**
+ * The settings home: a row of gauges for how things stand, the choice of layout, then the
+ * categories - as tiles in the instrument layout and as rows in the foundry one.
+ */
 @Composable
-internal fun SettingsHome(state: SettingsState, selected: SettingsTab?, onPick: (SettingsTab) -> Unit) {
-  for (tab in SettingsTab.entries) {
-    CategoryRow(
-      title = stringResource(tab.title),
-      summary = categorySummary(tab, state),
-      icon = categoryIcon(tab),
-      selected = tab == selected,
-      onClick = { onPick(tab) },
+internal fun SettingsHome(
+  state: SettingsState,
+  selected: SettingsTab?,
+  onPick: (SettingsTab) -> Unit,
+  onLayout: (com.lin.agent.core.layout.AppLayout) -> Unit,
+) {
+  val layout = com.lin.agent.core.layout.AppLayout.from(state.layout)
+  GaugePanel(state)
+  LayoutChoice(layout, onLayout)
+  if (layout == com.lin.agent.core.layout.AppLayout.INSTRUMENT) {
+    SettingsTab.entries.chunked(2).forEach { pair ->
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        for (tab in pair) {
+          CategoryTile(
+            title = stringResource(tab.title),
+            summary = categorySummary(tab, state),
+            icon = categoryIcon(tab),
+            selected = tab == selected,
+            onClick = { onPick(tab) },
+            modifier = Modifier.weight(1f),
+          )
+        }
+        if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+      }
+    }
+  } else {
+    for (tab in SettingsTab.entries) {
+      CategoryRow(
+        title = stringResource(tab.title),
+        summary = categorySummary(tab, state),
+        icon = categoryIcon(tab),
+        selected = tab == selected,
+        onClick = { onPick(tab) },
+      )
+    }
+  }
+}
+
+/** Three small dials: where answers come from, how many tools are on, how many routines run. */
+@Composable
+private fun GaugePanel(state: SettingsState) {
+  val colors = MaterialTheme.colorScheme
+  val toolsTotal = state.toolListing.size
+  val toolsOn = (toolsTotal - state.disabledTools.size).coerceAtLeast(0)
+  val brainOnServer = state.answerOnServer && state.serverModel.isNotBlank()
+  LinCard(Modifier.fillMaxWidth()) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+      horizontalArrangement = Arrangement.SpaceAround,
+    ) {
+      MiniGauge(
+        value = stringResource(if (brainOnServer) R.string.gauge_server else R.string.gauge_phone),
+        fraction = 1f,
+        colour = if (brainOnServer) colors.tertiary else colors.secondary,
+        label = stringResource(R.string.gauge_brain),
+      )
+      MiniGauge(
+        value = toolsOn.toString(),
+        fraction = if (toolsTotal == 0) 0f else toolsOn / toolsTotal.toFloat(),
+        colour = colors.primary,
+        label = stringResource(R.string.gauge_tools),
+      )
+      MiniGauge(
+        value = state.standing.size.toString(),
+        fraction = (state.standing.size / 10f).coerceIn(0f, 1f),
+        colour = colors.secondary,
+        label = stringResource(R.string.settings_tab_routines),
+      )
+    }
+  }
+}
+
+/** One small dial with a number in it and a word under it. The arc is the fraction. */
+@Composable
+private fun MiniGauge(value: String, fraction: Float, colour: androidx.compose.ui.graphics.Color, label: String) {
+  val colors = MaterialTheme.colorScheme
+  val rim = colors.outline
+  val track = colors.surfaceContainerHigh
+  val face = colors.surfaceContainer
+  Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Box(modifier = Modifier.size(64.dp).semantics { contentDescription = "$label $value" }, contentAlignment = Alignment.Center) {
+      androidx.compose.foundation.Canvas(modifier = Modifier.size(64.dp)) {
+        val u = size.minDimension / 64f
+        val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+        drawCircle(face, radius = 30f * u, center = c)
+        drawCircle(rim, radius = 30f * u, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * u))
+        val r = 19f * u
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(4f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawCircle(track, radius = r, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(4f * u))
+        if (fraction > 0f) {
+          drawArc(
+            colour, -90f, 359f * fraction, false,
+            topLeft = androidx.compose.ui.geometry.Offset(c.x - r, c.y - r),
+            size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
+            style = stroke,
+          )
+        }
+      }
+      Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onSurface, maxLines = 1)
+    }
+    Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+  }
+}
+
+/** The two layouts, side by side: the chosen one has the brass edge. */
+@Composable
+private fun LayoutChoice(current: com.lin.agent.core.layout.AppLayout, onPick: (com.lin.agent.core.layout.AppLayout) -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(
+      stringResource(R.string.layout_title),
+      style = MaterialTheme.typography.labelMedium,
+      color = colors.onSurfaceVariant,
+      modifier = Modifier.padding(start = 4.dp, top = 4.dp),
     )
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+      for (option in com.lin.agent.core.layout.AppLayout.entries) {
+        val chosen = option == current
+        val name =
+          stringResource(
+            if (option == com.lin.agent.core.layout.AppLayout.INSTRUMENT) R.string.layout_instrument else R.string.layout_foundry
+          )
+        val detail =
+          stringResource(
+            if (option == com.lin.agent.core.layout.AppLayout.INSTRUMENT) R.string.layout_instrument_detail else R.string.layout_foundry_detail
+          )
+        Surface(
+          onClick = { onPick(option) },
+          shape = RoundedCornerShape(20.dp),
+          color = if (chosen) colors.surfaceContainerHigh else colors.surfaceContainerLow,
+          border = androidx.compose.foundation.BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) colors.primary else colors.outlineVariant),
+          modifier = Modifier.weight(1f).semantics { selected = chosen },
+        ) {
+          Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(name, style = MaterialTheme.typography.titleSmall, color = if (chosen) colors.primary else colors.onSurface)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+          }
+        }
+      }
+    }
+  }
+}
+
+/** A category as a tile: its icon above, its name and where it stands below. */
+@Composable
+private fun CategoryTile(
+  title: String,
+  summary: String,
+  icon: androidx.compose.ui.graphics.painter.Painter,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(20.dp),
+    color = if (selected) colors.surfaceContainerHigh else colors.surfaceContainer,
+    border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant),
+    modifier = modifier.heightIn(min = 124.dp),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxSize().padding(14.dp),
+      verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Box(
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(colors.primary.copy(alpha = 0.14f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+      }
+      Column(modifier = Modifier.padding(top = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+        if (summary.isNotEmpty()) {
+          Text(
+            summary,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
   }
 }
 
