@@ -18,6 +18,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To notice when the network changes, so Lin looks again at whether the server is there. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!--
       A model is gigabytes, so the download has to survive the app being backgrounded: that means
       a foreground worker, which means a notification, which means asking for one on API 33+.
@@ -121,6 +123,8 @@
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Calling is optional: a tablet or Chromebook without a telephone can still install Lin. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!--
       Borrowing the ADB shell's privileges through Shizuku, which is what makes "turn the

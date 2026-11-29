@@ -821,4 +821,23 @@
   <string name="setup_notes_detail">Optional. Choose a folder in your Obsidian vault, and Lin can find, read and add to your notes. Lin can open only that folder, and never deletes or rewrites your text.</string>
   <string name="notes_to_self">Lin writes notes to herself</string>
   <string name="notes_to_self_detail">Lin keeps a notebook of her own, one note per topic, in a \"Lin notes\" folder inside the folder you chose: projects, plans, decisions and things to follow up. You can read them in Obsidian, and write in them to leave Lin a note.</string>
+  <string name="error_server_unreachable">Can\'t reach your server</string>
+  <string name="error_server_busy">Your server is slow to answer</string>
+  <string name="error_server_refused">Your server turned the request away</string>
+  <string name="error_model_too_big">That doesn\'t fit on this phone</string>
+  <string name="error_model_stuck">Lin got stuck</string>
+  <string name="error_no_model">No model to answer with yet</string>
+  <string name="error_other">Something went wrong</string>
+  <string name="error_retry">Try again</string>
+  <string name="error_settings">Settings</string>
+  <string name="error_details">Details</string>
+  <string name="error_hide_details">Hide details</string>
+  <string name="error_dismiss">Dismiss</string>
+  <string name="about_heading">About Lin</string>
+  <string name="about_version">Lin %1$s</string>
+  <string name="about_made_by">Built by AstridC42 with Claude Code. Open source.</string>
+  <string name="about_copy_debug">Copy debug info</string>
+  <string name="about_source">Source code</string>
+  <string name="about_copied">Debug info copied</string>
+  <string name="about_debug_note">If something goes wrong, paste this into your report. It holds versions, your device, and what is switched on, and never keys, tokens, messages or your server\'s address.</string>
 </resources>

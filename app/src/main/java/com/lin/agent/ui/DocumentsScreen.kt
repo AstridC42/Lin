@@ -179,13 +179,14 @@ fun DocumentsScreen(
               // private storage and puts it among the user's own files - and it is theirs to
               // take, which is why no tool can reach it.
               if (document.written) {
+                val sendTitle = stringResource(R.string.documents_send)
                 TextButton(
                   onClick = {
                     viewModel.shareIntent(document, context)?.let { intent ->
                       context.startActivity(
                         android.content.Intent.createChooser(
                           intent,
-                          context.getString(R.string.documents_send),
+                          sendTitle,
                         )
                       )
                     }

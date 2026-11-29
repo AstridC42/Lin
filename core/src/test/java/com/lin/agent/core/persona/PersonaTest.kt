@@ -131,7 +131,7 @@ class PersonaTest {
     // reads as a model being given contradictory instructions about how to speak.
     val said = personaPrompt(mapOf("tone" to listOf("warm", "playful")))
     assertTrue(said, said.contains("warm"))
-    assertTrue(said, said.contains("humour"))
+    assertTrue(said, said.contains("witty"))
     assertFalse(said, said.contains("Speak"))
   }
 

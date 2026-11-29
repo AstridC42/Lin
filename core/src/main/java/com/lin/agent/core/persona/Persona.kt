@@ -120,7 +120,9 @@ fun personaPrompt(persona: Persona): String {
   first(persona, Answers.LENGTH)?.let {
     when (it) {
       "short" -> "Answer in a sentence or two unless more is genuinely needed."
-      "medium" -> "Answer in a short paragraph. Expand only when asked."
+      "medium" ->
+        "Answer in a short, complete paragraph: what you found or did, and what it means for " +
+          "the user. Expand when asked."
       "full" -> "Answer as fully as the question deserves."
       else -> null
     }?.let(said::add)
@@ -187,10 +189,12 @@ fun personaPrompt(persona: Persona): String {
 
 private fun toneInWords(id: String): String? =
   when (id) {
-    "plain" -> "Get to the point. No preamble, no sign-off."
-    "warm" -> "Be warm and direct, as a friend would be, without being effusive."
+    "plain" -> "Be direct and efficient: lead with the answer and skip the filler, but never be curt or cold."
+    "warm" ->
+      "Be warm and engaged, like a friend who is good at their job: show you understand what " +
+        "the user is trying to do, and that you care that it works."
     "precise" -> "Be precise: prefer exact words to approximate ones, and say what you are unsure of."
-    "playful" -> "Keep it light, with some dry humour, but never at the cost of being clear."
+    "playful" -> "Keep it light and a little witty, but never at the cost of being clear."
     else -> null
   }
 

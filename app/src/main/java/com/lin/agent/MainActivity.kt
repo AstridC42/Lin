@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -177,7 +178,18 @@ class MainActivity : ComponentActivity() {
                 WindowInsets.tappableElement.only(WindowInsetsSides.Bottom)
               )
         ) {
-        when (screen) {
+        // A short cross-fade with a small lift, so moving between the conversation, settings and
+        // the rest reads as one app rather than as screens being swapped.
+        androidx.compose.animation.AnimatedContent(
+          targetState = screen,
+          transitionSpec = {
+            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200, delayMillis = 60)) +
+                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(240)) { it / 24 }) togetherWith
+              androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+          },
+          label = "screen",
+        ) { current ->
+        when (current) {
           SETUP -> com.lin.agent.ui.SetupScreen(onDone = { screen = CONVERSATION })
           SETTINGS ->
             SettingsScreen(
@@ -212,6 +224,7 @@ class MainActivity : ComponentActivity() {
               // the downloads live. One place to manage models, not two.
               onGetModel = { screen = SETTINGS },
             )
+        }
         }
         }
         // Recorded from inside the composition rather than at the end of onCreate: onCreate

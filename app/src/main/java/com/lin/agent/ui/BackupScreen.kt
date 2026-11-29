@@ -114,11 +114,12 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
       }
 
       if (state.ready != null) {
+        val sendTitle = stringResource(R.string.backup_send)
         OutlinedButton(
           onClick = {
             viewModel.shareIntent(context)?.let { intent ->
               context.startActivity(
-                Intent.createChooser(intent, context.getString(R.string.backup_send))
+                Intent.createChooser(intent, sendTitle)
               )
             }
           },

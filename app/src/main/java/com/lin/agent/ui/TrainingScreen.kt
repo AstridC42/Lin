@@ -202,11 +202,12 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
                   Icon(Icons.Filled.Delete, stringResource(R.string.training_delete_pack))
                 }
               }
+              val sendTitle = stringResource(R.string.training_send)
               TextButton(
                 onClick = {
                   viewModel.shareIntent(pack, context)?.let { intent ->
                     context.startActivity(
-                      Intent.createChooser(intent, context.getString(R.string.training_send))
+                      Intent.createChooser(intent, sendTitle)
                     )
                   }
                 }

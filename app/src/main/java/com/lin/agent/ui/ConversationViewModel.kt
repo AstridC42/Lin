@@ -777,6 +777,12 @@ constructor(
                     backendId = backend.id,
                   )
                 }
+                // The server failed, so what was decided about it is no longer trusted: the next
+                // try looks again, and if the server really has gone the phone answers, with a
+                // notice saying so.
+                if (com.lin.agent.core.text.classifyFailure(event.message) in SERVER_TROUBLE) {
+                  runCatching { backends.refresh() }
+                }
                 endVoiceSessionIfQuiet()
               }
             }
@@ -1078,3 +1084,11 @@ constructor(
     const val KEY_SUMMON = "conversation_summon"
   }
 }
+
+/** Failures that mean the server, not the phone's model, was the problem. */
+private val SERVER_TROUBLE =
+  setOf(
+    com.lin.agent.core.text.FailureKind.SERVER_UNREACHABLE,
+    com.lin.agent.core.text.FailureKind.SERVER_BUSY,
+    com.lin.agent.core.text.FailureKind.SERVER_REFUSED,
+  )

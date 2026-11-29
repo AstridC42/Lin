@@ -780,6 +780,42 @@ constructor(
     viewModelScope.launch { settings.setNotesToSelf(on) }
   }
 
+  /**
+   * A summary for support: versions, the device, what is switched on, what Android has allowed.
+   * Never keys, tokens, messages or the server's address - see [describeServerAddress].
+   */
+  fun debugInfo(): String {
+    val s = _state.value
+    val pm = appContext.packageManager
+    val info = runCatching { pm.getPackageInfo(appContext.packageName, 0) }.getOrNull()
+    fun granted(permission: String) =
+      appContext.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun on(value: Boolean) = if (value) "yes" else "no"
+    val lastProblem = runCatching { com.lin.agent.core.diag.CrashReport.read(appContext) }.getOrNull().orEmpty().trim().take(1200)
+    return com.lin.agent.core.diag.debugReport(
+      "Lin debug info",
+      listOf(
+        "Version" to "${info?.versionName ?: "?"} (${info?.longVersionCode ?: "?"})",
+        "Android" to "${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})",
+        "Device" to "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, ${s.memoryGb} GB, ${s.socModel}",
+        "Answers on server" to on(s.answerOnServer),
+        "Server" to "${s.serverKind.name.lowercase()}, ${com.lin.agent.core.diag.describeServerAddress(s.ollamaUrl)}",
+        "Server model" to s.serverModel,
+        "Phone model" to s.chatModel,
+        "Models on this phone" to s.models.filter { it.present }.joinToString { it.name },
+        "Tools switched off" to s.disabledTools.sorted().joinToString(),
+        "Notes folder" to if (s.notesFolder.isBlank()) "not set" else if (s.notesAccess) "set" else "set, access lost",
+        "Cloudflare browser" to on(com.lin.agent.core.web.Kitesurf.configured(s.cloudflareAccount, s.cloudflareToken)),
+        "Hugging Face token" to on(s.hfToken.isNotBlank()),
+        "Notifications" to on(androidx.core.app.NotificationManagerCompat.from(appContext).areNotificationsEnabled()),
+        "Microphone" to on(granted(android.Manifest.permission.RECORD_AUDIO)),
+        "Contacts" to on(granted(android.Manifest.permission.READ_CONTACTS)),
+        "Calendar" to on(granted(android.Manifest.permission.READ_CALENDAR)),
+        "Last recorded problem" to lastProblem,
+      ),
+    )
+  }
+
   fun removeNotesFolder() {
     _state.value.notesFolder.takeIf { it.isNotBlank() }?.let {
       com.lin.agent.notes.NotesFolder.release(appContext, android.net.Uri.parse(it))
