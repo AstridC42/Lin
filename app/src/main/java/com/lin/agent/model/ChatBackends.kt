@@ -27,6 +27,8 @@ import com.lin.agent.engine.LlmBackend
 import com.lin.agent.engine.ServerBackend
 import com.lin.agent.engine.serverKindNamed
 import com.lin.agent.engine.OnDeviceBackend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -77,6 +79,20 @@ constructor(
   /** When [cached] was decided, in uptime millis. Zero marks it stale: the network just changed. */
   @Volatile private var decidedAt: Long = 0
 
+  /** How many times in a row the server has been looked for and not found. See [standInExpiry]. */
+  @Volatile private var missedChecks: Int = 0
+
+  /**
+   * The phone's engine, while one is loaded.
+   *
+   * Held apart from [cached] because the two have different lifetimes, and conflating them was
+   * costing minutes a turn. Loading a model is the single slowest thing this app does, and a
+   * stand-in decision expires every forty-five seconds - so a phone answering for a server that
+   * had gone was unloading and reloading several gigabytes between one question and the next,
+   * for no reason: the model it reloaded was the model it had just closed.
+   */
+  @Volatile private var phoneEngine: OnDeviceBackend? = null
+
   init {
     // A new network is a new answer to "can the server be reached": the phone has left the home
     // Wi-Fi, or come back to it. Marks the decision stale; the next turn looks again.
@@ -86,6 +102,10 @@ constructor(
           object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) {
               decidedAt = 0
+              // A new network is the event that actually changes the answer, so the backing off
+              // starts again: coming home must not leave Lin waiting six minutes to notice a
+              // server that is three feet away.
+              missedChecks = 0
             }
           }
         )
@@ -98,6 +118,7 @@ constructor(
       standingIn = (ready as ChatReadiness.Ready).notice.isNotEmpty(),
       onServer = backend is ServerBackend,
       ageMs = if (decidedAt == 0L) Long.MAX_VALUE else android.os.SystemClock.uptimeMillis() - decidedAt,
+      missedChecks = missedChecks,
     )
   }
 
@@ -115,22 +136,39 @@ constructor(
     return lock.withLock {
       cached?.takeIf { !expired(it) }
         ?: run {
-          // Letting go of a stand-in's engine before choosing again matters: if the server is
-          // back, two loaded models would be several gigabytes for nothing.
-          dropCached()
-          resolve().also {
-            cached = it
+          // Decide first, then let go of what is not wanted any more. The other way round - the
+          // way this was written - closed the phone's engine before asking whether the phone was
+          // about to answer again, which is how a stand-in reloaded the same model every
+          // forty-five seconds. See [release].
+          val previous = cached
+          cached = null
+          resolve().also { next ->
+            release(previous, keeping = (next as? ChatReadiness.Ready)?.backend)
+            cached = next
             decidedAt = android.os.SystemClock.uptimeMillis()
           }
         }
     }
   }
 
+  /**
+   * Closes what was decided before, unless the new decision is using it.
+   *
+   * Two loaded models is several gigabytes, and on a 12 GB phone that is the difference between
+   * working and being killed - so an engine nobody is using now is closed. But an engine the
+   * new decision has just handed back is the one that is about to answer, and closing that is
+   * how a question waited minutes for a model that was already in memory.
+   */
+  private fun release(previous: ChatReadiness?, keeping: LlmBackend?) {
+    val backend = (previous as? ChatReadiness.Ready)?.backend ?: return
+    if (backend === keeping) return
+    if (backend === phoneEngine) phoneEngine = null
+    (backend as? AutoCloseable)?.let { closeable -> runCatching { closeable.close() } }
+  }
+
   /** Forgets what was decided, closing a phone engine that was loaded for it. */
   private fun dropCached() {
-    (cached as? ChatReadiness.Ready)?.let { ready ->
-      (ready.backend as? AutoCloseable)?.let { closeable -> runCatching { closeable.close() } }
-    }
+    release(cached, keeping = null)
     cached = null
   }
 
@@ -145,6 +183,24 @@ constructor(
   fun serverIsAnswering(): Boolean = (cached as? ChatReadiness.Ready)?.backend is ServerBackend
 
   suspend fun wantsServerToAnswer(): Boolean = settings.answerOnServer.first()
+
+  /**
+   * Loads whichever model is going to answer, ahead of the first question.
+   *
+   * The server's, by asking it to load; the phone's, by starting its engine. Both for the same
+   * reason: loading happens either while somebody is typing or after they have pressed send,
+   * and the first costs them nothing. On the phone that is the difference between a question
+   * that waits seconds and one that waits minutes, because a phone model is loaded by reading
+   * gigabytes off storage and preparing them for the accelerator.
+   */
+  suspend fun warm() {
+    val backend = (readiness() as? ChatReadiness.Ready)?.backend ?: return
+    when (backend) {
+      is ServerBackend -> backend.warm()
+      is OnDeviceBackend -> withContext(Dispatchers.IO) { runCatching { backend.load() } }
+      else -> Unit
+    }
+  }
 
   /** Loads the server's model ahead of the first question, when the server answers. */
   suspend fun warmServer() {
@@ -238,7 +294,7 @@ constructor(
       } ?: none()
     }
 
-    val server =
+    suspend fun build(seesImages: Boolean) =
       ServerBackend(
         baseUrl = url,
         authHeader = settings.serverAuthHeader.first(),
@@ -246,12 +302,20 @@ constructor(
         kind = serverKindNamed(settings.serverKind.first()),
         assumeModelExists = settings.serverModelTyped.first(),
         sampling = sampling(),
-        seesImages = seesImages(url, model),
+        seesImages = seesImages,
       )
-    // Asked once here rather than per turn. A turn against a server that has gone away still
-    // fails with its own message; this is what lets the phone take over before that happens.
-    if (server.reachable()) return ChatReadiness.Ready(server)
 
+    // Whether it is there is asked before anything about it. Working out whether the server's
+    // model can see pictures is a second request with its own timeout, and on a server that has
+    // gone that is ten seconds spent on an answer nobody will use - once per question, for as
+    // long as the server is away. Asked once here rather than per turn; a turn against a server
+    // that goes away mid-answer still falls back on its own.
+    if (build(seesImages = false).reachable()) {
+      missedChecks = 0
+      return ChatReadiness.Ready(build(seesImages = seesImages(url, model)))
+    }
+
+    missedChecks = (missedChecks + 1).coerceAtMost(MISSED_CHECKS_CAP)
     return onDevice?.let {
       ChatReadiness.Ready(
         it,
@@ -263,6 +327,13 @@ constructor(
   private fun none(): ChatReadiness =
     ChatReadiness.NoModel(suggested = ModelCatalog.defaultChatModel(store.memoryGb()))
 
+  /**
+   * The phone's model, loading one only when there is not already one loaded for it.
+   *
+   * The engine is kept in [phoneEngine] and handed back as long as it is for the same file. It
+   * is what makes a stand-in free to re-decide: without it, every expiry built a new engine and
+   * every new engine read the whole model off storage again.
+   */
   private suspend fun localBackend(): OnDeviceBackend? {
     val present = store.available(ModelRole.CHAT)
     if (present.isEmpty()) return null
@@ -277,13 +348,25 @@ constructor(
         memoryGb = store.memoryGb(),
       ) ?: return null
 
+    val path = store.fileFor(model).absolutePath
+    phoneEngine?.takeIf { it.modelPath == path }?.let { return it }
+
+    // A different model from the one in memory: that one is closed here rather than left for
+    // [release], because nothing is going to hand it back.
+    phoneEngine?.let { old -> runCatching { old.close() } }
     return OnDeviceBackend(
-      modelPath = store.fileFor(model).absolutePath,
-      cacheDir = store.cacheDirectory().absolutePath,
-      contextTokens = model.contextTokens,
-      supportsImages = model.supportsImages,
-      supportsAudio = model.supportsAudio,
-      baseId = model.name,
-    )
+        modelPath = path,
+        cacheDir = store.cacheDirectory().absolutePath,
+        contextTokens = model.contextTokens,
+        supportsImages = model.supportsImages,
+        supportsAudio = model.supportsAudio,
+        baseId = model.name,
+      )
+      .also { phoneEngine = it }
+  }
+
+  private companion object {
+    /** Far past where the backing off stops growing; only there to keep the counter bounded. */
+    const val MISSED_CHECKS_CAP = 12
   }
 }

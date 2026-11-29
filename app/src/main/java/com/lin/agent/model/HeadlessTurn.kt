@@ -24,6 +24,7 @@ import com.lin.agent.core.persona.personaPrompt
 import com.lin.agent.core.settings.SettingsRepository
 import com.lin.agent.core.tools.disabledFrom
 import com.lin.agent.engine.AgentRole
+import com.lin.agent.core.text.serverMayBeGone
 import com.lin.agent.engine.LoopEvent
 import com.lin.agent.engine.Message
 import com.lin.agent.engine.TurnLoop
@@ -54,7 +55,7 @@ class HeadlessTurn(
 
   /** [situation] is a sentence or two of prompt: where the person is and how they will get it. */
   suspend fun answer(lines: List<SavedLine>, situation: String): Reply {
-    val backend = (backends.readiness() as? ChatReadiness.Ready)?.backend ?: return Reply.NoModel
+    var backend = (backends.readiness() as? ChatReadiness.Ready)?.backend ?: return Reply.NoModel
     val registry = tools.registry.value
     // No delegation: a server round trip on top of the answer is too long to wait through away
     // from the phone, and the backend chosen is already the best one reachable.
@@ -73,12 +74,29 @@ class HeadlessTurn(
       lines.takeLast(CONTEXT_LINES).map {
         Message(if (it.fromUser) Message.Role.USER else Message.Role.ASSISTANT, it.text)
       }
-    val events =
-      TurnLoop(backend = backend, registry = registry, role = AgentRole.ORCHESTRATOR, systemPrompt = prompt, withhold = withheld)
-        .run(messages)
-        .toList()
-    val text = events.filterIsInstance<LoopEvent.Done>().lastOrNull()?.text?.takeIf { it.isNotBlank() }
-    return if (text == null) Reply.Empty else Reply.Answered(text)
+    // Twice at most: once on whoever was chosen, and once on the phone if that was the server
+    // and the server has gone. This path matters more than the conversation's, not less - it is
+    // what answers in the car and on the watch, where the server is at home and the person is
+    // not, and where an error has nowhere to be shown and nobody free to tap Try again.
+    var canFallBack = true
+    while (true) {
+      val events =
+        TurnLoop(backend = backend, registry = registry, role = AgentRole.ORCHESTRATOR, systemPrompt = prompt, withhold = withheld)
+          .run(messages)
+          .toList()
+      val text = events.filterIsInstance<LoopEvent.Done>().lastOrNull()?.text?.takeIf { it.isNotBlank() }
+      if (text != null) return Reply.Answered(text)
+
+      val failure = events.filterIsInstance<LoopEvent.Failed>().lastOrNull()
+      if (!canFallBack || failure == null || !serverMayBeGone(failure.message)) return Reply.Empty
+      runCatching { backends.refresh() }
+      val phone =
+        (runCatching { backends.readiness() }.getOrNull() as? ChatReadiness.Ready)
+          ?.backend
+          ?.takeIf { !backends.serverIsAnswering() } ?: return Reply.Empty
+      backend = phone
+      canFallBack = false
+    }
   }
 
   private companion object {

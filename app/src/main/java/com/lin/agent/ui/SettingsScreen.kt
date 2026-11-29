@@ -515,6 +515,11 @@ private fun CategoryRow(title: String, summary: String, icon: androidx.compose.u
   }
 }
 
+/** How many car tiles are filled in, for the closed section's one line. */
+@Composable
+private fun carShortcutsSummary(state: SettingsState): String =
+  state.carShortcuts.filterNot { it.isEmpty }.joinToString(", ") { com.lin.agent.core.car.carShortcutLabel(it) }
+
 @Composable
 private fun categoryIcon(tab: SettingsTab): androidx.compose.ui.graphics.painter.Painter =
   when (tab) {
@@ -1312,6 +1317,39 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
             }
           },
         )
+      }
+    }
+  }
+
+  Section(R.string.settings_car_shortcuts, summary = carShortcutsSummary(state)) {
+    Text(
+      stringResource(R.string.settings_car_shortcuts_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    // Four fixed slots rather than a list that can be added to. The grid in the car is four
+    // tiles whatever is set here, and a list somebody can grow would quietly drop whatever did
+    // not fit on a screen they are not looking at.
+    state.carShortcuts.forEachIndexed { slot, shortcut ->
+      LinCard(Modifier.fillMaxWidth()) {
+        Column(
+          modifier = Modifier.padding(12.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          OutlinedTextField(
+            value = shortcut.label,
+            onValueChange = { viewModel.setCarShortcut(slot, shortcut.copy(label = it)) },
+            label = { Text(stringResource(R.string.settings_car_shortcut_label, slot + 1)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
+          OutlinedTextField(
+            value = shortcut.say,
+            onValueChange = { viewModel.setCarShortcut(slot, shortcut.copy(say = it)) },
+            label = { Text(stringResource(R.string.settings_car_shortcut_say)) },
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
       }
     }
   }

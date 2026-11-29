@@ -489,6 +489,14 @@ class SettingsRepository(private val context: Context) {
   suspend fun setCarChat(value: Boolean) = write(CAR_CHAT, value)
 
   /**
+   * The four tiles on Lin's car screen, as JSON. Empty means the ones the app starts with; see
+   * [com.lin.agent.core.car.carShortcutsFrom].
+   */
+  val carShortcuts: Flow<String> = read(CAR_SHORTCUTS, "")
+
+  suspend fun setCarShortcuts(value: String) = write(CAR_SHORTCUTS, value)
+
+  /**
    * Whether Lin reads its replies out when it was spoken to.
    *
    * On by default, unlike the other switches here, and the reason is the asymmetry: being
@@ -740,6 +748,7 @@ class SettingsRepository(private val context: Context) {
     val ANSWER_WHEN_LOCKED = booleanPreferencesKey("answer_when_locked")
     val CAR_NOTIFICATION = booleanPreferencesKey("car_notification")
     val CAR_CHAT = booleanPreferencesKey("car_chat")
+    val CAR_SHORTCUTS = stringPreferencesKey("car_shortcuts")
     val SPOKEN_REPLIES = booleanPreferencesKey("spoken_replies")
     val DIGEST_CONVERSATIONS = booleanPreferencesKey("digest_conversations")
     val REASONING = stringPreferencesKey("reasoning")

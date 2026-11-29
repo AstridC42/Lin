@@ -155,6 +155,8 @@ data class SettingsState(
   val notesToSelf: Boolean = true,
   /** The layout id: "instrument" or "foundry". See [com.lin.agent.core.layout.AppLayout]. */
   val layout: String = "",
+  /** The four tiles on Lin's car screen. Always four; an empty one is a slot nobody filled. */
+  val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -282,6 +284,11 @@ constructor(
           hfToken = settings.hfToken.first(),
           notesToSelf = settings.notesToSelf.first(),
           layout = settings.layout.first(),
+          carShortcuts =
+            com.lin.agent.core.car.carShortcutsFrom(
+              settings.carShortcuts.first(),
+              com.lin.agent.car.defaultCarShortcuts(appContext),
+            ),
           notesFolder = settings.notesFolder.first(),
           notesLabel = notesLabelFor(settings.notesFolder.first()),
           notesAccess = notesAccessFor(settings.notesFolder.first()),
@@ -776,6 +783,16 @@ constructor(
       settings.setNotesFolder(tree.toString())
       refreshNotes()
     }
+  }
+
+  /**
+   * Changes one car tile. The whole grid is written each time, because the four slots keep
+   * their positions: clearing the second must not slide the third into its place.
+   */
+  fun setCarShortcut(slot: Int, shortcut: com.lin.agent.core.car.CarShortcut) {
+    val all = com.lin.agent.core.car.withCarShortcut(_state.value.carShortcuts, slot, shortcut)
+    _state.update { it.copy(carShortcuts = all) }
+    viewModelScope.launch { settings.setCarShortcuts(com.lin.agent.core.car.carShortcutsToStore(all)) }
   }
 
   fun setLayout(layout: com.lin.agent.core.layout.AppLayout) {
