@@ -81,6 +81,7 @@ constructor(
   private val kitesurf: com.lin.agent.web.KitesurfClient,
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val photoDesk: PhotoDesk,
+  private val notesFolder: com.lin.agent.notes.NotesFolder,
 ) {
 
   /**
@@ -128,6 +129,13 @@ constructor(
       RemindTool(reminders) { java.time.ZoneId.systemDefault() },
       ListRemindersTool(reminders) { java.time.ZoneId.systemDefault() },
       CancelReminderTool(reminders) { java.time.ZoneId.systemDefault() },
+      // The user's notes, in the folder they chose inside their Obsidian vault.
+      ListNotesTool(notesFolder),
+      SearchNotesTool(notesFolder),
+      ReadNoteTool(notesFolder),
+      CreateNoteTool(notesFolder),
+      AppendToNoteTool(notesFolder),
+      AddToDailyNoteTool(notesFolder),
       ListDocumentsTool(documentLibrary),
       ReadDocumentTool(documentLibrary, documents),
       WriteDocumentTool(documentLibrary, documents, pdfPages),

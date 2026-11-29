@@ -143,6 +143,14 @@ data class SettingsState(
   val tavilyKey: String = "",
   /** Hugging Face access token for model downloads. Empty for none. */
   val hfToken: String = "",
+  /** The chosen notes folder's address, empty if none, and how it reads: "Documents/MyVault/Lin". */
+  val notesFolder: String = "",
+  val notesLabel: String = "",
+  /** How many notes are in it, or null while counting or if it cannot be opened. */
+  val notesCount: Int? = null,
+  /** False when a folder is chosen but Android no longer lets Lin use it. */
+  val notesAccess: Boolean = true,
+  val notesMessage: String = "",
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -220,6 +228,7 @@ constructor(
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val web: com.lin.agent.web.Web,
   private val kitesurf: com.lin.agent.web.KitesurfClient,
+  private val notesFolderStore: com.lin.agent.notes.NotesFolder,
   private val tools: com.lin.agent.model.Tools,
   private val work: androidx.work.WorkManager,
   private val mcp: com.lin.agent.mcp.McpConnections,
@@ -267,6 +276,9 @@ constructor(
           firecrawlUrl = settings.firecrawlUrl.first(),
           tavilyKey = settings.tavilyKey.first(),
           hfToken = settings.hfToken.first(),
+          notesFolder = settings.notesFolder.first(),
+          notesLabel = notesLabelFor(settings.notesFolder.first()),
+          notesAccess = notesAccessFor(settings.notesFolder.first()),
           cloudflareAccount = settings.cloudflareAccount.first(),
           cloudflareToken = settings.cloudflareToken.first(),
           webImages = settings.webImages.first(),
@@ -713,6 +725,59 @@ constructor(
   fun setWebImages(on: Boolean) {
     _state.update { it.copy(webImages = on) }
     viewModelScope.launch { settings.setWebImages(on) }
+  }
+
+  private fun notesLabelFor(stored: String): String =
+    if (stored.isBlank()) "" else com.lin.agent.notes.NotesFolder.label(android.net.Uri.parse(stored))
+
+  private fun notesAccessFor(stored: String): Boolean =
+    stored.isBlank() || com.lin.agent.notes.NotesFolder.hasAccess(appContext, android.net.Uri.parse(stored))
+
+  /** Counts the notes in the chosen folder, for the line under it. */
+  fun refreshNotes() {
+    val stored = _state.value.notesFolder
+    if (stored.isBlank()) {
+      _state.update { it.copy(notesCount = null, notesAccess = true) }
+      return
+    }
+    val access = notesAccessFor(stored)
+    _state.update { it.copy(notesAccess = access, notesCount = null) }
+    if (!access) return
+    viewModelScope.launch {
+      val count = notesFolderStore.count()
+      _state.update { it.copy(notesCount = count) }
+    }
+  }
+
+  /** The folder the user picked in Android's picker. Kept across restarts, or not at all. */
+  fun chooseNotesFolder(tree: android.net.Uri) {
+    if (!com.lin.agent.notes.NotesFolder.keep(appContext, tree)) {
+      _state.update { it.copy(notesMessage = appContext.getString(R.string.notes_keep_failed)) }
+      return
+    }
+    // Let go of the old one, so Android's list of what Lin can reach holds only the current folder.
+    _state.value.notesFolder.takeIf { it.isNotBlank() && it != tree.toString() }?.let {
+      com.lin.agent.notes.NotesFolder.release(appContext, android.net.Uri.parse(it))
+    }
+    _state.update {
+      it.copy(
+        notesFolder = tree.toString(),
+        notesLabel = com.lin.agent.notes.NotesFolder.label(tree),
+        notesMessage = "",
+      )
+    }
+    viewModelScope.launch {
+      settings.setNotesFolder(tree.toString())
+      refreshNotes()
+    }
+  }
+
+  fun removeNotesFolder() {
+    _state.value.notesFolder.takeIf { it.isNotBlank() }?.let {
+      com.lin.agent.notes.NotesFolder.release(appContext, android.net.Uri.parse(it))
+    }
+    _state.update { it.copy(notesFolder = "", notesLabel = "", notesCount = null, notesAccess = true, notesMessage = "") }
+    viewModelScope.launch { settings.setNotesFolder("") }
   }
 
   fun onCloudflareAccountChanged(value: String) {

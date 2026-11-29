@@ -80,6 +80,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -1936,6 +1937,8 @@ private fun ColumnScope.DataTab(
   onOpenTraining: () -> Unit,
   onOpenBackup: () -> Unit,
 ) {
+  NotesSection(state, viewModel)
+
   Section(R.string.settings_memory_heading, open = true) {
     Card(modifier = Modifier.fillMaxWidth()) {
       Row(
@@ -1981,6 +1984,64 @@ private fun ColumnScope.DataTab(
     }
   }
 
+}
+
+/**
+ * The notes folder: where Lin reads and writes the user's Markdown notes, usually a folder inside
+ * their Obsidian vault. Chosen with Android's own folder picker, so Lin gets that folder and
+ * nothing else on the phone.
+ */
+@Composable
+internal fun ColumnScope.NotesSection(state: SettingsState, viewModel: SettingsViewModel) {
+  LaunchedEffect(state.notesFolder) { viewModel.refreshNotes() }
+  val picker =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+      uri?.let(viewModel::chooseNotesFolder)
+    }
+  Section(R.string.notes_heading, open = true) {
+    Text(
+      stringResource(R.string.notes_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (state.notesFolder.isNotBlank()) {
+      Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(state.notesLabel, style = MaterialTheme.typography.bodyLarge)
+          Text(
+            when {
+              !state.notesAccess -> stringResource(R.string.notes_access_lost)
+              state.notesCount == null -> stringResource(R.string.notes_counting)
+              else -> pluralStringResource(R.plurals.notes_count, state.notesCount, state.notesCount)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color =
+              if (state.notesAccess) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+          )
+        }
+      }
+    }
+    if (state.notesMessage.isNotEmpty()) {
+      Text(state.notesMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(onClick = { picker.launch(com.lin.agent.notes.NotesFolder.pickerStart()) }) {
+        Text(stringResource(if (state.notesFolder.isBlank()) R.string.notes_choose else R.string.notes_change))
+      }
+      if (state.notesFolder.isNotBlank()) {
+        TextButton(onClick = viewModel::removeNotesFolder) { Text(stringResource(R.string.settings_standing_remove)) }
+      }
+    }
+    Text(
+      stringResource(R.string.notes_tip),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
 }
 
 /**

@@ -221,6 +221,7 @@ fun SetupScreen(onDone: () -> Unit, viewModel: SettingsViewModel = hiltViewModel
           SetupStep.NEARBY -> Action(R.string.setup_allow) { askPermissions.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT)) }
           SetupStep.TOKEN -> TokenStep(state, viewModel, context)
           SetupStep.BROWSER -> BrowserStep(state, viewModel, context)
+          SetupStep.NOTES -> NotesStep(state, viewModel)
           SetupStep.DONE -> Summary(done, onPick = { at = it.ordinal }, onFinish = ::finish)
         }
       }
@@ -372,6 +373,26 @@ private fun ColumnScope.TokenStep(state: SettingsState, viewModel: SettingsViewM
 }
 
 @Composable
+private fun ColumnScope.NotesStep(state: SettingsState, viewModel: SettingsViewModel) {
+  val picker =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+      uri?.let(viewModel::chooseNotesFolder)
+    }
+  if (state.notesFolder.isNotBlank()) Text(state.notesLabel, style = MaterialTheme.typography.bodyLarge)
+  if (state.notesMessage.isNotEmpty()) {
+    Text(state.notesMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+  }
+  Button(onClick = { picker.launch(com.lin.agent.notes.NotesFolder.pickerStart()) }, modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(if (state.notesFolder.isBlank()) R.string.notes_choose else R.string.notes_change))
+  }
+  Text(
+    stringResource(R.string.notes_tip),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
+
+@Composable
 private fun ColumnScope.BrowserStep(state: SettingsState, viewModel: SettingsViewModel, context: Context) {
   OutlinedTextField(
     value = state.cloudflareAccount,
@@ -488,6 +509,9 @@ private fun doneSteps(context: Context, state: SettingsState): Set<SetupStep> = 
   }
   if (granted(context, Manifest.permission.BLUETOOTH_CONNECT)) add(SetupStep.NEARBY)
   if (state.hfToken.isNotBlank()) add(SetupStep.TOKEN)
+  if (state.notesFolder.isNotBlank() && com.lin.agent.notes.NotesFolder.hasAccess(context, android.net.Uri.parse(state.notesFolder))) {
+    add(SetupStep.NOTES)
+  }
   if (com.lin.agent.core.web.Kitesurf.configured(state.cloudflareAccount, state.cloudflareToken)) add(SetupStep.BROWSER)
 }
 
@@ -508,6 +532,7 @@ private fun titleOf(step: SetupStep) =
     SetupStep.NEARBY -> R.string.setup_nearby_title
     SetupStep.TOKEN -> R.string.setup_token_title
     SetupStep.BROWSER -> R.string.setup_browser_title
+    SetupStep.NOTES -> R.string.setup_notes_title
     SetupStep.DONE -> R.string.setup_done_title
   }
 
@@ -528,5 +553,6 @@ private fun detailOf(step: SetupStep) =
     SetupStep.NEARBY -> R.string.setup_nearby_detail
     SetupStep.TOKEN -> R.string.setup_token_detail
     SetupStep.BROWSER -> R.string.setup_browser_detail
+    SetupStep.NOTES -> R.string.setup_notes_detail
     SetupStep.DONE -> R.string.setup_done_detail
   }

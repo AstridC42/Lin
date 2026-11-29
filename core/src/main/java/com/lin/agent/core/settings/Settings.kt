@@ -320,6 +320,15 @@ class SettingsRepository(private val context: Context) {
   suspend fun setQuickActionsModel(value: Boolean) = write(QUICK_ACTIONS_MODEL, value)
 
   /**
+   * The folder Lin keeps notes in, as the tree address Android's folder picker returned - usually
+   * a folder inside an Obsidian vault. Empty means none chosen. Android keeps the permission to
+   * use it; this is only where to find it. See [com.lin.agent.core.notes.Notes].
+   */
+  val notesFolder: Flow<String> = read(NOTES_FOLDER, "")
+
+  suspend fun setNotesFolder(value: String) = write(NOTES_FOLDER, value)
+
+  /**
    * Cloudflare's account id and a Browser Run API token, for reading and capturing pages in
    * Cloudflare's Kitesurf browser. Both optional; with both set, Lin falls back to it for pages
    * it cannot read itself. See [com.lin.agent.core.web.Kitesurf].
@@ -685,6 +694,7 @@ class SettingsRepository(private val context: Context) {
     val FIRECRAWL_URL = stringPreferencesKey("firecrawl_url")
     val TAVILY_KEY = stringPreferencesKey("tavily_key")
     val HF_TOKEN = stringPreferencesKey("hf_token")
+    val NOTES_FOLDER = stringPreferencesKey("notes_folder")
     val CLOUDFLARE_ACCOUNT = stringPreferencesKey("cloudflare_account")
     val CLOUDFLARE_TOKEN = stringPreferencesKey("cloudflare_token")
     val WEB_IMAGES = booleanPreferencesKey("web_images")

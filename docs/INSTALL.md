@@ -91,6 +91,9 @@ Two ways past:
    answer length, units and city. Nothing is set until you answer.
 4. **Web search** works straight away through DuckDuckGo. Settings → Looking things up lets you use your
    own SearXNG, or Brave, Firecrawl or Tavily with your key.
+   **Notes:** Settings → Data → Notes (Obsidian) → *Choose the folder* opens Android's folder picker; pick a
+   folder inside your vault (the vault must be in Obsidian's device storage, e.g. under Documents). Lin
+   then has the notes tools for that folder only, and nothing else on the phone.
    Also optional: a Cloudflare account id and a "Browser Run - Edit" API token (Settings → Tools →
    Cloudflare browser) let Lin read JavaScript-only pages and screenshot a page through Kitesurf.
 

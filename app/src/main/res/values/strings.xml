@@ -805,4 +805,18 @@
   <string name="setup_browser_title">Cloudflare browser</string>
   <string name="setup_browser_detail">Optional. Lets Lin read pages that need JavaScript and show you what a page looks like, using Cloudflare\'s Kitesurf browser. Page addresses are sent to Cloudflare. You need a free Cloudflare account and a token with the \"Browser Run - Edit\" permission.</string>
   <string name="setup_browser_make">Make a token</string>
+  <string name="notes_heading">Notes (Obsidian)</string>
+  <string name="notes_detail">Give Lin a folder of Markdown notes, usually a folder inside your Obsidian vault, and it can find, read and add to them: \"what did I write about the trip?\", \"add milk to my shopping list\", \"note that I called the dentist\". Lin can open only the folder you choose. It adds new notes and new lines at the end of a note, and never deletes or rewrites your text.</string>
+  <string name="notes_choose">Choose the folder</string>
+  <string name="notes_change">Choose another folder</string>
+  <string name="notes_counting">Counting notes…</string>
+  <string name="notes_access_lost">Lin can no longer open this folder. Choose it again.</string>
+  <plurals name="notes_count">
+    <item quantity="one">%d note</item>
+    <item quantity="other">%d notes</item>
+  </plurals>
+  <string name="notes_keep_failed">Android would not let Lin keep that folder. Try a folder inside Documents.</string>
+  <string name="notes_tip">The vault has to be in Obsidian\'s device storage (for example in Documents). If it is in Obsidian\'s app storage, Android keeps it private: move it, or make a new vault in Documents. Obsidian shows what Lin writes the next time it opens the vault.</string>
+  <string name="setup_notes_title">Notes (Obsidian)</string>
+  <string name="setup_notes_detail">Optional. Choose a folder in your Obsidian vault, and Lin can find, read and add to your notes. Lin can open only that folder, and never deletes or rewrites your text.</string>
 </resources>
