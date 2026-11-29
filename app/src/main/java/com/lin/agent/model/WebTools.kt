@@ -380,7 +380,11 @@ class SearchWebTool(private val settings: SettingsRepository, private val web: W
  * and which is tested, because a page that arrived as raw HTML would fill the whole context
  * window with angle brackets.
  */
-class ReadPageTool(private val web: Web, private val browser: com.lin.agent.web.KitesurfClient) : AgentTool {
+class ReadPageTool(
+  private val web: Web,
+  private val browser: com.lin.agent.web.KitesurfClient,
+  private val firecrawl: com.lin.agent.web.FirecrawlClient,
+) : AgentTool {
 
   override val name = "read_page"
 
@@ -432,6 +436,17 @@ class ReadPageTool(private val web: Web, private val browser: com.lin.agent.web.
         is com.lin.agent.web.BrowserResult.Failed ->
           Log.i(TAG, "Cloudflare's browser could not read $url: ${seen.reason}")
       }
+    }
+    // Third, and only for a page the first two could not read. Firecrawl is set up here for
+    // the knowledge base rather than for this, but a page that defeated a plain fetch and a
+    // browser is exactly what it is good at, and not using it would mean failing while a
+    // service that could read the page sits configured and idle.
+    when (val fetched = firecrawl.scrape(url)) {
+      is com.lin.agent.web.FirecrawlClient.Result.Ok ->
+        return ToolResult.Ok("From $url (read by Firecrawl):\n\n${readableMarkdown(fetched.value.markdown)}")
+      is com.lin.agent.web.FirecrawlClient.Result.Failed ->
+        Log.i(TAG, "Firecrawl could not read $url: ${fetched.why}")
+      com.lin.agent.web.FirecrawlClient.Result.NotSet -> Unit
     }
     return when (plain) {
       is Plain.Text -> ToolResult.Ok("From $url:\n\n${plain.text}")
