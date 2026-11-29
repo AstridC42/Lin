@@ -159,6 +159,12 @@ data class SettingsState(
   val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
   /** Whether each answer carries how long it took. */
   val showTiming: Boolean = false,
+  /** The user's own Qdrant: where the knowledge base lives. */
+  val qdrantUrl: String = "",
+  val qdrantKey: String = "",
+  val qdrantCollection: String = "",
+  /** How many passages are in it, once it has been asked. Empty until then. */
+  val knowledgeCount: String = "",
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -242,6 +248,7 @@ constructor(
   private val mcp: com.lin.agent.mcp.McpConnections,
   private val speaker: com.lin.agent.voice.Speaker,
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
+  private val qdrant: com.lin.agent.web.QdrantClient,
 ) : ViewModel() {
 
   private val _state = MutableStateFlow(SettingsState())
@@ -287,6 +294,9 @@ constructor(
           notesToSelf = settings.notesToSelf.first(),
           layout = settings.layout.first(),
           showTiming = settings.showTiming.first(),
+          qdrantUrl = settings.qdrantUrl.first(),
+          qdrantKey = settings.qdrantKey.first(),
+          qdrantCollection = settings.qdrantCollection.first(),
           carShortcuts =
             com.lin.agent.core.car.carShortcutsFrom(
               settings.carShortcuts.first(),
@@ -796,6 +806,40 @@ constructor(
     val all = com.lin.agent.core.car.withCarShortcut(_state.value.carShortcuts, slot, shortcut)
     _state.update { it.copy(carShortcuts = all) }
     viewModelScope.launch { settings.setCarShortcuts(com.lin.agent.core.car.carShortcutsToStore(all)) }
+  }
+
+  fun setQdrantUrl(value: String) {
+    _state.update { it.copy(qdrantUrl = value, knowledgeCount = "") }
+    viewModelScope.launch { settings.setQdrantUrl(value) }
+  }
+
+  fun setQdrantKey(value: String) {
+    _state.update { it.copy(qdrantKey = value, knowledgeCount = "") }
+    viewModelScope.launch { settings.setQdrantKey(value) }
+  }
+
+  fun setQdrantCollection(value: String) {
+    _state.update { it.copy(qdrantCollection = value, knowledgeCount = "") }
+    viewModelScope.launch { settings.setQdrantCollection(value) }
+  }
+
+  /**
+   * Asks the database how much it holds, which is also the only honest way to say whether the
+   * address and key work: a field that looks filled in says nothing about whether anything
+   * answers at the other end.
+   */
+  fun checkKnowledge() {
+    _state.update { it.copy(knowledgeCount = appContext.getString(R.string.settings_knowledge_checking)) }
+    viewModelScope.launch {
+      val said =
+        when (val count = qdrant.count()) {
+          is com.lin.agent.web.QdrantClient.Result.NotSet -> appContext.getString(R.string.settings_knowledge_not_set)
+          is com.lin.agent.web.QdrantClient.Result.Failed -> count.why
+          is com.lin.agent.web.QdrantClient.Result.Ok ->
+            com.lin.agent.model.describeCount(count.value).ifBlank { appContext.getString(R.string.settings_knowledge_reached) }
+        }
+      _state.update { it.copy(knowledgeCount = said) }
+    }
   }
 
   fun setShowTiming(on: Boolean) {

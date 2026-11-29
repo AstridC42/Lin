@@ -79,6 +79,8 @@ constructor(
   private val lastSaid: LastSaid,
   private val web: com.lin.agent.web.Web,
   private val kitesurf: com.lin.agent.web.KitesurfClient,
+  private val qdrant: com.lin.agent.web.QdrantClient,
+  private val firecrawl: com.lin.agent.web.FirecrawlClient,
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val photoDesk: PhotoDesk,
   private val notesFolder: com.lin.agent.notes.NotesFolder,
@@ -138,6 +140,13 @@ constructor(
       AddToDailyNoteTool(notesFolder),
       WriteNoteToSelfTool(notesFolder, settings),
       ReadMyNotesTool(notesFolder),
+      // The knowledge base: read something once, find it for ever. Withheld per turn unless a
+      // database is set up - see KnowledgeTools and withheldThisTurn.
+      SearchKnowledgeTool(qdrant, embedders),
+      SaveKnowledgeTool(qdrant, embedders),
+      LearnPageTool(firecrawl, qdrant, embedders),
+      LearnSiteTool(firecrawl, qdrant, embedders),
+      MapSiteTool(firecrawl),
       ListDocumentsTool(documentLibrary),
       ReadDocumentTool(documentLibrary, documents),
       WriteDocumentTool(documentLibrary, documents, pdfPages),

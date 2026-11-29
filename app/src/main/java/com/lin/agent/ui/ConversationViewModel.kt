@@ -206,6 +206,8 @@ constructor(
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
   private val tools: com.lin.agent.model.Tools,
   private val mcp: com.lin.agent.mcp.McpConnections,
+  private val qdrant: com.lin.agent.web.QdrantClient,
+  private val firecrawl: com.lin.agent.web.FirecrawlClient,
   private val lastSaidHolder: com.lin.agent.model.LastSaid,
   private val photoDesk: com.lin.agent.model.PhotoDesk,
   private val speaker: Speaker,
@@ -968,7 +970,33 @@ constructor(
         wantsServerToAnswer = backends.wantsServerToAnswer(),
         serverIsAnswering = backends.serverIsAnswering(),
       )
-    return if (worthIt) off else off + DelegateTool.NAME
+    return (if (worthIt) off else off + DelegateTool.NAME) + unconfigured()
+  }
+
+  /**
+   * Tools that exist but have nothing behind them on this phone.
+   *
+   * Withheld rather than removed, so the settings screen can still list them and say what they
+   * would need. Withheld rather than left in, because the system prompt is read before every
+   * first answer and describing five tools that cannot work is both a wait the user pays for
+   * and an invitation for a small model to call one and get an error.
+   */
+  private suspend fun unconfigured(): Set<String> {
+    val knowledge = runCatching { qdrant.configured() }.getOrDefault(false)
+    val fetching = runCatching { firecrawl.configured() }.getOrDefault(false)
+    return buildSet {
+      if (!knowledge) {
+        add("search_knowledge")
+        add("save_knowledge")
+      }
+      // Reading a page into the knowledge base needs both halves: somewhere to put it, and
+      // something to fetch it with.
+      if (!knowledge || !fetching) {
+        add("learn_page")
+        add("learn_site")
+      }
+      if (!fetching) add("map_site")
+    }
   }
 
   /** What to show for a fault nobody designed for. See [describeFault]. */

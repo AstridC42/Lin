@@ -502,6 +502,25 @@ class SettingsRepository(private val context: Context) {
   suspend fun setShowTiming(value: Boolean) = write(SHOW_TIMING, value)
 
   /**
+   * The user's own Qdrant: where Lin's knowledge base lives.
+   *
+   * An address of their own, because the point of it is that the passages are theirs. A key
+   * only when their instance wants one; plenty on a home network do not.
+   */
+  val qdrantUrl: Flow<String> = read(QDRANT_URL, "")
+
+  suspend fun setQdrantUrl(value: String) = write(QDRANT_URL, value)
+
+  val qdrantKey: Flow<String> = read(QDRANT_KEY, "")
+
+  suspend fun setQdrantKey(value: String) = write(QDRANT_KEY, value)
+
+  /** Which collection in it. Blank means the default; see [com.lin.agent.core.knowledge.Qdrant]. */
+  val qdrantCollection: Flow<String> = read(QDRANT_COLLECTION, "")
+
+  suspend fun setQdrantCollection(value: String) = write(QDRANT_COLLECTION, value)
+
+  /**
    * Whether Lin reads its replies out when it was spoken to.
    *
    * On by default, unlike the other switches here, and the reason is the asymmetry: being
@@ -755,6 +774,9 @@ class SettingsRepository(private val context: Context) {
     val CAR_CHAT = booleanPreferencesKey("car_chat")
     val CAR_SHORTCUTS = stringPreferencesKey("car_shortcuts")
     val SHOW_TIMING = booleanPreferencesKey("show_timing")
+    val QDRANT_URL = stringPreferencesKey("qdrant_url")
+    val QDRANT_KEY = stringPreferencesKey("qdrant_key")
+    val QDRANT_COLLECTION = stringPreferencesKey("qdrant_collection")
     val SPOKEN_REPLIES = booleanPreferencesKey("spoken_replies")
     val DIGEST_CONVERSATIONS = booleanPreferencesKey("digest_conversations")
     val REASONING = stringPreferencesKey("reasoning")
