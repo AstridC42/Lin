@@ -677,16 +677,44 @@ private fun ColumnScope.ConversationBody(
       item { Said(state.messages.last(), actionsFor(state.messages.lastIndex, state.messages.last()), plate = instrument) }
     }
 
-    // How long that took, split into loading, reading the prompt and generating - so the three
-    // cannot be mistaken for each other. Off unless it was asked for in settings.
-    if (state.showTiming && !state.inProgress && !state.timing.isEmpty) {
-      item(key = "timing") {
-        Text(
-          com.lin.agent.core.diag.describeTiming(state.timing),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+    // Who answered, and - when it was asked for - how long it took. One line, because they
+    // answer the same question: why did this reply arrive the way it did.
+    //
+    // The label is always on. The three are not interchangeable: an instant answer never
+    // consulted a model and cannot be wrong in the ways a model is, and an answer from the
+    // phone when the server was chosen is the most useful thing anybody can know about why
+    // this one reads differently from the last.
+    val answerer = state.answerer
+    if (!state.inProgress && answerer != null) {
+      item(key = "answered-by") {
+        val timing = if (state.showTiming && !state.timing.isEmpty) com.lin.agent.core.diag.describeTiming(state.timing) else ""
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
           modifier = Modifier.padding(start = 32.dp),
-        )
+        ) {
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          ) {
+            Text(
+              stringResource(
+                when (answerer) {
+                  com.lin.agent.core.route.Answerer.COMMANDS -> R.string.answered_instantly
+                  com.lin.agent.core.route.Answerer.PHONE -> R.string.answered_on_phone
+                  com.lin.agent.core.route.Answerer.SERVER -> R.string.answered_on_server
+                }
+              ),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+            )
+          }
+          if (timing.isNotEmpty()) {
+            Text(timing, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          }
+        }
       }
     }
 

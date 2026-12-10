@@ -136,6 +136,15 @@ data class ConversationState(
   val notice: String = "",
   /** Files and pictures waiting to go with the next message. */
   val attached: List<Attachment> = emptyList(),
+  /**
+   * Who answered the last turn, for the small label under it.
+   *
+   * Null until something has. Worth showing because the three are not interchangeable: an
+   * instant answer did not consult a model and cannot have been wrong in the ways a model is,
+   * and an answer from the phone when the server was chosen is the single most useful thing
+   * to know about why one reads differently from the last.
+   */
+  val answerer: com.lin.agent.core.route.Answerer? = null,
   /** Which part of the wait before the first word this is. See [Preparing]. */
   val preparing: Preparing = Preparing.NONE,
   /**
@@ -631,11 +640,11 @@ constructor(
     // One message means this is the first thing said: a summon, a widget, a car tile, a fresh
     // chat. Those have no context to lose and every reason not to wait for weights to load.
     if (
-      !com.lin.agent.core.tools.answerWithoutModel(
+      com.lin.agent.core.route.answererFor(
         matched = true,
         modelReady = backends.modelReadyNow(),
         midConversation = _state.value.messages.size > 1,
-      )
+      ) != com.lin.agent.core.route.Answerer.COMMANDS
     ) {
       return false
     }
@@ -658,6 +667,7 @@ constructor(
         streaming = "",
         thinking = "",
         inProgress = false,
+        answerer = com.lin.agent.core.route.Answerer.COMMANDS,
       )
     }
     persist(complete)
@@ -872,6 +882,7 @@ constructor(
                     loadingModel = "",
                     preparing = Preparing.NONE,
                     backendId = backend.id,
+                    answerer = com.lin.agent.core.route.answererOf(backend.id),
                     timing = timingNow(backend, askedAt, firstTokenAt, tokenCount),
                   )
                 }
