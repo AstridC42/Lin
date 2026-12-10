@@ -667,7 +667,7 @@ private fun ColumnScope.ConversationBody(
         state.thinking.isEmpty() &&
         state.toolRuns.none { it.state == ToolState.RUNNING }
     ) {
-      item(key = "working") { Working(state.loadingModel) }
+      item(key = "working") { Working(state.preparing, state.loadingModel) }
     }
 
     if (state.streaming.isNotEmpty()) {
@@ -1884,7 +1884,7 @@ private fun ErrorCard(
 
 /** Lin's mark and three dots that pulse while she works, with a line once it has been a while. */
 @Composable
-private fun Working(loadingModel: String = "") {
+private fun Working(preparing: Preparing = Preparing.NONE, loadingModel: String = "") {
   var seconds by remember { mutableIntStateOf(0) }
   LaunchedEffect(Unit) {
     while (true) {
@@ -1922,11 +1922,16 @@ private fun Working(loadingModel: String = "") {
     }
     // A model being read into memory is named straight away rather than after eight seconds:
     // it is the one wait long enough that somebody needs to know it is a wait and not a hang.
+    // Once it is in, the hints are about the model working rather than about loading - saying
+    // "it may still be loading" when we know it is not is the kind of small untruth that
+    // teaches people to ignore the whole line.
     val text =
       when {
-        loadingModel.isNotEmpty() -> stringResource(R.string.working_loading, loadingModel)
+        preparing == Preparing.LOADING && loadingModel.isNotEmpty() ->
+          stringResource(R.string.working_loading, loadingModel)
         seconds >= 25 -> stringResource(R.string.working_long)
         seconds >= 8 -> stringResource(R.string.working_a_while)
+        preparing == Preparing.READING -> stringResource(R.string.working_reading)
         else -> null
       }
     if (text != null) {

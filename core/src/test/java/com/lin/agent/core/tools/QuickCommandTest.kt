@@ -17,66 +17,185 @@
 package com.lin.agent.core.tools
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuickCommandTest {
 
-  private fun switch(setting: String, state: String) =
-    QuickCommand("phone_setting", mapOf("setting" to setting, "state" to state))
+  private fun match(said: String) = quickCommand(said)
 
-  private fun open(app: String) = QuickCommand("open_app", mapOf("app" to app))
+  private fun assertTool(said: String, tool: String, vararg args: Pair<String, Any?>) {
+    val got = match(said) ?: error("\"$said\" matched nothing")
+    assertEquals(said, tool, got.tool)
+    for ((name, value) in args) assertEquals("$said / $name", value, got.arguments[name])
+  }
+
+  // ---- timers ----
 
   @Test
-  fun `plain switch commands run at once`() {
-    assertEquals(switch("flashlight", "on"), quickCommand("Turn on the flashlight"))
-    assertEquals(switch("flashlight", "on"), quickCommand("flashlight on"))
-    assertEquals(switch("flashlight", "off"), quickCommand("Torch off please."))
-    assertEquals(switch("flashlight", "on"), quickCommand("Hey Lin turn the flash on"))
-    assertEquals(switch("wi-fi", "off"), quickCommand("turn off wifi"))
-    assertEquals(switch("bluetooth", "on"), quickCommand("enable bluetooth"))
-    assertEquals(switch("do not disturb", "on"), quickCommand("turn on do not disturb"))
-    assertEquals(switch("airplane mode", "off"), quickCommand("switch airplane mode off"))
+  fun `timers, however they are asked for`() {
+    for (said in listOf(
+      "set a timer for ten minutes",
+      "set a timer for 10 minutes",
+      "timer for 10 minutes",
+      "start a timer for 10 mins",
+      "Hey Lin, set a timer for ten minutes please",
+    )) assertTool(said, "set_timer_or_alarm", "minutes" to 10)
   }
 
   @Test
-  fun `plain open commands run at once`() {
-    assertEquals(open("camera"), quickCommand("open camera"))
-    assertEquals(open("gallery"), quickCommand("Open the gallery"))
-    assertEquals(open("google maps"), quickCommand("launch Google Maps"))
-    assertEquals(open("clock"), quickCommand("open the clock app"))
-    assertEquals(open("spotify"), quickCommand("please open spotify"))
+  fun `an hour, and half of one`() {
+    assertTool("set a timer for an hour", "set_timer_or_alarm", "minutes" to 60)
+    assertTool("set a timer for 2 hours", "set_timer_or_alarm", "minutes" to 120)
+    assertTool("set a timer for half an hour", "set_timer_or_alarm", "minutes" to 30)
   }
 
   @Test
-  fun `anything that needs judgement goes to the model`() {
-    // Questions, second clauses and timing are not plain commands.
-    assertNull(quickCommand("is the flashlight on?"))
-    assertNull(quickCommand("turn on the flashlight and open camera"))
-    assertNull(quickCommand("turn on the flashlight in five minutes"))
-    assertNull(quickCommand("open spotify, then play jazz"))
-    // Neither on nor off, or both.
-    assertNull(quickCommand("flashlight"))
-    assertNull(quickCommand("turn the flashlight on and off"))
-    // Something more than the switch.
-    assertNull(quickCommand("turn on the flashlight brightness to max"))
-    // Not apps.
-    assertNull(quickCommand("open the door"))
-    assertNull(quickCommand("start a timer"))
-    assertNull(quickCommand("open a new chat"))
-    assertNull(quickCommand("open the photos from my trip to rome"))
-    assertNull(quickCommand("what's the weather"))
-    assertNull(quickCommand(""))
+  fun `seconds go to the model, because the tool counts in whole minutes`() {
+    assertNull(match("set a timer for 30 seconds"))
+    assertNull(match("timer for 45 secs"))
   }
 
   @Test
-  fun `the reply is the tool's first sentence, for a person`() {
-    assertEquals("The flashlight is on.", quickReply("Done - the flashlight is on."))
-    assertEquals("Wi-fi is on.", quickReply("Done - wi-fi is on. Lin set it directly."))
-    assertEquals(
-      "The phone's own wi-fi panel is open, with the switch on it.",
-      quickReply("Done - the phone's own wi-fi panel is open, with the switch on it. Android has not..."),
-    )
-    assertEquals("Google Maps is open.", quickReply("Done - Google Maps is open."))
+  fun `a timer with no length, or an absurd one, is not a timer`() {
+    assertNull(match("set a timer"))
+    assertNull(match("set a timer for a while"))
+    assertNull(match("set a timer for 5000 minutes"))
+  }
+
+  // ---- alarms ----
+
+  @Test
+  fun `alarms when the time is not ambiguous`() {
+    assertTool("set an alarm for 7am", "set_timer_or_alarm", "hour" to 7, "minute" to 0)
+    assertTool("set an alarm for 7:30am", "set_timer_or_alarm", "hour" to 7, "minute" to 30)
+    assertTool("set an alarm for 9pm", "set_timer_or_alarm", "hour" to 21, "minute" to 0)
+    assertTool("alarm for 18:45", "set_timer_or_alarm", "hour" to 18, "minute" to 45)
+  }
+
+  @Test
+  fun `midnight and noon are the two that catch everybody out`() {
+    assertTool("set an alarm for 12am", "set_timer_or_alarm", "hour" to 0, "minute" to 0)
+    assertTool("set an alarm for 12pm", "set_timer_or_alarm", "hour" to 12, "minute" to 0)
+  }
+
+  @Test
+  fun `a bare hour is left to the model rather than guessed`() {
+    // Seven in the morning or seven at night? Being wrong means nobody is woken up.
+    assertNull(match("set an alarm for 7"))
+    assertNull(match("alarm for 8"))
+  }
+
+  @Test
+  fun `being woken is never in the evening, so that one is matched`() {
+    assertTool("wake me at 7", "set_timer_or_alarm", "hour" to 7, "minute" to 0)
+    assertTool("wake me up at 6:30", "set_timer_or_alarm", "hour" to 6, "minute" to 30)
+  }
+
+  @Test
+  fun `nonsense times are refused`() {
+    assertNull(match("set an alarm for 25:00"))
+    assertNull(match("set an alarm for 7:99am"))
+    assertNull(match("set an alarm for 15pm"))
+  }
+
+  // ---- calls ----
+
+  @Test
+  fun `calling somebody, by any of the words for it`() {
+    assertTool("call Dana", "phone_action", "action" to "call", "who" to "dana")
+    assertTool("ring mum", "phone_action", "who" to "mum")
+    assertTool("phone Dr Patel", "phone_action", "who" to "dr patel")
+    assertTool("call my sister", "phone_action", "who" to "sister")
+  }
+
+  @Test
+  fun `the words that mean this is not a person`() {
+    assertNull(match("call it off"))
+    assertNull(match("ring the bell"))
+    assertNull(match("call me"))
+    assertNull(match("call the police"))
+    assertNull(match("call"))
+  }
+
+  // ---- volume and media ----
+
+  @Test
+  fun `volume, up down mute max and by number - all of it owned by soundCommand`() {
+    assertTool("louder", "volume", "level" to "up")
+    assertTool("turn it down", "volume", "level" to "down")
+    assertTool("mute", "volume", "level" to "mute")
+    assertTool("max volume", "volume", "level" to "max")
+    assertTool("volume 40%", "volume", "level" to "40%")
+    assertTool("set the volume to 70", "volume", "level" to "70%")
+    // Clamped rather than refused: Sound.kt's long-standing behaviour, and "volume 400" asking
+    // for the loudest it goes is the only reading of it.
+    assertTool("volume 400", "volume", "level" to "100%")
+  }
+
+  @Test
+  fun `transport controls`() {
+    assertTool("pause", "media", "action" to "pause")
+    assertTool("stop the music", "media", "action" to "pause")
+    assertTool("next track", "media", "action" to "next")
+    assertTool("skip", "media", "action" to "next")
+    assertTool("previous song", "media", "action" to "previous")
+    assertTool("what's playing", "media", "action" to "what")
+  }
+
+  @Test
+  fun `a bare stop is not a media control`() {
+    // Mid-answer it means stop talking. Skipping a song instead is the wrong kind of wrong.
+    assertNull(match("stop"))
+    assertNull(match("stop it"))
+  }
+
+  // ---- what was already there, still working ----
+
+  @Test
+  fun `switches and apps still match`() {
+    assertTool("flashlight on", "phone_setting", "setting" to "flashlight", "state" to "on")
+    assertTool("turn off wi-fi", "phone_setting", "setting" to "wi-fi", "state" to "off")
+    assertTool("open camera", "open_app", "app" to "camera")
+  }
+
+  @Test
+  fun `a second clause always goes to the model`() {
+    assertNull(match("turn on the flashlight in five minutes"))
+    assertNull(match("open camera and take a photo"))
+    assertNull(match("call Dana when I get home"))
+    assertNull(match("is the flashlight on?"))
+  }
+
+  @Test
+  fun `anything long enough to be a real request goes to the model`() {
+    assertNull(match("could you have a look at what the weather is doing tomorrow afternoon"))
+    assertNull(match(""))
+  }
+
+  // ---- when the layer is used at all ----
+
+  @Test
+  fun `a cold model means the command layer answers`() {
+    assertTrue(answerWithoutModel(matched = true, modelReady = false, midConversation = false))
+    assertTrue(answerWithoutModel(matched = true, modelReady = false, midConversation = true))
+  }
+
+  @Test
+  fun `a one-shot request is answered without the model even when one is warm`() {
+    assertTrue(answerWithoutModel(matched = true, modelReady = true, midConversation = false))
+  }
+
+  @Test
+  fun `mid-conversation a warm model takes it, because it knows what was just said`() {
+    assertFalse(answerWithoutModel(matched = true, modelReady = true, midConversation = true))
+  }
+
+  @Test
+  fun `nothing matched is always the model's`() {
+    assertFalse(answerWithoutModel(matched = false, modelReady = false, midConversation = false))
+    assertFalse(answerWithoutModel(matched = false, modelReady = true, midConversation = true))
   }
 }

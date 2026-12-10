@@ -103,6 +103,20 @@ private fun List<ToolRun>.settle(name: String, ok: Boolean, said: String = ""): 
 }
 
 /** What the screen draws. */
+/**
+ * What a turn is doing before its first word.
+ *
+ * Two waits, and they feel completely different. [LOADING] is minutes of reading a model off
+ * storage and is worth naming and apologising for. [READING] is the model taking in the
+ * question and the list of what it can do, which is seconds. Showing the same three dots for
+ * both is how a load looked like a hang.
+ */
+enum class Preparing {
+  NONE,
+  LOADING,
+  READING,
+}
+
 data class ConversationState(
   val messages: List<Message> = emptyList(),
   /** The reply arriving right now, token by token. Empty when nothing is in flight. */
@@ -122,6 +136,8 @@ data class ConversationState(
   val notice: String = "",
   /** Files and pictures waiting to go with the next message. */
   val attached: List<Attachment> = emptyList(),
+  /** Which part of the wait before the first word this is. See [Preparing]. */
+  val preparing: Preparing = Preparing.NONE,
   /**
    * The phone model being read into memory right now, by name, or empty.
    *
@@ -208,6 +224,9 @@ constructor(
   private val mcp: com.lin.agent.mcp.McpConnections,
   private val qdrant: com.lin.agent.web.QdrantClient,
   private val firecrawl: com.lin.agent.web.FirecrawlClient,
+  private val kitesurf: com.lin.agent.web.KitesurfClient,
+  private val notesFolder: com.lin.agent.notes.NotesFolder,
+  private val embedders: com.lin.agent.model.Embedders,
   private val lastSaidHolder: com.lin.agent.model.LastSaid,
   private val photoDesk: com.lin.agent.model.PhotoDesk,
   private val speaker: Speaker,
@@ -360,6 +379,8 @@ constructor(
    * The one being left is recorded first, so starting a new one never loses the last.
    */
   fun startNewConversation() {
+    // A new conversation is the moment to look again at what this phone can reach.
+    reachNow = null
     saved.get<String>(KEY_CONVERSATION_ID)?.let { captureNow(it) }
     saved[KEY_CONVERSATION_ID] = java.util.UUID.randomUUID().toString()
     saved[KEY_LAST_ACTIVE] = System.currentTimeMillis()
@@ -400,8 +421,12 @@ constructor(
     viewModelScope.launch { runCatching { mcp.refresh() } }
     // Whichever model is going to answer starts loading while the first question is being
     // typed. On the phone that is minutes of reading and preparing weights, and it used to all
-    // happen after somebody pressed send.
-    viewModelScope.launch { runCatching { backends.warm() } }
+    // happen after somebody pressed send. The conversation the first turn will need is built
+    // in the same breath, for the same reason.
+    viewModelScope.launch {
+      runCatching { backends.warm() }
+      runCatching { prepareConversation() }
+    }
     // The periodic check is re-synced at launch as well as when the list changes, because
     // WorkManager's queue does not survive the app's data being cleared and a routine that
     // silently stopped running is worse than one that never existed.
@@ -597,6 +622,23 @@ constructor(
       com.lin.agent.core.tools.quickCommand(said)
         ?: runCatching { quickActions.pick(said) }.getOrNull()
         ?: return false
+
+    // Matched - but matching is not the same as being the right thing to do. In the middle of
+    // a conversation with a model that is already loaded, the model costs nothing extra and
+    // knows what was just said; answering "pause" from a pattern there is how a conversation
+    // starts feeling like a vending machine. See answerWithoutModel.
+    //
+    // One message means this is the first thing said: a summon, a widget, a car tile, a fresh
+    // chat. Those have no context to lose and every reason not to wait for weights to load.
+    if (
+      !com.lin.agent.core.tools.answerWithoutModel(
+        matched = true,
+        modelReady = backends.modelReadyNow(),
+        midConversation = _state.value.messages.size > 1,
+      )
+    ) {
+      return false
+    }
     if (command.tool in withheldThisTurn()) return false
     val tool = registry.find(AgentRole.ORCHESTRATOR, command.tool) ?: return false
     val before = _state.value.toolRuns
@@ -707,14 +749,30 @@ constructor(
         var tokenCount = 0
         val wantsTiming = runCatching { settings.showTiming.first() }.getOrDefault(false)
         _state.update { it.copy(showTiming = wantsTiming, timing = com.lin.agent.core.diag.TurnTiming()) }
-        // Said while the weights are read, and only then: a model already in memory answers
-        // without a wait worth naming. A picture counts as a load of its own, because the
-        // picture encoder is only brought up when one arrives.
-        (backend as? com.lin.agent.engine.OnDeviceBackend)?.let { phone ->
-          val wantsPictures = carried.any { it is Attachment.Picture }
-          val waiting = !phone.isLoaded || (wantsPictures && !phone.isLoadedForPictures)
-          if (waiting) {
-            _state.update { it.copy(loadingModel = com.lin.agent.core.history.shortModelName(phone.id)) }
+        // Two different waits, said as two different things. Reading the weights is minutes
+        // and is worth naming; everything after that is the model reading the question and
+        // the list of what it can do, which is seconds. Until this they were one silence with
+        // the same three dots, and a wait nobody can account for reads as a hang.
+        val phone = backend as? com.lin.agent.engine.OnDeviceBackend
+        val wantsPictures = carried.any { it is Attachment.Picture }
+        val loading = phone != null && (!phone.isLoaded || (wantsPictures && !phone.isLoadedForPictures))
+        _state.update {
+          it.copy(
+            preparing = if (loading) Preparing.LOADING else Preparing.READING,
+            loadingModel = if (loading) com.lin.agent.core.history.shortModelName(phone!!.id) else "",
+          )
+        }
+        // The engine says when the weights are in; nothing else can. Polling a boolean a few
+        // times a second for the length of a load costs nothing next to the load.
+        if (loading && phone != null) {
+          viewModelScope.launch {
+            while (_state.value.preparing == Preparing.LOADING) {
+              if (phone.isLoaded && (!wantsPictures || phone.isLoadedForPictures)) {
+                _state.update { it.copy(preparing = Preparing.READING, loadingModel = "") }
+                break
+              }
+              kotlinx.coroutines.delay(400)
+            }
           }
         }
 
@@ -767,19 +825,23 @@ constructor(
                 if (firstTokenAt == 0L) firstTokenAt = android.os.SystemClock.elapsedRealtime()
                 tokenCount++
                 builder.append(event.text)
-                _state.update { it.copy(streaming = builder.toString(), loadingModel = "") }
+                _state.update { it.copy(streaming = builder.toString(), loadingModel = "", preparing = Preparing.NONE) }
               }
               // Shown as it arrives, for the same reason tool activity is: thinking is paid for
               // in silence before the first word, and silence is indistinguishable from a hang.
               is LoopEvent.Thought -> {
                 thinkingBuilder.append(event.text)
-                _state.update { it.copy(thinking = thinkingBuilder.toString()) }
+                _state.update { it.copy(thinking = thinkingBuilder.toString(), preparing = Preparing.NONE) }
               }
               // Shown while it runs. A delegated task can take a minute on a big model, and
               // silence for a minute is indistinguishable from the app having given up.
               is LoopEvent.ToolStarted ->
                 _state.update {
-                  it.copy(toolRuns = it.toolRuns + ToolRun(event.name, ToolState.RUNNING), loadingModel = "")
+                  it.copy(
+                    toolRuns = it.toolRuns + ToolRun(event.name, ToolState.RUNNING),
+                    loadingModel = "",
+                    preparing = Preparing.NONE,
+                  )
                 }
               is LoopEvent.ToolFinished ->
                 _state.update {
@@ -808,6 +870,7 @@ constructor(
                     thinking = "",
                     inProgress = false,
                     loadingModel = "",
+                    preparing = Preparing.NONE,
                     backendId = backend.id,
                     timing = timingNow(backend, askedAt, firstTokenAt, tokenCount),
                   )
@@ -866,6 +929,7 @@ constructor(
                     thinking = "",
                     inProgress = false,
                     loadingModel = "",
+                    preparing = Preparing.NONE,
                     error = shown,
                     backendId = backend.id,
                   )
@@ -977,26 +1041,58 @@ constructor(
    * Tools that exist but have nothing behind them on this phone.
    *
    * Withheld rather than removed, so the settings screen can still list them and say what they
-   * would need. Withheld rather than left in, because the system prompt is read before every
-   * first answer and describing five tools that cannot work is both a wait the user pays for
-   * and an invitation for a small model to call one and get an error.
+   * would need. Withheld rather than offered, because every tool's name, parameters and
+   * guidance is read by the model before the first word of a conversation - so a tool nobody
+   * set up costs the wait and then costs the answer, when a small model reaches for it and
+   * gets back "that is not set up". See [outOfReach], which decides; this only finds out.
    */
   private suspend fun unconfigured(): Set<String> {
-    val knowledge = runCatching { qdrant.configured() }.getOrDefault(false)
-    val fetching = runCatching { firecrawl.configured() }.getOrDefault(false)
-    return buildSet {
-      if (!knowledge) {
-        add("search_knowledge")
-        add("save_knowledge")
-      }
-      // Reading a page into the knowledge base needs both halves: somewhere to put it, and
-      // something to fetch it with.
-      if (!knowledge || !fetching) {
-        add("learn_page")
-        add("learn_site")
-      }
-      if (!fetching) add("map_site")
-    }
+    // Worked out once per conversation, and that is not only to save the work.
+    //
+    // The tool list is part of what decides which on-device conversation a turn belongs to, so
+    // a list that changes between turns throws away the model's whole context and re-reads the
+    // system prompt mid-answer - the exact wait this step is about. Two of these checks touch
+    // storage or the network and can answer differently a second apart, which would make that
+    // happen for no reason anybody could see. Fixing the answer for the conversation makes the
+    // shape stable by construction; picking a notes folder takes effect in the next one.
+    reachNow?.let { return it }
+
+    val reach =
+      com.lin.agent.core.tools.ToolsInReach(
+        notes = runCatching { notesFolder.problem() == null }.getOrDefault(false),
+        knowledge = runCatching { qdrant.configured() }.getOrDefault(false),
+        fetching = runCatching { firecrawl.configured() }.getOrDefault(false),
+        browser = runCatching { kitesurf.available() }.getOrDefault(false),
+        embedder = runCatching { embedders.present() }.getOrDefault(false),
+        // Delegation has its own rule - it is about whether handing work over is worth it, not
+        // about whether it could happen - so it is decided above and passed in as already true.
+        delegate = true,
+      )
+    return com.lin.agent.core.tools.outOfReach(reach, DelegateTool.NAME).also { reachNow = it }
+  }
+
+  /** What was out of reach when this conversation started. Null until the first turn. */
+  @Volatile private var reachNow: Set<String>? = null
+
+  /**
+   * Builds the conversation the first turn will need, with the prompt and tools it will use.
+   *
+   * Worked out exactly as a turn works it out, because a shape that does not match is wasted
+   * rather than used. Best effort throughout: nothing here is needed for correctness, and a
+   * failure costs only the head start.
+   */
+  private suspend fun prepareConversation() {
+    val phone =
+      (backends.readiness() as? ChatReadiness.Ready)?.backend as? com.lin.agent.engine.OnDeviceBackend ?: return
+    val withheld = withheldThisTurn()
+    val offered = registry.forRole(AgentRole.ORCHESTRATOR).filterNot { it.name in withheld }
+    val request =
+      com.lin.agent.engine.TurnRequest(
+        messages = emptyList(),
+        systemPrompt = promptForToday(offered),
+        tools = offered.map { com.lin.agent.engine.ToolSpec(it.name, it.description, it.parametersSchema) },
+      )
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { phone.prepare(request) }
   }
 
   /** What to show for a fault nobody designed for. See [describeFault]. */

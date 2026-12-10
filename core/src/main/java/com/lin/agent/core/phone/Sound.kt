@@ -145,6 +145,12 @@ fun soundCommand(text: String): Pair<String, Map<String, Any?>>? {
     return "sound_mode" to mapOf("mode" to wanted.label)
   }
 
+  // "Turn it up" is the volume far more often than it is anything else - but only as the whole
+  // sentence. "Turn it up at six" is a reminder, and the leftover check below would not see
+  // these because they name no volume word at all.
+  if (text == "turn it up") return "volume" to mapOf("level" to "up")
+  if (text == "turn it down") return "volume" to mapOf("level" to "down")
+
   if (!Regex("\\b(volume|mute|unmute|louder|quieter)\\b").containsMatchIn(text)) return null
   val change = volumeChangeFrom(text.replace("volume", " ")) ?: return null
   val stream = SoundStream.entries.firstOrNull { s -> STREAM_WORDS.getValue(s).any { Regex("\\b$it\\b").containsMatchIn(text) } }

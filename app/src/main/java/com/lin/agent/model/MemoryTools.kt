@@ -50,6 +50,15 @@ class Embedders @Inject constructor(private val models: ModelStore) {
   private val lock = Mutex()
 
   /**
+   * Whether there is an embedding model on this phone, without loading one.
+   *
+   * Asked before a turn to decide whether the tools that search by meaning are worth
+   * describing to the model at all. It must stay cheap: loading half a gigabyte to find out
+   * whether half a gigabyte can be loaded would be its own answer to the question.
+   */
+  suspend fun present(): Boolean = models.available(ModelRole.EMBED).isNotEmpty()
+
+  /**
    * Runs [work] with an embedder, or returns null if there is no embedding model downloaded.
    *
    * Closed afterwards whatever happens - a failed search that leaves the weights resident is

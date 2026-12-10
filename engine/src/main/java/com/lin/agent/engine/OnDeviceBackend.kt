@@ -168,6 +168,24 @@ class OnDeviceBackend(
    */
   fun load(): String? = ensureLoaded(withPictures = false)
 
+  /**
+   * Loads, and builds the conversation [request] will need, before anybody asks anything.
+   *
+   * A conversation carrying a system instruction and a tool set is created on the first turn
+   * that needs one, which puts that work in the gap between somebody pressing send and the
+   * first word appearing - the gap this is trying to close. Done at launch instead, it happens
+   * while they are still typing.
+   *
+   * [request] has to describe the turn that is actually coming: same prompt, same tools. A
+   * shape that does not match is not wrong, only wasted - the real turn builds its own and
+   * this one is closed. Failures are ignored on purpose; the turn itself does all of this
+   * again and reports properly.
+   */
+  fun prepare(request: TurnRequest) {
+    if (ensureLoaded(withPictures = false) != null) return
+    shapeOf(request)?.let { runCatching { conversationFor(it) } }
+  }
+
   /** Whether the weights are in memory now, so a question will not wait for them. */
   val isLoaded: Boolean
     get() = conversation != null
