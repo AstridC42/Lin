@@ -379,6 +379,8 @@ constructor(
    * The one being left is recorded first, so starting a new one never loses the last.
    */
   fun startNewConversation() {
+    // A new conversation is the moment to look again at what this phone can reach.
+    reachNow = null
     saved.get<String>(KEY_CONVERSATION_ID)?.let { captureNow(it) }
     saved[KEY_CONVERSATION_ID] = java.util.UUID.randomUUID().toString()
     saved[KEY_LAST_ACTIVE] = System.currentTimeMillis()
@@ -419,8 +421,12 @@ constructor(
     viewModelScope.launch { runCatching { mcp.refresh() } }
     // Whichever model is going to answer starts loading while the first question is being
     // typed. On the phone that is minutes of reading and preparing weights, and it used to all
-    // happen after somebody pressed send.
-    viewModelScope.launch { runCatching { backends.warm() } }
+    // happen after somebody pressed send. The conversation the first turn will need is built
+    // in the same breath, for the same reason.
+    viewModelScope.launch {
+      runCatching { backends.warm() }
+      runCatching { prepareConversation() }
+    }
     // The periodic check is re-synced at launch as well as when the list changes, because
     // WorkManager's queue does not survive the app's data being cleared and a routine that
     // silently stopped running is worse than one that never existed.
@@ -1041,6 +1047,16 @@ constructor(
    * gets back "that is not set up". See [outOfReach], which decides; this only finds out.
    */
   private suspend fun unconfigured(): Set<String> {
+    // Worked out once per conversation, and that is not only to save the work.
+    //
+    // The tool list is part of what decides which on-device conversation a turn belongs to, so
+    // a list that changes between turns throws away the model's whole context and re-reads the
+    // system prompt mid-answer - the exact wait this step is about. Two of these checks touch
+    // storage or the network and can answer differently a second apart, which would make that
+    // happen for no reason anybody could see. Fixing the answer for the conversation makes the
+    // shape stable by construction; picking a notes folder takes effect in the next one.
+    reachNow?.let { return it }
+
     val reach =
       com.lin.agent.core.tools.ToolsInReach(
         notes = runCatching { notesFolder.problem() == null }.getOrDefault(false),
@@ -1052,7 +1068,31 @@ constructor(
         // about whether it could happen - so it is decided above and passed in as already true.
         delegate = true,
       )
-    return com.lin.agent.core.tools.outOfReach(reach, DelegateTool.NAME)
+    return com.lin.agent.core.tools.outOfReach(reach, DelegateTool.NAME).also { reachNow = it }
+  }
+
+  /** What was out of reach when this conversation started. Null until the first turn. */
+  @Volatile private var reachNow: Set<String>? = null
+
+  /**
+   * Builds the conversation the first turn will need, with the prompt and tools it will use.
+   *
+   * Worked out exactly as a turn works it out, because a shape that does not match is wasted
+   * rather than used. Best effort throughout: nothing here is needed for correctness, and a
+   * failure costs only the head start.
+   */
+  private suspend fun prepareConversation() {
+    val phone =
+      (backends.readiness() as? ChatReadiness.Ready)?.backend as? com.lin.agent.engine.OnDeviceBackend ?: return
+    val withheld = withheldThisTurn()
+    val offered = registry.forRole(AgentRole.ORCHESTRATOR).filterNot { it.name in withheld }
+    val request =
+      com.lin.agent.engine.TurnRequest(
+        messages = emptyList(),
+        systemPrompt = promptForToday(offered),
+        tools = offered.map { com.lin.agent.engine.ToolSpec(it.name, it.description, it.parametersSchema) },
+      )
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { phone.prepare(request) }
   }
 
   /** What to show for a fault nobody designed for. See [describeFault]. */
