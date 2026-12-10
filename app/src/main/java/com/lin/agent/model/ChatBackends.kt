@@ -182,6 +182,22 @@ constructor(
    */
   fun serverIsAnswering(): Boolean = (cached as? ChatReadiness.Ready)?.backend is ServerBackend
 
+  /**
+   * Whether a turn could be answered right now without waiting for a model to load.
+   *
+   * Answered from what has already been decided, and deliberately without deciding anything:
+   * resolving would reach for the server over the network, and that round trip is part of the
+   * wait this is being consulted to avoid. Not knowing counts as not ready, which is the safe
+   * way round - it sends a plain command to the command layer, which is instant either way.
+   */
+  fun modelReadyNow(): Boolean =
+    when (val backend = (cached as? ChatReadiness.Ready)?.backend) {
+      null -> false
+      is ServerBackend -> true
+      is OnDeviceBackend -> backend.isLoaded
+      else -> false
+    }
+
   suspend fun wantsServerToAnswer(): Boolean = settings.answerOnServer.first()
 
   /**

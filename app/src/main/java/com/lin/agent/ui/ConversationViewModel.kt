@@ -597,6 +597,23 @@ constructor(
       com.lin.agent.core.tools.quickCommand(said)
         ?: runCatching { quickActions.pick(said) }.getOrNull()
         ?: return false
+
+    // Matched - but matching is not the same as being the right thing to do. In the middle of
+    // a conversation with a model that is already loaded, the model costs nothing extra and
+    // knows what was just said; answering "pause" from a pattern there is how a conversation
+    // starts feeling like a vending machine. See answerWithoutModel.
+    //
+    // One message means this is the first thing said: a summon, a widget, a car tile, a fresh
+    // chat. Those have no context to lose and every reason not to wait for weights to load.
+    if (
+      !com.lin.agent.core.tools.answerWithoutModel(
+        matched = true,
+        modelReady = backends.modelReadyNow(),
+        midConversation = _state.value.messages.size > 1,
+      )
+    ) {
+      return false
+    }
     if (command.tool in withheldThisTurn()) return false
     val tool = registry.find(AgentRole.ORCHESTRATOR, command.tool) ?: return false
     val before = _state.value.toolRuns
