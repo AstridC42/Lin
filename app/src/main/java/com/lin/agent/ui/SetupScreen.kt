@@ -90,7 +90,10 @@ import com.lin.agent.core.models.ModelRole
 import com.lin.agent.core.setup.SetupStep
 import com.lin.agent.core.setup.checkedSteps
 import com.lin.agent.core.setup.missingEssentials
-import com.lin.agent.core.setup.nextStep
+import com.lin.agent.core.setup.guidedSteps
+import com.lin.agent.core.setup.isGuided
+import com.lin.agent.core.setup.laterSteps
+import com.lin.agent.core.setup.nextGuided
 import com.lin.agent.core.setup.progress
 import com.lin.agent.screen.accessibilityGranted
 import com.lin.agent.screen.openAccessibilitySettings
@@ -140,8 +143,13 @@ fun SetupScreen(onDone: () -> Unit, viewModel: SettingsViewModel = hiltViewModel
             if (step != SetupStep.DONE) TextButton(onClick = { at = SetupStep.DONE.ordinal }) { Text(stringResource(R.string.setup_skip_all)) }
           },
         )
-        val (count, total) = progress(done)
-        LinearProgressIndicator(progress = { count / total.toFloat() }, modifier = Modifier.fillMaxWidth())
+        // The bar measures the run somebody is actually being walked through. Measuring all
+        // fifteen made three screens look like a tenth of the job and the end look unreachable.
+        val place = guidedSteps.indexOf(step).takeIf { it >= 0 } ?: (guidedSteps.size - 1)
+        LinearProgressIndicator(
+          progress = { place / (guidedSteps.size - 1).toFloat() },
+          modifier = Modifier.fillMaxWidth(),
+        )
       }
     },
     bottomBar = {
@@ -151,7 +159,7 @@ fun SetupScreen(onDone: () -> Unit, viewModel: SettingsViewModel = hiltViewModel
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           TextButton(enabled = at > 0, onClick = { at-- }) { Text(stringResource(R.string.setup_back)) }
-          Button(onClick = { at = nextStep(step, done).ordinal }) {
+          Button(onClick = { at = nextGuided(step, done).ordinal }) {
             Text(stringResource(if (step in done || step == SetupStep.WELCOME) R.string.setup_next else R.string.setup_later))
           }
         }
@@ -168,7 +176,13 @@ fun SetupScreen(onDone: () -> Unit, viewModel: SettingsViewModel = hiltViewModel
       Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (step != SetupStep.WELCOME && step != SetupStep.DONE) {
           Text(
-            stringResource(if (step.essential) R.string.setup_needed else R.string.setup_optional),
+            stringResource(
+              when {
+                step.essential -> R.string.setup_needed
+                !isGuided(step) -> R.string.setup_extra
+                else -> R.string.setup_optional
+              }
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
           )
@@ -423,7 +437,31 @@ private fun ColumnScope.BrowserStep(state: SettingsState, viewModel: SettingsVie
 @Composable
 private fun ColumnScope.Summary(done: Set<SetupStep>, onPick: (SetupStep) -> Unit, onFinish: () -> Unit) {
   val missing = missingEssentials(done)
-  for (each in checkedSteps) {
+  val later = laterSteps(done)
+
+  // Finish first, because by here Lin works and the rest is extra. A screen whose only
+  // obvious action is at the bottom of a list of thirteen unfinished things reads as a list
+  // of thirteen unfinished things.
+  Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(if (missing.isEmpty()) R.string.setup_start_using else R.string.setup_finish))
+  }
+  if (missing.isNotEmpty()) {
+    Text(stringResource(R.string.setup_missing_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+  }
+  if (later.isNotEmpty()) {
+    Text(
+      stringResource(R.string.setup_more_heading),
+      style = MaterialTheme.typography.titleSmall,
+      modifier = Modifier.padding(top = 12.dp),
+    )
+    Text(
+      stringResource(R.string.setup_more_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+  // What is left to do, then what is already done: the order somebody reads it in.
+  for (each in later + checkedSteps.filter { it in done }) {
     Row(
       modifier = Modifier.fillMaxWidth().clickable { onPick(each) }.padding(vertical = 6.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -450,11 +488,6 @@ private fun ColumnScope.Summary(done: Set<SetupStep>, onPick: (SetupStep) -> Uni
       )
     }
   }
-  if (missing.isNotEmpty()) {
-    Text(stringResource(R.string.setup_missing_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-  }
-  Spacer(Modifier.height(8.dp))
-  Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.setup_finish)) }
   Text(stringResource(R.string.setup_again_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
