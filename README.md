@@ -94,9 +94,19 @@ on-phone model, then your main model.
 
 ## Install
 
-Grab `lin-…-arm64-v8a.apk` from the [latest build](../../releases/latest) and open it on the
+Grab `lin-…-arm64-v8a.apk` from the [latest release](../../releases/latest) and open it on the
 phone. Android 12 or newer. The [install guide](docs/INSTALL.md) covers the warnings Android and
 Samsung show for apps from outside the Play Store, and the first-run setup.
+
+There are two downloads on the [releases page](../../releases), and the difference is worth
+knowing before you pick one:
+
+- **The stable release** (`lin-v…`) is what `latest` points at, and what to install if you want
+  Lin to work rather than to watch it being built.
+- **The test build** (`lin-0.1.0-dev.…`) is published from every push to `main`. It has whatever
+  landed this week, including whatever broke this week.
+
+Both are signed with the same key, so one installs over the other without losing anything.
 
 ## Privacy
 
