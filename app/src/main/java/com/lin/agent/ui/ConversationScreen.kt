@@ -965,8 +965,8 @@ private fun NothingYet(greeting: String, onPick: (String) -> Unit) {
           AnimatedVisibility(
             visible = arrived,
             enter =
-              fadeIn(tween(320, delayMillis = 120 + (row * 2 + column) * 70)) +
-                slideInVertically(tween(320, delayMillis = 120 + (row * 2 + column) * 70)) { it / 5 },
+              fadeIn(Motion.arrive(delay = 120 + (row * 2 + column) * 70)) +
+                slideInVertically(Motion.arrive(delay = 120 + (row * 2 + column) * 70)) { it / 5 },
             modifier = Modifier.weight(1f),
           ) {
           Card(
