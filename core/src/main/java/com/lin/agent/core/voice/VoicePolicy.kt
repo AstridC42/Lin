@@ -127,6 +127,15 @@ fun forSpeaking(reply: String): String =
         .replace(NUMBERED, "")
         .replace(EMPHASIS, "")
         .replace(CODE_TICKS, "")
+        // Keycaps first: "3️⃣" is an ordinary digit wearing a combining mark, so taking the
+        // mark away on its own would leave a bare 3 in the middle of the sentence.
+        .replace(KEYCAPS, "")
+        .replace(PICTOGRAPHS, "")
+        // Taking something out of the middle of a sentence leaves a hole. "All set 🎉, the
+        // timer is running" would otherwise be spoken with a gap and a stumble before the
+        // comma, which is the thing the strip was meant to prevent.
+        .replace(LOOSE_SPACE, " ")
+        .replace(SPACED_PUNCTUATION, "$1")
         .trim()
     }
     .filter { it.isNotEmpty() }
@@ -149,3 +158,24 @@ private const val ENDINGS = ".?!:;,"
  */
 private val EMPHASIS = Regex("\\*{1,2}|(?<![A-Za-z0-9])_{1,2}|_{1,2}(?![A-Za-z0-9])")
 private val CODE_TICKS = Regex("`+")
+
+/**
+ * Emoji and the other pictographs, removed before anything is spoken.
+ *
+ * Lin is allowed an emoji in what she writes, which is why this has to exist: a speech engine
+ * handed one either reads its name out - "slightly smiling face" - or stops dead on it, and
+ * both are worse in a car than not having it. Stripping where it would be heard is better
+ * than forbidding where it might be, because when the prompt is written nobody knows yet
+ * whether the answer is going to be read aloud.
+ *
+ * Matched by Unicode block rather than by a list, so an emoji that did not exist when this
+ * was written is still not read out. Variation selectors and the zero-width joiner go too,
+ * or a stripped emoji leaves its invisible glue behind.
+ */
+private val KEYCAPS = Regex("[0-9#*]\\uFE0F?\\u20E3")
+
+private val LOOSE_SPACE = Regex("[ \\t]{2,}")
+private val SPACED_PUNCTUATION = Regex("\\s+([.,!?;:])")
+
+private val PICTOGRAPHS =
+  Regex("[\\p{So}\\p{Cs}\\uFE0F\\u200D\\u20E3]+")

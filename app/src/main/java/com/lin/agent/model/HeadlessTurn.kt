@@ -82,14 +82,14 @@ class HeadlessTurn(
     val withheld = disabledFrom(settings.disabledTools.first()) + DelegateTool.NAME
     val offered = registry.forRole(AgentRole.ORCHESTRATOR).filterNot { it.name in withheld }
     val who = personaPrompt(personaOrDefault(personaFrom(settings.persona.first())))
-    val prompt = buildString {
-      append(todayLine(System.currentTimeMillis()))
-      append(" This is the real date; use it and never a date you remember from elsewhere. ")
-      append("You are Lin, an assistant running on this phone. ")
-      append(situation)
-      if (who.isNotBlank()) append(who).append(' ')
-      append(capabilityPrompt(offered))
-    }
+    // The same Lin as the phone's chat, in the same order, differing only by [situation].
+    val prompt =
+      com.lin.agent.core.persona.linPrompt(
+        today = todayLine(System.currentTimeMillis()),
+        persona = who,
+        capabilities = capabilityPrompt(offered),
+        situation = situation,
+      )
     val messages =
       lines.takeLast(CONTEXT_LINES).map {
         Message(if (it.fromUser) Message.Role.USER else Message.Role.ASSISTANT, it.text)

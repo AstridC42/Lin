@@ -1249,13 +1249,11 @@ constructor(
       personaPrompt(
         personaOrDefault(personaFrom(runCatching { settings.persona.first() }.getOrNull()))
       )
-    return buildString {
-      append(todayLine(System.currentTimeMillis()))
-      append(" This is the real date; use it and never a date you remember from elsewhere. ")
-      append("You are Lin, an assistant running on this phone. ")
-      if (who.isNotBlank()) append(who).append(' ')
-      append(capabilityPrompt(offered))
-    }
+    return com.lin.agent.core.persona.linPrompt(
+      today = todayLine(System.currentTimeMillis()),
+      persona = who,
+      capabilities = capabilityPrompt(offered),
+    )
   }
 
   /**

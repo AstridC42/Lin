@@ -119,4 +119,22 @@ class AssistantRoleTest {
     assertFalse(AssistantRole.pointsAt("com.lin.agent", "com.lin.agent", "com.lin.agent.AssistActivity"))
   }
 
+
+  @Test
+  fun `emoji are kept in writing and never read aloud`() {
+    // Lin is allowed one emoji. A speech engine handed it either reads its name out or stops
+    // dead, and both are worse in a car than not having it.
+    assertEquals("Done.", forSpeaking("Done \uD83D\uDC4D"))
+    assertEquals("All set, the timer is running.", forSpeaking("All set \uD83C\uDF89, the timer is running."))
+    // A family emoji is several code points joined together; the glue goes with them.
+    assertEquals("Sent.", forSpeaking("Sent \uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"))
+    // A keycap carries its own combining mark.
+    assertEquals("Three.", forSpeaking("Three 3\uFE0F\u20E3"))
+  }
+
+  @Test
+  fun `ordinary writing survives the emoji strip untouched`() {
+    assertEquals("Set OLLAMA_HOST to 10.0.0.2 - it is 21C.", forSpeaking("Set OLLAMA_HOST to 10.0.0.2 - it is 21C."))
+    assertEquals("Caf\u00e9 at 5, na\u00efve plan.", forSpeaking("Caf\u00e9 at 5, na\u00efve plan."))
+  }
 }
