@@ -54,6 +54,16 @@ data class StandingTask(
   val device: String = "",
   /** Read the result aloud as well as putting it in a notification. */
   val speak: Boolean = false,
+  /**
+   * Only interrupt when there is something worth interrupting for.
+   *
+   * The difference between an assistant that checks on things and a notification somebody
+   * turns off. A routine that says "nothing in your calendar today" every morning at seven is
+   * noise within a week, and the thing people do with noise is mute it - taking the useful
+   * mornings with it. With this on, Lin is told to answer with nothing at all when there is
+   * nothing worth saying, and a routine that produces nothing stays silent.
+   */
+  val onlyIfNeeded: Boolean = false,
   /** When an event last started it, in epoch millis, so a flapping connection fires once. */
   val lastRunAt: Long = 0,
 ) {
@@ -129,6 +139,44 @@ fun dayNumbers(task: StandingTask): List<Int> = task.days.sorted()
  * that nothing is waiting on, and a damaged value should stop the routines rather than
  * crash the process that was going to run them.
  */
+/**
+ * What a quiet routine is told to do, added to what the user asked.
+ *
+ * Phrased as an instruction about the whole reply rather than a marker word to look for. A
+ * marker ("answer NOTHING if…") means parsing a model's output for an exact string, and a
+ * small model will write "Nothing to report!" or "nothing." or explain why it is saying
+ * nothing - and every one of those would be delivered as a notification saying nothing. An
+ * empty reply cannot be got subtly wrong.
+ */
+const val ONLY_IF_NEEDED =
+  " Only answer if there is something the user actually needs to know or act on. If there is " +
+    "nothing - nothing in the calendar, nothing unread, nothing changed - reply with no words " +
+    "at all. Do not explain that there is nothing; say nothing."
+
+/**
+ * Whether a routine's answer is worth interrupting somebody for.
+ *
+ * Empty is the plain case. The rest is the small model that was asked for silence and
+ * produced a sentence about silence anyway: left in, those become exactly the notification
+ * this feature exists to prevent, and the person switches the routine off.
+ *
+ * Deliberately a short, literal list rather than anything clever. A routine wrongly held back
+ * costs one missed morning brief; a sentence wrongly swallowed because it happened to contain
+ * the word "nothing" costs trust in the whole feature, so only answers that are *entirely* a
+ * way of saying nothing are dropped.
+ */
+fun worthTelling(answer: String): Boolean {
+  val said = answer.trim().trimEnd('.', '!').trim().lowercase(java.util.Locale.ROOT)
+  if (said.isEmpty()) return false
+  return said !in NOTHING_TO_SAY
+}
+
+private val NOTHING_TO_SAY =
+  setOf(
+    "nothing", "nothing to report", "nothing to say", "nothing new", "nothing needed",
+    "no words", "none", "n/a", "nothing here", "nothing today", "all clear", "nothing of note",
+  )
+
 fun tasksFrom(stored: String?): List<StandingTask> {
   val text = stored.orEmpty().trim()
   if (text.isEmpty()) return emptyList()
@@ -157,6 +205,7 @@ fun tasksFrom(stored: String?): List<StandingTask> {
         trigger = Trigger.entries.firstOrNull { it.name == each.optString("trigger") } ?: Trigger.TIME,
         device = each.optString("device").trim(),
         speak = each.optBoolean("speak", false),
+        onlyIfNeeded = each.optBoolean("onlyIfNeeded", false),
         lastRunAt = each.optLong("lastRunAt", 0),
       )
     )
@@ -179,6 +228,7 @@ fun storedTasks(tasks: List<StandingTask>): String {
         .put("trigger", task.trigger.name)
         .put("device", task.device)
         .put("speak", task.speak)
+        .put("onlyIfNeeded", task.onlyIfNeeded)
         .put("lastRunAt", task.lastRunAt)
     )
   }

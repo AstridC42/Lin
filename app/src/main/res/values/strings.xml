@@ -967,4 +967,12 @@
     <string name="settings_find_clear">Clear</string>
     <string name="settings_find_in">in %1$s</string>
     <string name="settings_find_nothing">Nothing matches “%1$s”.</string>
+    <string name="routine_only_if_needed">Only tell me if something needs me</string>
+    <string name="routine_only_if_needed_detail">Stay silent when there is nothing worth saying. A routine that reports “nothing today” every morning is one you end up muting.</string>
+    <string name="routine_quiet">only when needed</string>
+    <string name="routine_brief_add">Add a morning brief</string>
+    <string name="routine_brief_ask">What do I need to know this morning? Check my calendar for today, any unread messages, and the weather. Keep it short.</string>
+    <string name="settings_mcp_preset">Start from</string>
+    <string name="settings_mcp_preset_detail">Fills in the address for you. Change the host to match yours, and paste a long-lived access token after “Bearer ”.</string>
+    <string name="settings_mcp_preset_home_assistant">Home Assistant</string>
 </resources>

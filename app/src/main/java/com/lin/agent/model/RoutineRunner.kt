@@ -75,6 +75,13 @@ class RoutineRunner(private val context: Context) {
   /** The answer, or null when it could not run (no model reachable, nothing said). */
   suspend fun run(task: StandingTask): String? {
     val answer = quickly(task) ?: withModel(task) ?: return null
+    // A routine set to speak up only when needed, that found nothing, says nothing. See
+    // [worthTelling]: an empty answer is the plain case, and the rest is a small model that
+    // was asked for silence and wrote a sentence about silence anyway.
+    if (task.onlyIfNeeded && !com.lin.agent.core.standing.worthTelling(answer)) {
+      Log.i(TAG, "${task.id} had nothing worth saying, so it said nothing")
+      return null
+    }
     notify(task, answer)
     if (task.speak) speak(answer)
     return answer
@@ -111,6 +118,7 @@ class RoutineRunner(private val context: Context) {
       append("This was asked by one of the user's routines rather than typed just now, so do ")
       append("what it says, answer in full and do not ask anything back - nobody is there to reply. ")
       if (task.speak) append("The answer will be read aloud, so keep it short and plain. ")
+      if (task.onlyIfNeeded) append(com.lin.agent.core.standing.ONLY_IF_NEEDED.trim()).append(' ')
       if (who.isNotBlank()) append(who).append(' ')
       append(capabilityPrompt(offered))
     }
