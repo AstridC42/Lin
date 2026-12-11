@@ -72,8 +72,12 @@ jobs:
       - name: Checkout the source code
         uses: actions/checkout@v4
         with:
-          # Enough history for the release notes to list what changed.
-          fetch-depth: 50
+          # Everything, including tags. The release notes list what changed since the last
+          # stable release, which means finding its tag and reaching back to it - and a
+          # shallow checkout has neither the tag nor, once a few releases have gone by, the
+          # commit it points at. This repository's whole history is small.
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: actions/setup-java@v4
         with:
@@ -243,8 +247,14 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.name }}
           FINGERPRINT: ${{ steps.keystore.outputs.fingerprint }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           set -euo pipefail
+          # The stable release this one follows. Empty on the very first release, and empty if
+          # the tag was pruned away, which is why every use of it below has a fallback.
+          LAST_STABLE="$(git tag --list 'lin-v*' --sort=-v:refname | head -n 1 || true)"
+          export LAST_STABLE
+          echo "Comparing against ${LAST_STABLE:-nothing}"
           {
             echo "Lin ${VERSION}, built from \`${GITHUB_SHA:0:7}\`."
             echo
@@ -262,9 +272,29 @@ jobs:
             echo
             echo "Signing certificate SHA-256: \`${FINGERPRINT}\`"
             echo
+            # Which of the two tracks this is, and where the other one is. Somebody landing on
+            # the Releases page sees two downloads and no way to tell what the difference is.
+            if [ "$PRERELEASE" = "true" ]; then
+              echo "This is a **test build**: the newest code, built from every push. It is where"
+              echo "new things appear first and where they break first. The stable release${LAST_STABLE:+ (\`${LAST_STABLE}\`)}"
+              echo "is older and steadier."
+            else
+              echo "This is the **stable release**. Test builds are published from every push and"
+              echo "are newer; take one of those if you want what is being worked on right now."
+            fi
+            echo
             echo "## What changed"
             echo
-            git log --no-merges --pretty='- %s' -n 15 || true
+            # Since the last stable release rather than an arbitrary fifteen commits. On a
+            # stable that is exactly the question somebody is asking - what do I get by
+            # updating - and on a test build it is what has landed since the last steady point.
+            # Falling back rather than printing nothing: a tag that was pruned away, or a
+            # history that does not reach it, must not turn into an empty "What changed".
+            since=""
+            if [ -n "$LAST_STABLE" ]; then
+              since="$(git log --no-merges --pretty='- %s' "${LAST_STABLE}..HEAD" 2>/dev/null || true)"
+            fi
+            if [ -n "$since" ]; then echo "$since"; else git log --no-merges --pretty='- %s' -n 15 || true; fi
           } > release-notes.md
           cat release-notes.md
 
