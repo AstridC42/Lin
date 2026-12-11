@@ -16,7 +16,6 @@
 
 package com.lin.agent.model
 
-import com.lin.agent.core.knowledge.KnowledgeHit
 import com.lin.agent.core.knowledge.Passage
 import com.lin.agent.core.knowledge.Qdrant
 import com.lin.agent.core.knowledge.chunk
@@ -335,6 +334,3 @@ internal fun describeCount(count: Long?): String =
     count == 1L -> "1 passage stored"
     else -> "$count passages stored"
   }
-
-/** Not used by the tools; kept beside them so the shape of a hit has one owner. */
-internal fun firstSource(hits: List<KnowledgeHit>): String = hits.firstOrNull()?.passage?.source.orEmpty()

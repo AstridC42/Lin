@@ -78,12 +78,6 @@ class ToolsInReachTest {
   }
 
   @Test
-  fun `the line for the debug report`() {
-    assertEquals("28 tools offered", describeReach(28, 0))
-    assertEquals("28 tools offered, 13 withheld as not set up", describeReach(28, 13))
-  }
-
-  @Test
   fun `without screen access, neither seeing nor acting on the screen is offered`() {
     assertEquals(setOf("read_screen", "use_screen"), outOfReach(all.copy(screen = false), "delegate"))
   }

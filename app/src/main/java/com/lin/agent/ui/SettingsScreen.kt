@@ -1881,7 +1881,11 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
     }
     Text(
       if (state.photosIndexed > 0) {
-        stringResource(R.string.settings_photos_indexed, state.photosIndexed)
+        pluralStringResource(
+          R.plurals.settings_photos_indexed,
+          state.photosIndexed,
+          state.photosIndexed,
+        )
       } else stringResource(R.string.settings_photos_none),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2356,7 +2360,8 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
             when {
               each.checking -> stringResource(R.string.settings_mcp_checking)
               each.trouble.isNotEmpty() -> each.trouble
-              else -> stringResource(R.string.settings_mcp_tools, each.toolCount)
+              else ->
+                pluralStringResource(R.plurals.settings_mcp_tools, each.toolCount, each.toolCount)
             },
             style = MaterialTheme.typography.bodySmall,
             color =

@@ -50,6 +50,10 @@ class LinCarService : CarAppService() {
       // is not a signed Google host.
       HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     } else {
+      // Lint flags this array as private to androidx.car.app, and it is. The alternative is
+      // copying Google's host signing digests into this app, where they would freeze and a
+      // rotated certificate would lock Lin out of every real head unit. Referencing the
+      // library's own copy tracks it instead, so the warning is the lesser cost.
       HostValidator.Builder(applicationContext)
         .addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)
         .build()

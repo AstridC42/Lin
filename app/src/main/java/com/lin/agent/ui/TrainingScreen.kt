@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -85,7 +86,13 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
     AlertDialog(
       onDismissRequest = viewModel::cancelClear,
       title = { Text(stringResource(R.string.training_clear)) },
-      text = { Text(stringResource(R.string.training_clear_detail, state.packs.size, state.pending)) },
+      text = { Text(
+          stringResource(
+            R.string.training_clear_detail,
+            pluralStringResource(R.plurals.training_files, state.packs.size, state.packs.size),
+            pluralStringResource(R.plurals.training_conversations, state.pending, state.pending),
+          )
+        ) },
       confirmButton = {
         TextButton(onClick = viewModel::clearEverything) {
           Text(stringResource(R.string.training_clear_confirm))
@@ -156,7 +163,11 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
 
       if (state.packs.isNotEmpty()) {
         Text(
-          stringResource(R.string.training_packs, state.packs.size, state.totalBytes / 1024),
+          stringResource(
+            R.string.training_packs,
+            pluralStringResource(R.plurals.training_files, state.packs.size, state.packs.size),
+            state.totalBytes / 1024,
+          ),
           style = MaterialTheme.typography.titleMedium,
           modifier = Modifier.padding(top = 8.dp),
         )
@@ -184,7 +195,11 @@ fun TrainingScreen(onBack: () -> Unit, viewModel: TrainingViewModel = hiltViewMo
                   Text(
                     stringResource(
                       R.string.training_pack_detail,
-                      pack.conversations,
+                      pluralStringResource(
+                        R.plurals.training_conversations,
+                        pack.conversations,
+                        pack.conversations,
+                      ),
                       pack.sizeBytes / 1024,
                     ),
                     style = MaterialTheme.typography.bodySmall,
