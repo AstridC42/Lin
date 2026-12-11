@@ -1282,9 +1282,22 @@ constructor(
       personaPrompt(
         personaOrDefault(personaFrom(runCatching { settings.persona.first() }.getOrNull()))
       )
+    // Examples of how the user writes, when they asked for drafts to sound like them. Built
+    // from their own past messages to Lin, because nobody can describe their own style and a
+    // few real sentences do more than a paragraph about tone. Worked out once per
+    // conversation with everything else - see [reachNow] - so it cannot change the prompt
+    // mid-chat and throw the model's context away.
+    val style =
+      if (runCatching { settings.writeLikeMe.first() }.getOrDefault(false)) {
+        val mine =
+          runCatching { history.chats.value.flatMap { chat -> chat.lines.filter { it.fromUser }.map { it.text } } }
+            .getOrDefault(emptyList())
+        com.lin.agent.core.persona.styleNote(com.lin.agent.core.persona.styleSamples(mine))
+      } else ""
+
     return com.lin.agent.core.persona.linPrompt(
       today = todayLine(System.currentTimeMillis()),
-      persona = who,
+      persona = listOf(who, style).filter { it.isNotBlank() }.joinToString(" "),
       capabilities = capabilityPrompt(offered),
     )
   }
