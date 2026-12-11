@@ -1078,6 +1078,7 @@ constructor(
         // Delegation has its own rule - it is about whether handing work over is worth it, not
         // about whether it could happen - so it is decided above and passed in as already true.
         delegate = true,
+        screen = runCatching { com.lin.agent.screen.accessibilityGranted(appContext) }.getOrDefault(false),
       )
     return com.lin.agent.core.tools.outOfReach(reach, DelegateTool.NAME).also { reachNow = it }
   }

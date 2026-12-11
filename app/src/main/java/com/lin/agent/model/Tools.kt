@@ -115,6 +115,7 @@ constructor(
       PhoneSettingTool(context, launchGuard, privileged),
       SendMessageTool(context, settings, launchGuard, lastSaid = { lastSaid.text }),
       ReadScreenTool(context),
+      ScreenActTool(context),
       // The web. The single largest thing Lin could not do: an assistant with a calendar, a
       // torch and no way to find out anything it was not trained on is a toy.
       SearchWebTool(settings, web),

@@ -49,6 +49,8 @@ data class ToolsInReach(
   val embedder: Boolean = true,
   /** A server model to hand a long job to. */
   val delegate: Boolean = true,
+  /** Screen access: seeing, and now acting in, the app in front. */
+  val screen: Boolean = true,
 )
 
 /** The notes tools: all of them need the folder, and none of them works without it. */
@@ -67,6 +69,9 @@ private val LEARNING = setOf("learn_page", "learn_site")
 /** Anything that searches by meaning rather than by word. */
 private val BY_MEANING = setOf("remember", "recall", "find_photo")
 
+/** Seeing and acting on the app in front. Both need the one permission. */
+private val SCREEN = setOf("read_screen", "use_screen")
+
 /**
  * The tools to withhold this turn.
  *
@@ -84,6 +89,7 @@ fun outOfReach(reach: ToolsInReach, delegateName: String): Set<String> = buildSe
   // all is better than offering three tools whose every answer is "download a model first".
   if (!reach.embedder) addAll(BY_MEANING)
   if (!reach.delegate) add(delegateName)
+  if (!reach.screen) addAll(SCREEN)
 }
 
 /**
