@@ -48,6 +48,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -227,10 +229,10 @@ fun SettingsScreen(
           targetState = current,
           transitionSpec = {
             val forward = targetState != null
-            (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { if (forward) it / 4 else -it / 4 } +
-                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))) togetherWith
-              (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(200)) { if (forward) -it / 6 else it / 6 } +
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)))
+            (androidx.compose.animation.slideInHorizontally(Motion.arrive(Motion.PAGE)) { if (forward) it / 4 else -it / 4 } +
+                androidx.compose.animation.fadeIn(Motion.arrive(Motion.STANDARD))) togetherWith
+              (androidx.compose.animation.slideOutHorizontally(Motion.leave(Motion.STANDARD)) { if (forward) -it / 6 else it / 6 } +
+                androidx.compose.animation.fadeOut(Motion.leave()))
           },
           label = "settings",
           modifier = Modifier.padding(padding),
@@ -295,6 +297,32 @@ internal fun SettingsHome(
   onLayout: (com.lin.agent.core.layout.AppLayout) -> Unit,
 ) {
   val layout = com.lin.agent.core.layout.AppLayout.from(state.layout)
+
+  // Seven categories and about thirty sections is past the point where anybody remembers
+  // where anything is. Searching finds the section and says which category it is in, so the
+  // answer teaches the layout rather than replacing it.
+  var query by rememberSaveable { mutableStateOf("") }
+  OutlinedTextField(
+    value = query,
+    onValueChange = { query = it },
+    label = { Text(stringResource(R.string.settings_find)) },
+    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+    trailingIcon = {
+      if (query.isNotEmpty()) {
+        IconButton(onClick = { query = "" }) {
+          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.settings_find_clear))
+        }
+      }
+    },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+
+  if (com.lin.agent.core.settings.isSearching(query)) {
+    SearchResults(query, onPick)
+    return
+  }
+
   GaugePanel(state)
   LayoutChoice(layout, onLayout)
   if (layout == com.lin.agent.core.layout.AppLayout.INSTRUMENT) {
@@ -472,6 +500,43 @@ private fun CategoryTile(
         }
       }
     }
+  }
+}
+
+/**
+ * What a search found: the section, and the category it lives in.
+ *
+ * The category is shown rather than jumped past, because somebody who searches twice for the
+ * same thing should end up learning where it is. Tapping opens that category - not the
+ * section itself, which would need every section to be addressable and would land people in
+ * the middle of a page with no sense of where they are.
+ */
+@Composable
+private fun SearchResults(query: String, onPick: (SettingsTab) -> Unit) {
+  val found =
+    settingsIndex.filter { entry ->
+      com.lin.agent.core.settings.settingMatches(
+        query,
+        listOf(stringResource(entry.title), stringResource(entry.tab.title), entry.alsoKnownAs),
+      )
+    }
+  if (found.isEmpty()) {
+    Text(
+      stringResource(R.string.settings_find_nothing, query.trim()),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(16.dp),
+    )
+    return
+  }
+  for (entry in found) {
+    CategoryRow(
+      title = stringResource(entry.title),
+      summary = stringResource(R.string.settings_find_in, stringResource(entry.tab.title)),
+      icon = categoryIcon(entry.tab),
+      selected = false,
+      onClick = { onPick(entry.tab) },
+    )
   }
 }
 

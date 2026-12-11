@@ -963,4 +963,8 @@
     <string name="setup_start_using">Start using Lin</string>
     <string name="setup_more_heading">What else Lin can do</string>
     <string name="setup_more_detail">None of these is needed. Turn one on now, or any time from Settings.</string>
+    <string name="settings_find">Find a setting</string>
+    <string name="settings_find_clear">Clear</string>
+    <string name="settings_find_in">in %1$s</string>
+    <string name="settings_find_nothing">Nothing matches “%1$s”.</string>
 </resources>
