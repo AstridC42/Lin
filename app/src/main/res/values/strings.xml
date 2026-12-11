@@ -134,7 +134,10 @@
     tool\'s own description comes from the server rather than from Lin.</string>
   <string name="settings_mcp_none">No servers yet.</string>
   <string name="settings_mcp_checking">Asking…</string>
-  <string name="settings_mcp_tools">%1$d tools</string>
+  <plurals name="settings_mcp_tools">
+    <item quantity="one">%d tool</item>
+    <item quantity="other">%d tools</item>
+  </plurals>
   <string name="settings_mcp_add">Add a server</string>
   <string name="settings_mcp_refresh">Ask again</string>
   <string name="settings_mcp_remove">Remove</string>
@@ -338,8 +341,6 @@
   <string name="persona_o_unsure_look_it_up">Look it up first, then say so if it still
     cannot</string>
   <!-- Lin's screen in Android Auto. Short, because they are read in a glance. -->
-  <string name="car_screen_listen">Listen</string>
-  <string name="car_screen_stop">Stop</string>
   <string name="car_screen_idle">Press listen, then say "Hey Lin".</string>
   <string name="car_screen_listening">Listening. Say "Hey Lin".</string>
   <string name="car_screen_stopped">Stopped listening.</string>
@@ -431,7 +432,10 @@
   <string name="settings_photos_stop">Stop</string>
   <string name="settings_photos_progress">%1$d of %2$d</string>
   <string name="settings_photos_preparing">Reading the library…</string>
-  <string name="settings_photos_indexed">%1$d photos indexed</string>
+  <plurals name="settings_photos_indexed">
+    <item quantity="one">%d photo indexed</item>
+    <item quantity="other">%d photos indexed</item>
+  </plurals>
   <string name="settings_photos_none">No photos indexed yet.</string>
   <string name="settings_photos_clear">Remove the photo index</string>
 
@@ -563,7 +567,10 @@
   <string name="backup_explain">A copy of what cannot be got back if this phone is lost: what Lin
     remembers, your training files, and your settings. Keep it somewhere other than this
     phone.</string>
-  <string name="backup_holds">%1$d memories · %2$d training file(s)</string>
+  <plurals name="backup_memories">
+    <item quantity="one">%d memory</item>
+    <item quantity="other">%d memories</item>
+  </plurals>
   <string name="backup_not_included">Models are not included — they are gigabytes and download
     again. Nor is the photo index, which rebuilds from photos still on the phone. The backup does
     contain your server address and any API key you entered.</string>
@@ -585,15 +592,23 @@
     delete what is already here.</string>
   <string name="training_pending">%1$d of %2$d conversations collected</string>
   <string name="training_until_next">%1$d more and the next file is written.</string>
-  <string name="training_packs">%1$d file(s), %2$d KB</string>
+  <plurals name="training_files">
+    <item quantity="one">%d training file</item>
+    <item quantity="other">%d training files</item>
+  </plurals>
+  <plurals name="training_conversations">
+    <item quantity="one">%d conversation</item>
+    <item quantity="other">%d conversations</item>
+  </plurals>
+  <string name="training_packs">%1$s, %2$d KB</string>
   <string name="training_no_packs">No files yet — the first is written once there are %1$d
     conversations.</string>
-  <string name="training_pack_detail">%1$d conversations · %2$d KB</string>
+  <string name="training_pack_detail">%1$s · %2$d KB</string>
   <string name="training_send">Save or send this file</string>
   <string name="training_delete_pack">Delete this file</string>
   <string name="training_clear">Delete all training data</string>
-  <string name="training_clear_detail">This deletes %1$d packed file(s) and %2$d conversations
-    waiting to be packed. It cannot be undone, and they cannot be collected again.</string>
+  <string name="training_clear_detail">This deletes %1$s and %2$s waiting to be packed. It
+    cannot be undone, and they cannot be collected again.</string>
   <string name="training_clear_confirm">Delete it all</string>
 
   <string name="documents_title">Documents</string>
@@ -875,15 +890,12 @@
     <string name="bar_type">Type</string>
     <string name="bar_photo">Photo</string>
     <string name="layout_title">Layout</string>
-    <string name="layout_summary_instrument">Instrument</string>
-    <string name="layout_summary_foundry">Foundry</string>
     <string name="layout_instrument">Instrument</string>
     <string name="layout_instrument_detail">Voice first. A brass dial is home.</string>
     <string name="layout_foundry">Foundry</string>
     <string name="layout_foundry_detail">Chat first. The conversation is home.</string>
     <string name="panel_title">Control panel</string>
     <string name="gauge_tools">tools on</string>
-    <string name="gauge_memories">memories</string>
     <string name="gauge_brain">brain</string>
     <string name="shortcut_today">Today</string>
     <string name="shortcut_music">Music</string>
@@ -898,7 +910,6 @@
     <!-- Lin's Android Auto screen: one microphone and four tiles, and nothing else. -->
     <string name="car_speak">Speak</string>
     <string name="car_speak_stop">Stop</string>
-    <string name="car_grid_empty">Add shortcuts on your phone.</string>
     <string name="car_now">Now</string>
     <string name="car_edit">Edit</string>
     <string name="car_edit_title">Car shortcuts</string>

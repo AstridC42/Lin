@@ -91,12 +91,3 @@ fun outOfReach(reach: ToolsInReach, delegateName: String): Set<String> = buildSe
   if (!reach.delegate) add(delegateName)
   if (!reach.screen) addAll(SCREEN)
 }
-
-/**
- * Roughly how much of the prompt a set of withheld tools saves, in characters.
- *
- * Only for the debug report, where "28 tools offered, 13 withheld" is the line that makes a
- * slow first answer explicable. Counting is the caller's job; this just states the shape.
- */
-fun describeReach(offered: Int, withheld: Int): String =
-  if (withheld == 0) "$offered tools offered" else "$offered tools offered, $withheld withheld as not set up"

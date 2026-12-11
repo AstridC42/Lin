@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -87,7 +88,9 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
           verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Text(
-            stringResource(R.string.backup_holds, state.memories, state.packs),
+            pluralStringResource(R.plurals.backup_memories, state.memories, state.memories) +
+              " · " +
+              pluralStringResource(R.plurals.training_files, state.packs, state.packs),
             style = MaterialTheme.typography.bodyLarge,
           )
           Text(
