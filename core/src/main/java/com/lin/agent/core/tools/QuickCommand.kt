@@ -37,7 +37,8 @@ data class QuickCommand(val tool: String, val arguments: Map<String, Any?>)
  * an ambiguous time - and lets the model have it. Each refusal costs a wait; each wrong match
  * costs a phone call to the wrong person. They are not the same price.
  *
- * Whether the result is used at all is a separate decision: see [answerWithoutModel].
+ * Whether the result is used at all is a separate decision, and it belongs with the rest of
+ * the routing order rather than here: see [com.lin.agent.core.route.answererFor].
  */
 fun quickCommand(said: String): QuickCommand? {
   var text = said.lowercase(Locale.ROOT).trim().trimEnd('.', '!').trim()
@@ -75,27 +76,6 @@ fun quickCommand(said: String): QuickCommand? {
   if (app in NOT_APPS || app.split(' ').any { it in NOT_APPS }) return null
   return QuickCommand("open_app", mapOf("app" to app.removeSuffix(" app").trim()))
 }
-
-/**
- * Whether to answer from the command layer at all, rather than waking a model.
- *
- * The rule in one line: run it without the model unless a model is already sitting there and
- * we are in the middle of talking to it.
- *
- * Both halves matter. When no model is loaded, matching here is the difference between a light
- * that comes on now and one that comes on after the weights have been read - which is the
- * whole reason this file exists. But in the middle of a conversation the model is already
- * warm, it costs nothing extra, and it knows things this file cannot: "do it again", "the
- * other one", what was just being discussed. Hijacking the fourth turn of a conversation with
- * a pattern match is how an assistant starts feeling like a toy.
- *
- * [modelReady] means a turn would not have to wait for a model to load - the phone's engine is
- * in memory, or a server is answering. [midConversation] means this is not the first thing
- * said: a summon, a widget tap, a car tile or the first message of a chat is a one-shot
- * request with no context to lose.
- */
-fun answerWithoutModel(matched: Boolean, modelReady: Boolean, midConversation: Boolean): Boolean =
-  matched && !(modelReady && midConversation)
 
 /** "set a timer for ten minutes", "timer 5 minutes", "set a timer for an hour". */
 private fun timerCommand(text: String): QuickCommand? {

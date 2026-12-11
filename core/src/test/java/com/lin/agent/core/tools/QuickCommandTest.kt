@@ -17,7 +17,6 @@
 package com.lin.agent.core.tools
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -173,29 +172,5 @@ class QuickCommandTest {
   fun `anything long enough to be a real request goes to the model`() {
     assertNull(match("could you have a look at what the weather is doing tomorrow afternoon"))
     assertNull(match(""))
-  }
-
-  // ---- when the layer is used at all ----
-
-  @Test
-  fun `a cold model means the command layer answers`() {
-    assertTrue(answerWithoutModel(matched = true, modelReady = false, midConversation = false))
-    assertTrue(answerWithoutModel(matched = true, modelReady = false, midConversation = true))
-  }
-
-  @Test
-  fun `a one-shot request is answered without the model even when one is warm`() {
-    assertTrue(answerWithoutModel(matched = true, modelReady = true, midConversation = false))
-  }
-
-  @Test
-  fun `mid-conversation a warm model takes it, because it knows what was just said`() {
-    assertFalse(answerWithoutModel(matched = true, modelReady = true, midConversation = true))
-  }
-
-  @Test
-  fun `nothing matched is always the model's`() {
-    assertFalse(answerWithoutModel(matched = false, modelReady = false, midConversation = false))
-    assertFalse(answerWithoutModel(matched = false, modelReady = true, midConversation = true))
   }
 }

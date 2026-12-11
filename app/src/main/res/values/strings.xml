@@ -955,4 +955,8 @@
     <string name="settings_knowledge_reached">Reached it</string>
     <string name="settings_knowledge_fetching">Reading pages into it needs Firecrawl. Add your own Firecrawl address under Web search, or a key for the hosted one.</string>
     <string name="working_reading">Reading your question…</string>
+    <!-- The small label under an answer: which of the three answered it. -->
+    <string name="answered_instantly">instant</string>
+    <string name="answered_on_phone">this phone</string>
+    <string name="answered_on_server">your server</string>
 </resources>
