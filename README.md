@@ -24,8 +24,8 @@
 
 Lin is an open-source replacement for Google Assistant and Gemini. It answers in a chat (or by
 voice), and it can act on the phone: turn on the flashlight, open apps, set reminders, read and
-draft messages, search the web and read the pages it finds, add calendar events, play music and
-more.
+draft messages, search the web and read the pages it finds, add calendar events, play music, and
+press the buttons in other apps when there is no other way in.
 
 The model that answers is yours. Lin runs **Gemma on the phone itself**, or talks to **your own
 server** (Ollama, vLLM, Unsloth or another OpenAI-compatible server). Nothing goes to
@@ -43,14 +43,22 @@ a company's cloud unless you point it there.
   services needed); Lin can be set as the phone's default digital assistant. Voice conversations
   can carry on in the background, with the screen off or another app open.
 - Home screen widgets: an "Ask Lin" bar (type, talk, or one-tap questions) and Lin's last answer.
-- Shows the model's thinking when the model supports it.
+- Shows the model's thinking when the model supports it, and a Stop that stops it where it is.
+- **Two layouts:** *Instrument*, where a brass dial is home and voice comes first, or *Foundry*,
+  where the conversation is home and the dial shrinks to a mic. Settings → Layout.
+- **Write like me** (off by default): before Lin drafts something to send *as you*, it can show
+  the model two or three of your own past messages so the draft sounds like you. It never
+  touches Lin's own replies.
 
 **Acting on the phone**
 - Flashlight, Wi-Fi, Bluetooth, Do Not Disturb, airplane mode; open any app by name or by kind
   ("open gallery", "open clock").
 - Reminders that notify, timers and alarms, calendar events, contacts, calls (staged by default).
 - Read notifications and draft replies; nothing is sent until you tap Send.
-- Find photos by what is in them, read the screen, navigate, weather, media controls.
+- Find photos by what is in them, navigate, weather, media controls.
+- Read the screen, and **press what is on it**, in any app — so Lin can finish a job in an app
+  that offers nothing else to hook into. Anything that spends money, deletes something or cannot
+  be undone is refused by the code rather than by a sentence of prompt, and handed back to you.
 - Simple commands ("flashlight on", "open camera") run **instantly**, without waiting for a model.
 
 **Knowledge**
@@ -64,6 +72,10 @@ a company's cloud unless you point it there.
   need JavaScript or turn phones away, and shows a screenshot of a page. Your own Cloudflare token; page
   addresses are sent to Cloudflare.
 - Reads the top pages, answers from their content with numbered citations, and shows pictures.
+- **Knowledge base:** read a page or a whole site into a [Qdrant](https://qdrant.tech/) database
+  of your own — or hand Lin a document, or text you dictate, to keep — then search all of it
+  later. Pages are fetched by Firecrawl (yours or the hosted one); every passage is turned into
+  a vector on the phone, so the text itself only ever reaches your Qdrant.
 - Long-term memory: remembers facts you tell it, and can learn from finished conversations.
 - A short "about you" quiz sets tone, length, units and more.
 
@@ -71,8 +83,10 @@ a company's cloud unless you point it there.
 - Android Auto: a car screen with a mic button, and a hands-free chat through the car's messaging.
 - Wear OS (Galaxy Watch 4 and newer, Pixel Watch): ask from your wrist by voice or keyboard, with
   a Tile for one-tap access. The phone does the thinking; the watch shows the answer and reads it out.
-- Routines: questions Lin asks itself on a schedule and notifies you with the answer.
-- MCP client: connect Lin to any Model Context Protocol server for more tools.
+- Routines: questions Lin asks itself on a schedule and notifies you with the answer — or,
+  if you ask it to, stays quiet unless the answer is worth telling you.
+- MCP client: connect Lin to any Model Context Protocol server for more tools, with a preset for
+  Home Assistant.
 - Optional Shizuku integration for switches Android normally keeps from apps.
 - Built for foldables: unfolded, the chat list sits beside the conversation (split on the hinge
   when half open like a book); in tabletop mode the conversation goes above the crease.
@@ -83,7 +97,7 @@ a company's cloud unless you point it there.
 | --- | --- | --- |
 | On the phone | Gemma 4 E2B / E4B (LiteRT-LM) | Downloads in the app, 2.6–3.7 GB. Works offline. |
 | On the phone | MobileActions 270M (optional) | Handles short commands in about 0.3 s. Gated: needs a Hugging Face token. |
-| On the phone | EmbeddingGemma (optional) | Memory and photo search by meaning. |
+| On the phone | EmbeddingGemma 2 (optional) | Memory, photo and knowledge search by meaning. |
 | On the phone | Magic Touch (optional) | Photo cut-out. 30 MB, downloads the first time you use it. |
 | On the phone | Piper Amy or Kokoro | Lin's voice. 67 MB (fast) or 103 MB (most natural, 11 voices). |
 | On the phone | Moonshine Tiny or Whisper Base, with Silero | Lin's hearing. 108 MB (English) or 208 MB (many languages). |
@@ -95,8 +109,10 @@ on-phone model, then your main model.
 ## Install
 
 Grab `lin-…-arm64-v8a.apk` from the [latest release](../../releases/latest) and open it on the
-phone. Android 12 or newer. The [install guide](docs/INSTALL.md) covers the warnings Android and
-Samsung show for apps from outside the Play Store, and the first-run setup.
+phone. Android 12 or newer. The first run walks through the few things Lin needs and leaves the
+rest for later; Settings has a search box for finding any of it again. The
+[install guide](docs/INSTALL.md) covers the warnings Android and Samsung show for apps from
+outside the Play Store.
 
 There are two downloads on the [releases page](../../releases), and the difference is worth
 knowing before you pick one:
@@ -112,6 +128,10 @@ Both are signed with the same key, so one installs over the other without losing
 
 - No account, no analytics, no ads. Lin has no servers of its own.
 - Conversations, memory and settings stay on the phone, in the app's private storage.
+- Nothing leaves by itself. Lin is excluded from Google's cloud backup **and** from Android's
+  device-to-device transfer, so setting up a new phone from this one does not carry Lin's
+  memories, your server address or your keys across. The Backup screen is the only way they
+  move, and you drive it.
 - Lin talks only to what you configure: your model server, the search service you choose, and
   Hugging Face for model downloads. Each key you enter is stored on your phone only.
 - Actions that reach other people (messages and calls) are staged for you to confirm.
@@ -161,7 +181,13 @@ and [Gemma](https://ai.google.dev/gemma) models.
 
 Lin is not affiliated with, endorsed by, or sponsored by Google.
 
-Lin's look comes from the Astrid-design system. Its text face is
+Lin's name is written on its icon in Sherman's Circular Gallifreyan, Loren Sherman's fan-made
+alphabet, which he makes free for anyone to use ([shermansplanet.com](https://shermansplanet.com/)).
+Doctor Who, and the idea of a circular Gallifreyan language, are the BBC's; Lin is not affiliated
+with or endorsed by them either.
+
+Lin's look comes from the Astrid-design system — soot and brass, copper and verdigris, with the
+instrument faces drawn in code rather than shipped as pictures. Its text face is
 [IBM Plex Mono](https://github.com/IBM/plex) (SIL Open Font License), and its titles are set in
 BigBlue Terminal by [VileR](https://int10h.org/) (CC BY-SA 4.0), both in their
 [Nerd Fonts](https://www.nerdfonts.com/) v3.5.1 builds, cut down to the characters Lin uses.
