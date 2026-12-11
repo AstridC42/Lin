@@ -24,15 +24,20 @@ Package names follow the modules: `com.lin.agent.core.*`, `com.lin.agent.engine.
 2. **The small model.** If MobileActions 270M is downloaded, `model/QuickActions` asks it, but only
    when the words point at one of its actions (`core/tools/MobileActions`). Its pick is translated
    into a Lin tool or discarded.
-3. **The main model.** `model/ChatBackends.readiness()` picks the backend: the configured server
-   if it answers, otherwise the on-device model. A `TurnLoop` (engine) then runs the conversation:
+3. **The main model.** `core/route/answererFor` decides which of the three answers this turn -
+   commands, phone or server - from whether a command matched, whether the on-device model is
+   already loaded and whether the conversation is mid-flow; one function, tested, rather than
+   the same reasoning spelled out at each call site. `model/ChatBackends.readiness()` then picks
+   the backend: the configured server if it answers, otherwise the on-device model. The loaded
+   on-device engine is held across turns and reused, not rebuilt. A `TurnLoop` (engine) then runs the conversation:
    the model streams text, asks for tools, the loop runs them and feeds the results back, until
    the model answers. Events (`LoopEvent`) drive the screen: tokens, thinking, tool cards, pictures.
 4. The conversation is saved into the history (`history/ChatHistory`, a JSON file in app storage).
 
-The system prompt is built per turn (`promptForToday`): today's date, the person's quiz answers
-(`core/persona`), and a description generated from the tools actually on offer
-(`engine/capabilityPrompt`), so the prompt cannot promise a tool that is not there.
+The system prompt is built per turn (`ConversationViewModel.promptForToday`, which calls
+`core/persona/linPrompt`): who Lin is, today's date, the person's quiz answers (`core/persona`),
+and a description generated from the tools actually on offer (`engine/capabilityPrompt`), so the
+prompt cannot promise a tool that is not there.
 
 ## Tools
 
@@ -41,6 +46,12 @@ Each tool is an `AgentTool` (engine): a name, a description and parameters for t
 `app/.../model/` and are collected in `model/Tools.kt`, together with tools from connected MCP
 servers. People can switch any tool off in Settings → What Lin can do.
 
+A tool with nothing behind it - notes with no folder chosen, the knowledge base with no Qdrant
+address - is withheld from the model entirely (`core/tools/ToolsInReach`, `outOfReach`) rather
+than offered and then failing. That is both kinder to the model and much cheaper: every tool
+costs guidance and a schema in the prompt. The answer is worked out once per conversation and
+cached, because changing the tool list mid-conversation throws away the on-device KV cache.
+
 Conventions every tool follows:
 
 - **Staged, not done**, for anything that reaches another person or is hard to undo: messages are
@@ -48,6 +59,9 @@ Conventions every tool follows:
 - **Results tell the truth.** A tool that only opened a panel says so, and the model is told not to
   claim more. `ToolResult.Ok.text` is for the model; `shows` is for the screen.
 - **Missing permissions are offered as a button** by the screen, not explained by the model.
+- **Pressing is not reading.** `use_screen` (`model/ScreenActTool`) can tap controls in other
+  apps, and `core/screen/refusePress` refuses the ones that spend money, delete something or
+  cannot be undone - in code, so no prompt can talk it round.
 
 ## Backends
 
@@ -77,6 +91,8 @@ All in the app's private storage; nothing is uploaded.
 | Conversation history | `files/history.json` |
 | Memories and their vectors | `core/memory/MemoryStore` |
 | Downloaded models | `files/models/` |
+| The compiled on-device engine | `noBackupFilesDir/engine/` - *not* `cacheDir`, which Android empties when storage runs low, costing a minute of recompilation on the next question |
+| Knowledge base passages and vectors | your own Qdrant, at the address you give (`core/knowledge`, `app/web/QdrantClient`) - the one thing here that is not on the phone |
 | Documents Lin writes | `files/` (see `core/documents`) |
 
 ## Photo cut-out
@@ -86,6 +102,13 @@ becomes a positive or negative stroke for MediaPipe's interactive segmenter (`mo
 the Magic Touch model from `ModelCatalog.MAGIC_TOUCH`), and the per-pixel confidence it returns
 is turned into soft edges, cropped, blurred and blended by plain functions in
 `core/media/CutOut` - which is where the tests are.
+
+## Layout
+
+Two whole-app layouts (`core/layout/AppLayout`): **Instrument**, the default, where a brass dial
+(`ui/Dial`) is home and shows what Lin is doing, and **Foundry**, where the conversation is home.
+The dial's six states come from `core/layout/dialState`, and it animates only while something is
+actually happening.
 
 ## Layout on foldables
 
