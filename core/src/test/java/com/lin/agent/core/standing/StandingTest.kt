@@ -168,4 +168,34 @@ class StandingTest {
     assertEquals(9, back.hour)
     assertEquals("x", back.ask)
   }
+
+  @Test
+  fun `a quiet routine survives being stored and read back`() {
+    val task = StandingTask(id = "a", ask = "anything for me?", hour = 7, minute = 0, onlyIfNeeded = true)
+    assertTrue(tasksFrom(storedTasks(listOf(task))).single().onlyIfNeeded)
+    // Off unless asked for: every routine written before this existed keeps speaking up.
+    assertFalse(tasksFrom(storedTasks(listOf(task.copy(onlyIfNeeded = false)))).single().onlyIfNeeded)
+  }
+
+  @Test
+  fun `an empty answer is not worth interrupting anybody for`() {
+    assertFalse(worthTelling(""))
+    assertFalse(worthTelling("   \n  "))
+  }
+
+  @Test
+  fun `a small model that answered with a sentence about nothing is still nothing`() {
+    assertFalse(worthTelling("Nothing to report."))
+    assertFalse(worthTelling("nothing"))
+    assertFalse(worthTelling("  All clear!  "))
+  }
+
+  @Test
+  fun `a real answer gets through, even one that mentions nothing`() {
+    // Only answers that are entirely a way of saying nothing are dropped. Swallowing a real
+    // sentence because it contains the word costs more than one missed brief.
+    assertTrue(worthTelling("Nothing in the calendar, but Dana messaged twice."))
+    assertTrue(worthTelling("Standup at 9:30."))
+    assertTrue(worthTelling("There is nothing on today and the bins go out."))
+  }
 }

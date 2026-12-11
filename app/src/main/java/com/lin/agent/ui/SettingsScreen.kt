@@ -2371,6 +2371,34 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
     }
 
     if (adding) {
+      // Presets, because the hard part of adding a server is knowing the exact address, and
+      // getting it wrong looks identical to the server being down. Home Assistant is the one
+      // worth shipping: its own documentation sends people to /mcp_server/sse, which is the
+      // older transport Lin does not speak - Lin POSTs JSON-RPC, which is /api/mcp. Somebody
+      // following those docs would have got a server that never answers and no way to tell why.
+      Text(
+        stringResource(R.string.settings_mcp_preset),
+        style = MaterialTheme.typography.labelLarge,
+      )
+      @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+      androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (preset in mcpPresets) {
+          val presetName = stringResource(preset.name)
+          androidx.compose.material3.AssistChip(
+            onClick = {
+              name = presetName
+              url = preset.url
+              header = preset.header
+            },
+            label = { Text(presetName) },
+          )
+        }
+      }
+      Text(
+        stringResource(R.string.settings_mcp_preset_detail),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
       OutlinedTextField(
         value = url,
         onValueChange = { url = it },
@@ -3013,6 +3041,7 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
   var trigger by rememberSaveable { mutableStateOf(Trigger.TIME) }
   var device by rememberSaveable { mutableStateOf("") }
   var speak by rememberSaveable { mutableStateOf(false) }
+  var onlyIfNeeded by rememberSaveable { mutableStateOf(false) }
   val context = LocalContext.current
   var nearby by remember {
     mutableStateOf(
@@ -3033,6 +3062,28 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
 
     if (state.standing.isEmpty() && !adding) {
       Text(stringResource(R.string.settings_standing_none), style = MaterialTheme.typography.bodyMedium)
+      // The one almost everybody wants, without having to word it. Composing a good morning
+      // brief from a blank text box is a small piece of writing, and a blank box is where
+      // most people decide they will set this up later.
+      // Read here rather than in the click: a composable reads resources, a lambda does not,
+      // and LocalContext.getString misses a configuration change.
+      val briefAsk = stringResource(R.string.routine_brief_ask)
+      OutlinedButton(
+        onClick = {
+          viewModel.saveStanding(
+            StandingTask(
+              id = java.util.UUID.randomUUID().toString(),
+              ask = briefAsk,
+              hour = 7,
+              minute = 30,
+              trigger = Trigger.TIME,
+              onlyIfNeeded = true,
+            )
+          )
+        }
+      ) {
+        Text(stringResource(R.string.routine_brief_add))
+      }
     }
 
     for (task in state.standing) {
@@ -3046,7 +3097,9 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
             Column(modifier = Modifier.weight(1f)) {
               Text(task.ask, style = MaterialTheme.typography.bodyLarge)
               Text(
-                whenLine(task) + if (task.speak) " · " + stringResource(R.string.routine_speaks) else "",
+                whenLine(task) +
+                  (if (task.speak) " · " + stringResource(R.string.routine_speaks) else "") +
+                  (if (task.onlyIfNeeded) " · " + stringResource(R.string.routine_quiet) else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -3153,6 +3206,20 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
         Text(stringResource(R.string.routine_speak), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = speak, onCheckedChange = { speak = it })
       }
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clickable { onlyIfNeeded = !onlyIfNeeded },
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(stringResource(R.string.routine_only_if_needed), style = MaterialTheme.typography.bodyLarge)
+          Text(
+            stringResource(R.string.routine_only_if_needed_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(checked = onlyIfNeeded, onCheckedChange = { onlyIfNeeded = it })
+      }
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
           enabled = ask.isNotBlank(),
@@ -3167,12 +3234,14 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
                 trigger = trigger,
                 device = if (trigger == Trigger.BLUETOOTH_CONNECTED || trigger == Trigger.BLUETOOTH_DISCONNECTED) device.trim() else "",
                 speak = speak,
+                onlyIfNeeded = onlyIfNeeded,
               )
             )
             ask = ""
             days = emptySet()
             device = ""
             speak = false
+            onlyIfNeeded = false
             trigger = Trigger.TIME
             adding = false
           },
