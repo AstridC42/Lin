@@ -632,6 +632,7 @@ private fun ColumnScope.ConversationBody(
           InstrumentHome(
             state = state,
             onTalk = toggleMic,
+            onStop = { if (state.inProgress) viewModel.stop() else viewModel.stopSpeaking() },
             onPick = { viewModel.send(it) },
             onSwitch = onSwitch,
             modifier = Modifier.fillParentMaxHeight(),
@@ -892,7 +893,7 @@ private fun ColumnScope.ConversationBody(
       homeEmpty = state.messages.isEmpty() && state.streaming.isEmpty(),
       onType = { typing = true },
       onTalk = toggleMic,
-      onStop = viewModel::stop,
+      onStop = { if (state.inProgress) viewModel.stop() else viewModel.stopSpeaking() },
       onPhoto = {
         barPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
       },
@@ -1494,13 +1495,16 @@ private fun ColumnScope.Composer(
     // Send, or Stop while an answer is being written - the same place every assistant puts
     // it, because the moment somebody wants to stop is the moment their thumb is on Send.
     val haptics = LocalHapticFeedback.current
-    val stoppable = state.inProgress
+    // Stop covers being read to as well as being written to. They are one wait to the person
+    // doing the waiting, and until now the button went back to Send the moment the words
+    // finished - which is exactly when the speaking starts.
+    val stoppable = state.inProgress || state.speaking
     Surface(
       onClick = {
         when {
           stoppable -> {
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-            viewModel.stop()
+            if (state.inProgress) viewModel.stop() else viewModel.stopSpeaking()
           }
           sendable -> {
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -2079,7 +2083,9 @@ private fun StatusLine(state: ConversationState, onClick: () -> Unit, modifier: 
 @Composable
 private fun BrassMic(size: Dp, state: ConversationState, onTalk: () -> Unit, onStop: () -> Unit) {
   val colors = MaterialTheme.colorScheme
-  val stopping = state.inProgress && !state.listening
+  // Being read to is a wait like any other, so the brass button stops that too. The two
+  // layouts have to agree about this or the same gesture means different things on each.
+  val stopping = (state.inProgress || state.speaking) && !state.listening
   val listening = state.listening
   val label =
     stringResource(
@@ -2120,6 +2126,7 @@ private fun BrassMic(size: Dp, state: ConversationState, onTalk: () -> Unit, onS
 private fun InstrumentHome(
   state: ConversationState,
   onTalk: () -> Unit,
+  onStop: () -> Unit,
   onPick: (String) -> Unit,
   onSwitch: () -> Unit,
   modifier: Modifier = Modifier,
@@ -2141,7 +2148,7 @@ private fun InstrumentHome(
       verticalArrangement = Arrangement.SpaceEvenly,
     ) {
       Dial(state = dialOf(state), size = dial) {
-        BrassMic(size = dial * 0.37f, state = state, onTalk = onTalk, onStop = {})
+        BrassMic(size = dial * 0.37f, state = state, onTalk = onTalk, onStop = onStop)
       }
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(

@@ -975,4 +975,7 @@
     <string name="settings_mcp_preset">Start from</string>
     <string name="settings_mcp_preset_detail">Fills in the address for you. Change the host to match yours, and paste a long-lived access token after “Bearer ”.</string>
     <string name="settings_mcp_preset_home_assistant">Home Assistant</string>
+    <string name="settings_style">Write like me</string>
+    <string name="settings_style_detail">A model drafting a text writes like a model, and the draft has to be rewritten — which is most of the work it was meant to save. With this on, Lin shows the model two or three of your own past messages so a draft sounds like you. It only affects things written to send as you, not Lin\'s own replies. Off by default because it sends a little more of your own writing to whichever model is answering.</string>
+    <string name="settings_style_switch">Draft messages in my writing style</string>
 </resources>

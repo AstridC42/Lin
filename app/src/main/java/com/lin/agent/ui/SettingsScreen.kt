@@ -2903,6 +2903,24 @@ private fun CollapsedPicker(
  */
 @Composable
 private fun ColumnScope.PersonaTab(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(R.string.settings_style, summary = onOff(state.writeLikeMe)) {
+    Text(
+      stringResource(R.string.settings_style_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    LinCard(Modifier.fillMaxWidth()) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(stringResource(R.string.settings_style_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = state.writeLikeMe, onCheckedChange = viewModel::setWriteLikeMe)
+      }
+    }
+  }
+
   Section(R.string.settings_persona_heading, collapsible = false) {
     Text(
       stringResource(R.string.settings_persona_detail),

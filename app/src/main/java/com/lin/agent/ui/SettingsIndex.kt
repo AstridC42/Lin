@@ -48,6 +48,7 @@ internal val settingsIndex: List<SettingEntry> =
     SettingEntry(SettingsTab.PERSONA, R.string.settings_persona_heading, "personality character tone name about me"),
     SettingEntry(SettingsTab.PERSONA, R.string.settings_persona_preview_heading, "prompt preview"),
     SettingEntry(SettingsTab.PERSONA, R.string.settings_standing_heading, "standing instructions always"),
+    SettingEntry(SettingsTab.PERSONA, R.string.settings_style, "writing style drafts sound like me tone"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_voice_heading, "speech tts speak aloud piper kokoro language"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_wake_heading, "hey lin wake word listening microphone"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_car_heading, "android auto driving"),

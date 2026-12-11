@@ -502,6 +502,18 @@ class SettingsRepository(private val context: Context) {
   suspend fun setShowTiming(value: Boolean) = write(SHOW_TIMING, value)
 
   /**
+   * Whether drafts should be written the way the user writes.
+   *
+   * Off by default, and that is on purpose rather than caution for its own sake: switching it
+   * on sends a few of their own past messages to whichever model is answering, which is more
+   * than a single conversation would. Small, theirs, and going to their own model - but more,
+   * and that should be a choice somebody makes rather than finds out about.
+   */
+  val writeLikeMe: Flow<Boolean> = read(WRITE_LIKE_ME, false)
+
+  suspend fun setWriteLikeMe(value: Boolean) = write(WRITE_LIKE_ME, value)
+
+  /**
    * The user's own Qdrant: where Lin's knowledge base lives.
    *
    * An address of their own, because the point of it is that the passages are theirs. A key
@@ -774,6 +786,7 @@ class SettingsRepository(private val context: Context) {
     val CAR_CHAT = booleanPreferencesKey("car_chat")
     val CAR_SHORTCUTS = stringPreferencesKey("car_shortcuts")
     val SHOW_TIMING = booleanPreferencesKey("show_timing")
+    val WRITE_LIKE_ME = booleanPreferencesKey("write_like_me")
     val QDRANT_URL = stringPreferencesKey("qdrant_url")
     val QDRANT_KEY = stringPreferencesKey("qdrant_key")
     val QDRANT_COLLECTION = stringPreferencesKey("qdrant_collection")

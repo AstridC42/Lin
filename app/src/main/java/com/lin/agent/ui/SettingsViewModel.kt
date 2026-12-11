@@ -159,6 +159,8 @@ data class SettingsState(
   val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
   /** Whether each answer carries how long it took. */
   val showTiming: Boolean = false,
+  /** Whether drafts are written the way the user writes. */
+  val writeLikeMe: Boolean = false,
   /** The user's own Qdrant: where the knowledge base lives. */
   val qdrantUrl: String = "",
   val qdrantKey: String = "",
@@ -294,6 +296,7 @@ constructor(
           notesToSelf = settings.notesToSelf.first(),
           layout = settings.layout.first(),
           showTiming = settings.showTiming.first(),
+          writeLikeMe = settings.writeLikeMe.first(),
           qdrantUrl = settings.qdrantUrl.first(),
           qdrantKey = settings.qdrantKey.first(),
           qdrantCollection = settings.qdrantCollection.first(),
@@ -840,6 +843,11 @@ constructor(
         }
       _state.update { it.copy(knowledgeCount = said) }
     }
+  }
+
+  fun setWriteLikeMe(on: Boolean) {
+    _state.update { it.copy(writeLikeMe = on) }
+    viewModelScope.launch { settings.setWriteLikeMe(on) }
   }
 
   fun setShowTiming(on: Boolean) {
