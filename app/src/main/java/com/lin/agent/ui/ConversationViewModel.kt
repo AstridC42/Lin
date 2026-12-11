@@ -145,6 +145,16 @@ data class ConversationState(
    * to know about why one reads differently from the last.
    */
   val answerer: com.lin.agent.core.route.Answerer? = null,
+  /**
+   * Whether Lin is reading an answer aloud right now.
+   *
+   * Tracked so there is a way to stop her. Until this there was none: the button that says
+   * Stop while an answer is being written goes back to saying Send the moment the words are
+   * finished - which is exactly when the speaking starts - so the only way out of a long
+   * answer being read at you was to leave the screen. An assistant you cannot interrupt is
+   * one people stop letting talk.
+   */
+  val speaking: Boolean = false,
   /** Which part of the wait before the first word this is. See [Preparing]. */
   val preparing: Preparing = Preparing.NONE,
   /**
@@ -674,7 +684,14 @@ constructor(
     val speaking = shouldSpeak(speakWhenNamed(settings.speakWhen.first()), asked, inCar(appContext))
     val carryOn = shouldListenAgain(settings.voiceChat.first(), asked, spoke = speaking)
     if (speaking) {
-      speaker.say(reply, whenDone = { if (carryOn) startListening() else endVoiceSessionIfQuiet() })
+      _state.update { it.copy(speaking = true) }
+      speaker.say(
+        reply,
+        whenDone = {
+          _state.update { it.copy(speaking = false) }
+          if (carryOn) startListening() else endVoiceSessionIfQuiet()
+        },
+      )
     } else {
       endVoiceSessionIfQuiet()
     }
@@ -684,7 +701,18 @@ constructor(
   /** Reads one answer aloud, whatever the spoken-replies setting says - it was asked for. */
   fun readAloud(text: String) {
     speaker.stop()
-    viewModelScope.launch { runCatching { speaker.say(text) } }
+    _state.update { it.copy(speaking = true) }
+    viewModelScope.launch {
+      runCatching { speaker.say(text, whenDone = { _state.update { now -> now.copy(speaking = false) } }) }
+        .onFailure { _state.update { now -> now.copy(speaking = false) } }
+    }
+  }
+
+  /** Stops Lin mid-sentence. The one thing a person needs while being read a long answer. */
+  fun stopSpeaking() {
+    speaker.stop()
+    _state.update { it.copy(speaking = false) }
+    endVoiceSessionIfQuiet()
   }
 
   fun send(text: String, spoken: Boolean = false) {
@@ -897,9 +925,13 @@ constructor(
                   // The microphone reopens from the engine's own "finished" callback rather
                   // than after a guessed delay: opened a moment too early it hears Lin, and a
                   // delay long enough to be safe is long enough to feel broken.
+                  _state.update { it.copy(speaking = true) }
                   speaker.say(
                     event.text,
-                    whenDone = { if (carryOn) startListening() else endVoiceSessionIfQuiet() },
+                    whenDone = {
+                      _state.update { it.copy(speaking = false) }
+                      if (carryOn) startListening() else endVoiceSessionIfQuiet()
+                    },
                   )
                 } else {
                   endVoiceSessionIfQuiet()
