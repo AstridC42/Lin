@@ -959,4 +959,8 @@
     <string name="answered_instantly">instant</string>
     <string name="answered_on_phone">this phone</string>
     <string name="answered_on_server">your server</string>
+    <string name="setup_extra">Extra</string>
+    <string name="setup_start_using">Start using Lin</string>
+    <string name="setup_more_heading">What else Lin can do</string>
+    <string name="setup_more_detail">None of these is needed. Turn one on now, or any time from Settings.</string>
 </resources>
