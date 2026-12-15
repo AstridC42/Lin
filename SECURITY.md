@@ -32,3 +32,21 @@ Gradle Plugin, lint, the test platform) and never ship in the app. Patched versi
 them are pinned in the root `build.gradle.kts`, for the build's own classpath and for every
 module. When a new advisory appears, add the fixed version there; check the result by
 resolving dependencies and querying [OSV](https://osv.dev) for each one.
+
+**Dependabot's count will not go to zero, and that is expected.** It builds its graph from the
+manifests and does not evaluate `resolutionStrategy`, so it reports the version a library
+*asks* for rather than the one Gradle actually resolves. Both of the high-severity alerts open
+at the time of writing are this: Guava is requested at 27.0.1 and 31.1 by MediaPipe and the Car
+App Library, and protobuf-javalite at 4.26.1, while the pins above resolve them to
+33.7.2-android and 4.28.2 — which are precisely the fixed versions the two advisories name.
+
+So the alert page is not the answer to "is a shipped build vulnerable". This is:
+
+```bash
+./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath
+```
+
+Take the resolved version of each line (the right-hand side of any `->`), and post them to
+OSV's `v1/querybatch`. Include a version you know to be vulnerable as a control: a scan that
+cannot report is worse than no scan. Last run 2026-12-15 over all 288 resolved artifacts of
+`:app` and `:wear` — nothing vulnerable.
