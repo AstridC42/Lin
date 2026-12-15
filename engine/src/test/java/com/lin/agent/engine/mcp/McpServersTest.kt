@@ -65,24 +65,48 @@ class McpServersTest {
 
   @Test
   fun `a header splits into a field and a value`() {
-    val pair = McpServer("x", "https://x", "Authorization: Bearer abc").authHeader()
-    assertEquals("Authorization" to "Bearer abc", pair)
+    val found = McpServer("x", "https://x", "Authorization: Bearer abc").authHeaders()
+    assertEquals(listOf("Authorization" to "Bearer abc"), found)
   }
 
   @Test
   fun `a value containing a colon survives`() {
     // A bearer token or a URL in a header value both contain colons; splitting on the last
     // one, or on all of them, would truncate it.
-    val pair = McpServer("x", "https://x", "X-Where: https://host:8443/path").authHeader()
-    assertEquals("X-Where" to "https://host:8443/path", pair)
+    val found = McpServer("x", "https://x", "X-Where: https://host:8443/path").authHeaders()
+    assertEquals(listOf("X-Where" to "https://host:8443/path"), found)
+  }
+
+  /**
+   * The case the single-header version could not express at all, and the one its own comment
+   * gave as the reason for storing whole lines.
+   */
+  @Test
+  fun `a Cloudflare Access service token is two headers`() {
+    val found =
+      McpServer(
+          "x",
+          "https://x",
+          "CF-Access-Client-Id: abc.access\nCF-Access-Client-Secret: shh",
+        )
+        .authHeaders()
+    assertEquals(
+      listOf("CF-Access-Client-Id" to "abc.access", "CF-Access-Client-Secret" to "shh"),
+      found,
+    )
   }
 
   @Test
-  fun `a malformed header is no header rather than a bad one`() {
-    assertNull(McpServer("x", "https://x", "").authHeader())
-    assertNull(McpServer("x", "https://x", "nocolon").authHeader())
-    assertNull(McpServer("x", "https://x", ": value").authHeader())
-    assertNull(McpServer("x", "https://x", "Name:").authHeader())
+  fun `a malformed line is skipped rather than taking the others down`() {
+    val found =
+      McpServer("x", "https://x", "nocolon\nAuthorization: Bearer abc\n\n: value\nName:")
+        .authHeaders()
+    assertEquals(listOf("Authorization" to "Bearer abc"), found)
+  }
+
+  @Test
+  fun `no header is no headers`() {
+    assertEquals(emptyList<Pair<String, String>>(), McpServer("x", "https://x", "").authHeaders())
   }
 
   @Test

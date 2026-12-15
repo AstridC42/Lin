@@ -143,7 +143,8 @@
   <string name="settings_mcp_remove">Remove</string>
   <string name="settings_mcp_url">Address</string>
   <string name="settings_mcp_name">Name (optional)</string>
-  <string name="settings_mcp_header">Auth header (optional)</string>
+  <string name="settings_mcp_header">Auth headers (optional)</string>
+  <string name="settings_mcp_header_detail">One per line. A Cloudflare Access service token is two: CF-Access-Client-Id and CF-Access-Client-Secret.</string>
   <string name="settings_mcp_save">Add</string>
   <string name="settings_mcp_cancel">Cancel</string>
 

@@ -2424,7 +2424,11 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
         onValueChange = { header = it },
         label = { Text(stringResource(R.string.settings_mcp_header)) },
         placeholder = { Text("Authorization: Bearer …") },
-        singleLine = true,
+        // One header per line. A Cloudflare Access service token is two of them, so a
+        // single-line box could not express the case this field was written for.
+        singleLine = false,
+        minLines = 2,
+        supportingText = { Text(stringResource(R.string.settings_mcp_header_detail)) },
         modifier = Modifier.fillMaxWidth(),
       )
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
