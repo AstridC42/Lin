@@ -989,4 +989,12 @@
     <string name="settings_style">Write like me</string>
     <string name="settings_style_detail">A model drafting a text writes like a model, and the draft has to be rewritten — which is most of the work it was meant to save. With this on, Lin shows the model two or three of your own past messages so a draft sounds like you. It only affects things written to send as you, not Lin\'s own replies. Off by default because it sends a little more of your own writing to whichever model is answering.</string>
     <string name="settings_style_switch">Draft messages in my writing style</string>
+
+    <string name="mcp_call_waiting">Not sent</string>
+    <string name="mcp_call_on">On %1$s</string>
+    <string name="mcp_call_why">Lin will not run this by itself: it %1$s.</string>
+    <string name="mcp_call_send">Send it</string>
+    <string name="mcp_call_discard">Discard</string>
+    <string name="mcp_call_sent">Done — the server took it.</string>
+    <string name="mcp_call_failed">It did not go: %1$s</string>
 </resources>

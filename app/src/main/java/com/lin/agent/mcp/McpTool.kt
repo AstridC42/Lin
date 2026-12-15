@@ -22,6 +22,7 @@ import com.lin.agent.engine.AgentTool
 import com.lin.agent.engine.ToolParameter
 import com.lin.agent.engine.ToolResult
 import com.lin.agent.engine.mcp.RemoteTool
+import com.lin.agent.core.mcp.askFirst
 import com.lin.agent.engine.mcp.qualifiedName
 
 /**
@@ -38,6 +39,13 @@ import com.lin.agent.engine.mcp.qualifiedName
  * offering `search` is the collision the specification itself gives as the example. Without a
  * prefix the second one loaded would simply disappear.
  *
+ * **Anything that reaches another person waits.** Lin's own tools stage: a message is drafted
+ * and waits for Send, a call opens the dialer. A tool that arrived at runtime from somebody
+ * else's server was not written here and cannot be made to follow that rule from the inside,
+ * so [com.lin.agent.core.mcp.askFirst] applies it from the outside, on the only thing Lin
+ * reliably knows - the name. A tool it picks out is put on screen with its arguments in full
+ * and does not run until the person taps Send. See [runNow] for the other half.
+ *
  * **A tool execution error is a result, not a failure.** When the server runs the tool and it
  * does not work, that is something the model can act on - a date in the wrong format, a value
  * out of range - so it comes back as a failed [ToolResult] carrying the server's own words. A
@@ -48,6 +56,7 @@ class McpTool(
   val serverName: String,
   private val remote: RemoteTool,
   private val client: McpClient,
+  private val confirmations: McpConfirmations,
 ) : AgentTool {
 
   override val name = qualifiedName(serverName, remote.name)
@@ -72,7 +81,49 @@ class McpTool(
 
   override val roles = setOf(AgentRole.ORCHESTRATOR)
 
-  override suspend fun run(arguments: Map<String, Any?>): ToolResult =
+  /**
+   * Said before the call, not only after it.
+   *
+   * The failure this prevents is the model announcing "I've sent it" in the same breath as
+   * asking for the tool. By the time [run] returns its staged result the sentence is often
+   * already written, so the prompt has to carry it too. Only staged tools say anything, and
+   * they say it in one line: guidance is charged to every turn that offers the tool.
+   */
+  override val guidance =
+    askFirst(remote.name)?.let { ask ->
+      "$name is not done when you call it: it ${ask.why}, so it goes on screen with its " +
+        "arguments for the user to send. Say it is waiting for them, never that it is done."
+    } ?: ""
+
+  /**
+   * Stages the call if it has a consequence, and otherwise makes it.
+   *
+   * The model is told plainly that nothing has happened yet, in the same words Lin's own
+   * staged tools use, because a model that believes the mail went out will say so.
+   */
+  override suspend fun run(arguments: Map<String, Any?>): ToolResult {
+    val ask = askFirst(remote.name) ?: return runNow(arguments)
+    val call =
+      PendingCall(
+        server = serverName,
+        tool = remote.name,
+        why = ask.why,
+        arguments = arguments.map { (key, value) -> key to value?.toString().orEmpty() },
+      )
+    if (!confirmations.stage(call, { runNow(arguments) })) {
+      return ToolResult.Failed(
+        "Something else is already waiting for the user to confirm it. Wait for that one " +
+          "rather than asking again."
+      )
+    }
+    return ToolResult.Ok(
+      "Staged, not done: $name ${ask.why}, so it is on screen with its arguments for the user " +
+        "to send. Tell the user it is waiting for them. Do not say it has been done."
+    )
+  }
+
+  /** The call itself, once the person has agreed to it - or straight away, if it is harmless. */
+  suspend fun runNow(arguments: Map<String, Any?>): ToolResult =
     try {
       // The server's own name for it, not the prefixed one Lin shows the model.
       val outcome = client.call(remote.name, arguments)
