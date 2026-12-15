@@ -28,6 +28,7 @@ import com.lin.agent.engine.mcp.initializeParams
 import com.lin.agent.engine.mcp.legacyNotification
 import com.lin.agent.engine.mcp.legacyRequest
 import com.lin.agent.engine.mcp.looksLikeModernError
+import com.lin.agent.engine.mcp.looksLikeSignIn
 import com.lin.agent.engine.mcp.modernRequest
 import com.lin.agent.engine.mcp.outcomeFrom
 import com.lin.agent.engine.mcp.responseFrom
@@ -95,7 +96,7 @@ class McpClient(val server: McpServer) {
 
     if (attempt.ok) {
       era = Era.MODERN
-      return resultOf(attempt.body, method)
+      return resultOf(attempt.body, method, attempt.contentType)
     }
 
     // A modern server answers an unsupported version with 400 and says what it does support.
@@ -114,7 +115,7 @@ class McpClient(val server: McpServer) {
         agreedVersion = better
         val second =
           post(modernRequest(nextId.getAndIncrement(), method, params, version = agreedVersion))
-        if (second.ok) return resultOf(second.body, method)
+        if (second.ok) return resultOf(second.body, method, second.contentType)
         throw McpFailure(describe(second, method))
       }
       throw McpFailure(describe(attempt, method))
@@ -137,7 +138,7 @@ class McpClient(val server: McpServer) {
     handshake()
     val attempt = post(legacyRequest(nextId.getAndIncrement(), method, params))
     if (!attempt.ok) throw McpFailure(describe(attempt, method))
-    return resultOf(attempt.body, method)
+    return resultOf(attempt.body, method, attempt.contentType)
   }
 
   @Synchronized
@@ -163,9 +164,15 @@ class McpClient(val server: McpServer) {
     runCatching { post(legacyNotification("notifications/initialized")) }
   }
 
-  private fun resultOf(body: String, method: String): JSONObject {
+  private fun resultOf(body: String, method: String, contentType: String? = null): JSONObject {
     val envelope =
-      responseFrom(body) ?: throw McpFailure("$method: the server sent nothing readable back")
+      responseFrom(body)
+        ?: throw McpFailure(
+          // A 200 that is a sign-in page lands here rather than in [describe], because as far
+          // as HTTP is concerned it succeeded.
+          looksLikeSignIn(200, contentType, body)?.let { "$method: $it" }
+            ?: "$method: the server sent nothing readable back"
+        )
     errorIn(envelope)?.let { throw McpFailure("$method: ${it.message}") }
     return envelope.optJSONObject("result")
       ?: throw McpFailure("$method: the server's answer had no result in it")
@@ -173,14 +180,20 @@ class McpClient(val server: McpServer) {
 
   private fun describe(attempt: Attempt, method: String): String {
     val said = responseFrom(attempt.body)?.let { errorIn(it) }?.message
-    return if (said != null) "$method: $said"
-    else "$method: the server answered ${attempt.status}"
+    if (said != null) return "$method: $said"
+    // Before falling back to the status code, which a firewall, a wrong path and a dead
+    // container all share. See [looksLikeSignIn].
+    looksLikeSignIn(attempt.status, attempt.contentType, attempt.body)?.let {
+      return "$method: $it"
+    }
+    return "$method: the server answered ${attempt.status}"
   }
 
   private data class Attempt(
     val status: Int,
     val body: String,
     val sessionId: String?,
+    val contentType: String? = null,
   ) {
     val ok: Boolean
       get() = status in 200..299
@@ -200,14 +213,19 @@ class McpClient(val server: McpServer) {
           setRequestProperty("Accept", "application/json, text/event-stream")
           request.headers.forEach { (name, value) -> setRequestProperty(name, value) }
           session?.let { setRequestProperty("Mcp-Session-Id", it) }
-          server.authHeader()?.let { (name, value) -> setRequestProperty(name, value) }
+          server.authHeaders().forEach { (name, value) -> setRequestProperty(name, value) }
         }
       try {
         connection.outputStream.use { it.write(request.body.toByteArray(Charsets.UTF_8)) }
         val status = connection.responseCode
         val stream = if (status in 200..299) connection.inputStream else connection.errorStream
         val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-        Attempt(status, body, connection.getHeaderField("Mcp-Session-Id"))
+        Attempt(
+          status,
+          body,
+          connection.getHeaderField("Mcp-Session-Id"),
+          connection.getHeaderField("Content-Type"),
+        )
       } finally {
         connection.disconnect()
       }

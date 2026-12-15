@@ -85,6 +85,20 @@ class ConsequenceTest {
     assertEquals(listOf("gmail", "send", "message"), words("gmail.sendMessage"))
   }
 
+  /**
+   * A memory server's tools must not be staged.
+   *
+   * Lin's memory is about to live on an MCP server, and recall runs on ordinary turns -
+   * several times a conversation, with nobody looking at the screen during a voice exchange.
+   * A confirmation card in front of it would stop Lin remembering anything at all.
+   */
+  @Test
+  fun `remembering is not an action that needs confirming`() {
+    for (name in listOf("retain", "recall", "reflect", "remember", "search_memory")) {
+      assertNull(name, askFirst(name))
+    }
+  }
+
   @Test
   fun `a name with nothing in it is not a trap`() {
     assertNull(askFirst(""))

@@ -22,21 +22,37 @@ import org.json.JSONObject
 /**
  * One MCP server the user has added.
  *
- * [header] is a whole `Name: value` line rather than a token, for the same reason the model
+ * [header] is whole `Name: value` lines rather than a token, for the same reason the model
  * server's is: what a server wants in front of it varies - a bearer token, a Cloudflare Access
  * service token, an api-key header - and storing the parts separately would only reassemble
  * them.
+ *
+ * **One line was not enough, and the comment that used to be here proved it.** It gave a
+ * Cloudflare Access service token as the motivating case, and a service token is two headers:
+ * `CF-Access-Client-Id` and `CF-Access-Client-Secret`. With a single line the stated use case
+ * could not be configured at all. It is now one header per line, which is also how anyone
+ * reading a server's documentation already has them written down.
  */
 data class McpServer(val name: String, val url: String, val header: String = "") {
 
-  /** The header as a pair, or null when there is none or it is malformed. */
-  fun authHeader(): Pair<String, String>? {
-    val colon = header.indexOf(':')
-    if (colon <= 0) return null
-    val field = header.take(colon).trim()
-    val value = header.substring(colon + 1).trim()
-    return if (field.isEmpty() || value.isEmpty()) null else field to value
-  }
+  /**
+   * The headers as pairs, in the order they were written, skipping anything malformed.
+   *
+   * Skipping rather than refusing the lot: a stray blank line or a half-typed line should not
+   * take a working token down with it, and the request this feeds is better off sent with the
+   * headers that did parse than not sent at all.
+   */
+  fun authHeaders(): List<Pair<String, String>> =
+    header.lineSequence().mapNotNull(::headerLine).toList()
+}
+
+/** One `Name: value` line as a pair, or null when it is blank or malformed. */
+internal fun headerLine(line: String): Pair<String, String>? {
+  val colon = line.indexOf(':')
+  if (colon <= 0) return null
+  val field = line.take(colon).trim()
+  val value = line.substring(colon + 1).trim()
+  return if (field.isEmpty() || value.isEmpty()) null else field to value
 }
 
 /**
@@ -63,7 +79,9 @@ fun serversFrom(stored: String?): List<McpServer> {
       McpServer(
         name = each.optString("name").trim().ifEmpty { hostOf(url) },
         url = url,
-        header = each.optString("header").trim(),
+        // trimEnd only: a leading blank line is the user's, and trimming the whole thing
+        // would also eat the indentation of a pasted multi-line header, which is harmless.
+        header = each.optString("header").trimEnd(),
       )
     )
   }
