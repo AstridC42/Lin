@@ -839,6 +839,60 @@ private fun ColumnScope.ConversationBody(
     }
   }
 
+  // The same shape again, for a tool on a server somebody added. The model wrote the arguments;
+  // the person sends them. Every argument is shown in full and none is summarised: the card is
+  // worth having only if what goes out is what was read.
+  val pending by viewModel.pendingCall.collectAsStateWithLifecycle()
+  pending?.let { call ->
+    Card(
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+      shape = RoundedCornerShape(20.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+      Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+          StateChip(
+            text = stringResource(R.string.mcp_call_waiting),
+            background = MaterialTheme.colorScheme.secondary,
+            foreground = MaterialTheme.colorScheme.onSecondary,
+          )
+          Text(
+            stringResource(R.string.mcp_call_on, call.server),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Text(
+          stringResource(R.string.mcp_call_why, call.why),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        call.arguments.forEach { (name, value) ->
+          Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              name,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(value, style = MaterialTheme.typography.bodyLarge)
+          }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+          Button(
+            onClick = viewModel::sendPendingCall,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.weight(1f),
+          ) {
+            Text(stringResource(R.string.mcp_call_send))
+          }
+          TextButton(onClick = viewModel::discardPendingCall, shape = RoundedCornerShape(20.dp)) {
+            Text(stringResource(R.string.mcp_call_discard))
+          }
+        }
+      }
+    }
+  }
+
   val missing = state.missingModel
   if (missing != null) {
     Card(

@@ -27,6 +27,7 @@ import com.lin.agent.engine.LlmBackend
 import com.lin.agent.engine.LoopEvent
 import com.lin.agent.engine.Attachment
 import com.lin.agent.engine.Message
+import com.lin.agent.engine.ToolResult
 import com.lin.agent.engine.picturesNotSeen
 import com.lin.agent.engine.withDocuments
 import com.lin.agent.engine.reasoningNamed
@@ -241,6 +242,7 @@ constructor(
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
   private val tools: com.lin.agent.model.Tools,
   private val mcp: com.lin.agent.mcp.McpConnections,
+  private val confirmations: com.lin.agent.mcp.McpConfirmations,
   private val qdrant: com.lin.agent.web.QdrantClient,
   private val firecrawl: com.lin.agent.web.FirecrawlClient,
   private val kitesurf: com.lin.agent.web.KitesurfClient,
@@ -292,6 +294,35 @@ constructor(
    * looking at a stale copy of it.
    */
   val stagedReply = relay.staged
+
+  /** The one call to somebody else's server waiting on a tap. See [McpConfirmations]. */
+  val pendingCall = confirmations.pending
+
+  /**
+   * Runs the call the person has just agreed to, and says how it went.
+   *
+   * The turn that asked for it has long since finished, so there is nowhere to feed the result
+   * back to the model - and that is fine, because the model was told it was staged and told not
+   * to claim otherwise. The person is the one who needs to know, so the outcome goes to the
+   * screen: quietly when it worked, loudly when it did not. Saying nothing after a tap on Send
+   * would read as sent, which on the one feature whose whole point is knowing what went out is
+   * the one thing it must not do.
+   */
+  fun sendPendingCall() {
+    viewModelScope.launch {
+      when (val outcome = confirmations.send()) {
+        null -> Unit
+        is ToolResult.Ok ->
+          _state.update { it.copy(notice = appContext.getString(R.string.mcp_call_sent)) }
+        is ToolResult.Failed ->
+          _state.update {
+            it.copy(error = appContext.getString(R.string.mcp_call_failed, outcome.message))
+          }
+      }
+    }
+  }
+
+  fun discardPendingCall() = confirmations.discard()
 
   /**
    * Sends it, or says why not.

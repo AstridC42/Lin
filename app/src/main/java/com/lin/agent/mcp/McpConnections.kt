@@ -53,7 +53,11 @@ data class ServerStatus(
 @Singleton
 class McpConnections
 @Inject
-constructor(private val settings: SettingsRepository, private val tools: Tools) {
+constructor(
+  private val settings: SettingsRepository,
+  private val tools: Tools,
+  private val confirmations: McpConfirmations,
+) {
 
   private val clients = mutableMapOf<String, McpClient>()
 
@@ -87,7 +91,7 @@ constructor(private val settings: SettingsRepository, private val tools: Tools) 
       val outcome = runCatching { client.tools() }
       outcome
         .onSuccess { remote ->
-          remote.forEach { collected.add(McpTool(server.name, it, client)) }
+          remote.forEach { collected.add(McpTool(server.name, it, client, confirmations)) }
           reported.add(ServerStatus(server, toolCount = remote.size))
         }
         .onFailure { failure ->
