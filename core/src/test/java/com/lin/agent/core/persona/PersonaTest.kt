@@ -147,17 +147,42 @@ class PersonaTest {
 
   // ---- the answers Yoru ships with ----
 
+  /**
+   * The shipped answers are his answers.
+   *
+   * This test used to assert the opposite - that the defaults said nothing about who anyone
+   * is - and the reasoning behind that was sound for an app with no particular user. This is
+   * not one. What it still has to check is that his answers went in as *answers*: visible in
+   * the quiz, replaceable by anyone who takes it, and not smuggled into a prompt nobody can
+   * see.
+   */
   @Test
-  fun `the shipped answers say how Yoru behaves, and nothing about who anyone is`() {
+  fun `the shipped answers are his own, and read as answers`() {
     val said = personaPrompt(DEFAULT_PERSONA)
-    for (expected in listOf("Celsius", "look it up")) {
+    for (expected in listOf("Otto-kun", "address them by name", "Celsius", "look it up")) {
       assertTrue(expected, said.contains(expected))
     }
-    // No name, place or interests: those are only ever the person's own.
-    for (personal in listOf(Answers.NAME, Answers.PLACE, Answers.USES, Answers.ABOUT)) {
-      assertFalse(personal.id, DEFAULT_PERSONA.containsKey(personal.id))
+    // How he talks is his own sentence, in his own words, under the free-text question.
+    assertTrue(said, said.contains("The user says:"))
+    assertTrue(said, said.contains("masculine forms"))
+    // Still nothing invented about him that he did not say.
+    for (guessed in listOf(Answers.PLACE, Answers.USES)) {
+      assertFalse(guessed.id, DEFAULT_PERSONA.containsKey(guessed.id))
     }
-    assertFalse(said, said.contains("address them by name"))
+  }
+
+  /**
+   * Answering anything at all replaces the whole shipped set.
+   *
+   * This is what keeps his name out of a stranger's prompt: not that the defaults are empty,
+   * but that one answer discards them entirely rather than merging with them.
+   */
+  @Test
+  fun `one answer of somebody else's replaces his name along with the rest`() {
+    val mine = personaOrDefault(mapOf(Answers.NAME.id to listOf("Sam")))
+    assertEquals(listOf("Sam"), mine[Answers.NAME.id])
+    assertFalse(personaPrompt(mine).contains("Otto-kun"))
+    assertFalse(personaPrompt(mine).contains("masculine forms"))
   }
 
   @Test
