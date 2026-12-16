@@ -124,6 +124,15 @@
   <string name="settings_tools_count">%1$d of %2$d on</string>
   <string name="settings_tools_remote">From %1$s · %2$s</string>
 
+  <string name="mcp_title">MCP servers</string>
+  <string name="settings_mcp_open">Manage MCP servers</string>
+  <string name="settings_mcp_none_short">None yet</string>
+  <string name="mcp_edit">Edit</string>
+  <string name="mcp_show_tools">Show its tools</string>
+  <string name="mcp_hide_tools">Hide its tools</string>
+  <string name="mcp_no_tools">It answered, and offered no tools.</string>
+  <string name="mcp_headers">Headers: %1$s</string>
+  <string name="mcp_through_portal">Reached through a portal, which Yoru opened to get at what is behind it.</string>
   <string name="settings_mcp_heading">Connected servers (MCP)</string>
   <string name="settings_mcp_detail">An MCP server is somebody else\'s program that offers
     tools — a calendar, a database, a code host, your own scripts. Add one and its tools join
@@ -136,6 +145,14 @@
   <plurals name="settings_mcp_tools">
     <item quantity="one">%d tool</item>
     <item quantity="other">%d tools</item>
+  </plurals>
+  <plurals name="settings_mcp_servers">
+    <item quantity="one">%1$d server, %2$d tools</item>
+    <item quantity="other">%1$d servers, %2$d tools</item>
+  </plurals>
+  <plurals name="settings_mcp_trouble">
+    <item quantity="one">%d server is not answering</item>
+    <item quantity="other">%d servers are not answering</item>
   </plurals>
   <string name="settings_mcp_add">Add a server</string>
   <string name="settings_mcp_refresh">Ask again</string>

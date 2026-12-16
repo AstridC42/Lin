@@ -173,6 +173,7 @@ fun SettingsScreen(
   onOpenDocuments: () -> Unit = {},
   onOpenTraining: () -> Unit = {},
   onOpenBackup: () -> Unit = {},
+  onOpenMcp: () -> Unit = {},
   onOpenSetup: () -> Unit = {},
   viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -224,7 +225,7 @@ fun SettingsScreen(
           shown?.let { tab ->
             // Keyed on the tab so each category keeps its own scroll position.
             androidx.compose.runtime.key(tab) {
-              SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, Modifier.weight(1f).fillMaxHeight())
+              SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, onOpenMcp, Modifier.weight(1f).fillMaxHeight())
             }
           }
         }
@@ -249,7 +250,7 @@ fun SettingsScreen(
               SettingsHome(state, selected = null, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout)
             }
           } else {
-            SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, Modifier.fillMaxSize())
+            SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, onOpenMcp, Modifier.fillMaxSize())
           }
         }
       }
@@ -267,6 +268,7 @@ private fun SettingsPage(
   onOpenDocuments: () -> Unit,
   onOpenTraining: () -> Unit,
   onOpenBackup: () -> Unit,
+  onOpenMcp: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -281,7 +283,7 @@ private fun SettingsPage(
       SettingsTab.VOICE -> VoiceTab(state, viewModel)
       SettingsTab.PHONE -> PhoneTab(state, viewModel)
       SettingsTab.ROUTINES -> Routines(state, viewModel)
-      SettingsTab.TOOLS -> ToolsTab(state, viewModel)
+      SettingsTab.TOOLS -> ToolsTab(state, viewModel, onOpenMcp)
       SettingsTab.DATA -> DataTab(state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup)
     }
     // The last section of any page should not sit against the navigation bar.
@@ -2234,7 +2236,7 @@ private fun shellStateLabel(state: ShizukuState) =
  * switched back on. What changes is only that the model is not told it exists.
  */
 @Composable
-private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewModel) {
+private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewModel, onOpenMcp: () -> Unit) {
   // Connecting something comes before tuning it, and the list of every tool comes last of all.
   // Each of these used to be somewhere else: the MCP servers were nested inside the tool list,
   // below forty switch rows, where adding a server meant scrolling past all of them to reach a
@@ -2242,7 +2244,7 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
   // what unreachable means to the person holding the phone.
   Connections(state, viewModel)
 
-  McpServers(viewModel)
+  McpServers(viewModel, onOpenMcp)
 
   WebSearch(state, viewModel)
 
@@ -2632,151 +2634,46 @@ private fun ColumnScope.Hindsight(viewModel: SettingsViewModel) {
   }
 }
 
+/**
+ * The way through to the MCP servers, and nothing else.
+ *
+ * What used to be here was the whole management interface - the list, the add form, the
+ * presets, the header box - nested two levels down inside the Tools tab, under a dropdown,
+ * below forty switch rows. The person who owns those servers reported it as the feature
+ * having been removed, because unreachable and absent are the same thing from the outside.
+ * It is a screen of its own now; this is the door to it, with enough on the face of it to
+ * say whether anything is wrong behind the door.
+ */
 @Composable
-private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
+private fun ColumnScope.McpServers(viewModel: SettingsViewModel, onOpenMcp: () -> Unit) {
   val servers by viewModel.mcpStatus.collectAsStateWithLifecycle()
-  var adding by rememberSaveable { mutableStateOf(false) }
-  var name by rememberSaveable { mutableStateOf("") }
-  var url by rememberSaveable { mutableStateOf("") }
-  var header by rememberSaveable { mutableStateOf("") }
+  val trouble = servers.count { it.trouble.isNotEmpty() }
 
-  Section(R.string.settings_mcp_heading) {
+  Section(
+    R.string.settings_mcp_heading,
+    collapsible = false,
+    summary =
+      when {
+        servers.isEmpty() -> stringResource(R.string.settings_mcp_none_short)
+        trouble > 0 -> pluralStringResource(R.plurals.settings_mcp_trouble, trouble, trouble)
+        else ->
+          pluralStringResource(
+            R.plurals.settings_mcp_servers,
+            servers.size,
+            servers.size,
+            servers.sumOf { it.toolCount },
+          )
+      },
+  ) {
     Text(
       stringResource(R.string.settings_mcp_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(
-      stringResource(R.string.settings_mcp_warning),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    if (servers.isEmpty()) {
-      Text(
-        stringResource(R.string.settings_mcp_none),
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(vertical = 4.dp),
-      )
-    }
-
-    for (each in servers) {
-      Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-      ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(each.server.name, style = MaterialTheme.typography.bodyLarge)
-          Text(
-            each.server.url,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Text(
-            when {
-              each.checking -> stringResource(R.string.settings_mcp_checking)
-              each.trouble.isNotEmpty() -> each.trouble
-              else ->
-                pluralStringResource(R.plurals.settings_mcp_tools, each.toolCount, each.toolCount)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color =
-              if (each.trouble.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
-              else MaterialTheme.colorScheme.error,
-          )
-          TextButton(onClick = { viewModel.removeMcpServer(each.server.url) }) {
-            Text(stringResource(R.string.settings_mcp_remove))
-          }
-        }
-      }
-    }
-
-    if (adding) {
-      // Presets, because the hard part of adding a server is knowing the exact address, and
-      // getting it wrong looks identical to the server being down. Home Assistant is the one
-      // worth shipping: its own documentation sends people to /mcp_server/sse, which is the
-      // older transport Yoru does not speak - Yoru POSTs JSON-RPC, which is /api/mcp. Somebody
-      // following those docs would have got a server that never answers and no way to tell why.
-      Text(
-        stringResource(R.string.settings_mcp_preset),
-        style = MaterialTheme.typography.labelLarge,
-      )
-      @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-      androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (preset in mcpPresets) {
-          val presetName = stringResource(preset.name)
-          androidx.compose.material3.AssistChip(
-            onClick = {
-              name = presetName
-              url = preset.url
-              header = preset.header
-            },
-            label = { Text(presetName) },
-          )
-        }
-      }
-      Text(
-        stringResource(R.string.settings_mcp_preset_detail),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      OutlinedTextField(
-        value = url,
-        onValueChange = { url = it },
-        label = { Text(stringResource(R.string.settings_mcp_url)) },
-        placeholder = { Text("https://example.com/mcp") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      OutlinedTextField(
-        value = name,
-        onValueChange = { name = it },
-        label = { Text(stringResource(R.string.settings_mcp_name)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      OutlinedTextField(
-        value = header,
-        onValueChange = { header = it },
-        label = { Text(stringResource(R.string.settings_mcp_header)) },
-        placeholder = { Text("Authorization: Bearer …") },
-        // One header per line. A Cloudflare Access service token is two of them, so a
-        // single-line box could not express the case this field was written for.
-        singleLine = false,
-        minLines = 2,
-        supportingText = { Text(stringResource(R.string.settings_mcp_header_detail)) },
-        modifier = Modifier.fillMaxWidth(),
-      )
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-          onClick = {
-            viewModel.addMcpServer(name, url, header)
-            name = ""
-            url = ""
-            header = ""
-            adding = false
-          },
-          enabled = url.isNotBlank(),
-        ) {
-          Text(stringResource(R.string.settings_mcp_save))
-        }
-        TextButton(onClick = { adding = false }) { Text(stringResource(R.string.settings_mcp_cancel)) }
-      }
-    } else {
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { adding = true }) {
-          Text(stringResource(R.string.settings_mcp_add))
-        }
-        if (servers.isNotEmpty()) {
-          TextButton(onClick = { viewModel.refreshMcp() }) {
-            Text(stringResource(R.string.settings_mcp_refresh))
-          }
-        }
-      }
+    OutlinedButton(onClick = onOpenMcp, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+      Text(stringResource(R.string.settings_mcp_open))
     }
   }
-
 }
 
 /** What Yoru keeps: memories, documents, the training copies, and a way out of all of it. */
