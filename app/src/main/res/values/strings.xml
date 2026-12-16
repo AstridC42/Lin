@@ -670,6 +670,19 @@
   <string name="history_delete">Delete conversation</string>
   <string name="history_delete_title">Delete this conversation?</string>
   <string name="history_delete_confirm">Delete</string>
+  <string name="history_more">More</string>
+  <!-- Channels: a subject with its own conversations, kept beside the main chat. -->
+  <string name="history_channels">Channels</string>
+  <string name="history_channels_none">Keep a subject and its conversations together.</string>
+  <string name="history_channel_new">New channel</string>
+  <string name="history_channel_name">Channel name</string>
+  <string name="history_channel_save">Save</string>
+  <string name="history_channel_rename">Rename channel</string>
+  <string name="history_channel_leave">All conversations</string>
+  <string name="history_channel_empty">Nothing in this channel yet.</string>
+  <string name="history_new_chat_in">New chat in %1$s</string>
+  <string name="history_main_chat">Main chat</string>
+  <string name="history_move">Move to channel</string>
   <string name="settings_hf_token">Hugging Face token (optional)</string>
   <string name="settings_hf_token_help">Used only for model downloads from huggingface.co, and only from this phone. Needed for gated models. Create one at huggingface.co/settings/tokens (Read access is enough).</string>
   <string name="settings_show">Show</string>

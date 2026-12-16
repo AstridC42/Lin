@@ -64,7 +64,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -73,6 +77,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -154,6 +159,9 @@ import com.lin.agent.R
 import com.lin.agent.core.fold.listPaneWidth
 import com.lin.agent.core.fold.splitAcrossTheCrease
 import com.lin.agent.core.history.SavedChat
+import com.lin.agent.core.history.channelName
+import com.lin.agent.core.history.channelsOf
+import com.lin.agent.core.history.chatsIn
 import com.lin.agent.core.history.When
 import com.lin.agent.core.history.searchChats
 import com.lin.agent.core.history.shortModelName
@@ -203,6 +211,7 @@ fun ConversationScreen(
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val chats by viewModel.chats.collectAsStateWithLifecycle()
+  val channel by viewModel.channel.collectAsStateWithLifecycle()
   val drawer = rememberDrawerState(DrawerValue.Closed)
   val drawerScope = rememberCoroutineScope()
   val posture by rememberPosture()
@@ -222,9 +231,12 @@ fun ConversationScreen(
           HistoryList(
             chats = chats,
             currentId = viewModel.currentChatId,
-            onNew = viewModel::startNewConversation,
+            currentChannel = channel,
+            onNewIn = viewModel::openChannel,
             onOpen = viewModel::openChat,
             onDelete = viewModel::deleteChat,
+            onMove = viewModel::moveChat,
+            onRename = viewModel::renameChannel,
             onSettings = onOpenSettings,
           )
         }
@@ -242,8 +254,9 @@ fun ConversationScreen(
           HistoryDrawer(
             chats = chats,
             currentId = viewModel.currentChatId,
-            onNew = {
-              viewModel.startNewConversation()
+            currentChannel = channel,
+            onNewIn = { name ->
+              viewModel.openChannel(name)
               drawerScope.launch { drawer.close() }
             },
             onOpen = { id ->
@@ -251,6 +264,8 @@ fun ConversationScreen(
               drawerScope.launch { drawer.close() }
             },
             onDelete = viewModel::deleteChat,
+            onMove = viewModel::moveChat,
+            onRename = viewModel::renameChannel,
             onSettings = {
               drawerScope.launch { drawer.close() }
               onOpenSettings()
@@ -279,6 +294,7 @@ private fun ConversationFrame(
   viewModel: ConversationViewModel,
   onMenu: (() -> Unit)?,
 ) {
+  val channel by viewModel.channel.collectAsStateWithLifecycle()
   var switching by rememberSaveable { mutableStateOf(false) }
   if (switching) {
     AnswerSwitcher(viewModel = viewModel, onDismiss = { switching = false }, onSettings = { switching = false; onOpenSettings() })
@@ -304,6 +320,37 @@ private fun ConversationFrame(
         } else {
           Spacer(modifier = Modifier.width(12.dp))
         }
+        // Which channel what you type is going to be filed in, where the app's own name would
+        // be: the name is decoration and the channel is not. Tapping it opens the drawer, which
+        // is where a channel is left or another one entered.
+        if (channel.isNotEmpty()) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier =
+              // fill = false, so a long name gives way to the buttons at the other end of the
+              // bar instead of pushing them off it, and ellipsizes rather than taking its half.
+              Modifier.weight(1f, fill = false)
+                .clip(RoundedCornerShape(50))
+                .then(if (onMenu != null) Modifier.clickable(onClick = onMenu) else Modifier)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+          ) {
+            Icon(
+              Icons.AutoMirrored.Filled.List,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              channel,
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
         if (instrument && started) {
           // Over a transcript, the dial in small: what Yoru is doing, at a glance, in a word.
           Spacer(modifier = Modifier.weight(1f))
@@ -317,12 +364,15 @@ private fun ConversationFrame(
           }
           Spacer(modifier = Modifier.weight(1f))
         } else {
-          Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold,
-          )
+          // Two names in one bar is one too many, so the channel replaces it where there is one.
+          if (channel.isEmpty()) {
+            Text(
+              stringResource(R.string.app_name),
+              style = MaterialTheme.typography.titleLarge,
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.SemiBold,
+            )
+          }
           Spacer(modifier = Modifier.weight(1f))
         }
         // Only once there is something to end. On an empty conversation it would do nothing
@@ -1676,21 +1726,30 @@ private fun Thinking(text: String, inProgress: Boolean) {
 }
 
 /**
- * Past conversations: new chat at the top, a search box, then the list under Today, Yesterday,
- * Previous 7 days and Older. Tap one to go back to it; the bin asks first, because there is no
- * getting a conversation back.
+ * Past conversations and the channels they are filed in.
+ *
+ * Channels first, then the main chat's conversations under Today, Yesterday, Previous 7 days
+ * and Older. Tap a channel to go into it and see only its own; tap a conversation to go back
+ * to it. The bin asks first, because there is no getting a conversation back.
+ *
+ * Searching looks in every channel at once and says which one each answer came from. Searching
+ * only where you happen to be standing is how a thing you know you wrote becomes a thing the
+ * app has lost.
  */
 @Composable
 private fun HistoryDrawer(
   chats: List<SavedChat>,
   currentId: String?,
-  onNew: () -> Unit,
+  currentChannel: String,
+  onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
+  onMove: (String, String) -> Unit,
+  onRename: (String, String) -> Unit,
   onSettings: () -> Unit,
 ) {
   ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp)) {
-    HistoryList(chats, currentId, onNew, onOpen, onDelete, onSettings)
+    HistoryList(chats, currentId, currentChannel, onNewIn, onOpen, onDelete, onMove, onRename, onSettings)
   }
 }
 
@@ -1699,37 +1758,87 @@ private fun HistoryDrawer(
 private fun HistoryList(
   chats: List<SavedChat>,
   currentId: String?,
-  onNew: () -> Unit,
+  currentChannel: String,
+  onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
+  onMove: (String, String) -> Unit,
+  onRename: (String, String) -> Unit,
   onSettings: () -> Unit,
 ) {
   var query by rememberSaveable { mutableStateOf("") }
+  // Which channel is being looked at, or null for the top of the drawer. Where the drawer is
+  // standing, not where the conversation is: you can look through Work while answering
+  // something in the main chat, and nothing is moved by looking.
+  var inside by rememberSaveable { mutableStateOf<String?>(null) }
   var deleting by remember { mutableStateOf<SavedChat?>(null) }
+  var moving by remember { mutableStateOf<SavedChat?>(null) }
+  var naming by rememberSaveable { mutableStateOf(false) }
+  var renaming by rememberSaveable { mutableStateOf<String?>(null) }
   val zone = remember { java.time.ZoneId.systemDefault() }
   val now = remember(chats) { System.currentTimeMillis() }
-  val shown = remember(chats, query) { searchChats(chats, query) }
+  val channels = remember(chats) { channelsOf(chats) }
+  // A channel that has just been emptied is still where the person is standing, so it stays in
+  // the list until they leave it - having the drawer fall back to the top under their hand
+  // after they move the last conversation out would read as the app losing its place.
+  val here = inside
+  val searching = query.isNotBlank()
+  val shown =
+    remember(chats, query, here) {
+      val of = if (searching) chats.sortedByDescending { it.updatedAt } else chatsIn(chats, here ?: "")
+      searchChats(of, query)
+    }
   val grouped = remember(shown, now) { shown.groupBy { whenHeading(it.updatedAt, now, zone) } }
 
   run {
     Column(modifier = Modifier.fillMaxHeight().statusBarsPadding().padding(horizontal = 12.dp)) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
-      ) {
-        Image(painterResource(R.drawable.yoru_logo), contentDescription = null, modifier = Modifier.size(28.dp))
-        Text(
-          stringResource(R.string.app_name),
-          style = MaterialTheme.typography.titleLarge,
-          fontWeight = FontWeight.SemiBold,
-        )
+      if (here == null) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
+        ) {
+          Image(painterResource(R.drawable.yoru_logo), contentDescription = null, modifier = Modifier.size(28.dp))
+          Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+          )
+        }
+      } else {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
+        ) {
+          IconButton(onClick = { inside = null }) {
+            Icon(
+              Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.history_channel_leave),
+            )
+          }
+          Text(
+            here,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+          )
+          IconButton(onClick = { renaming = here }) {
+            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.history_channel_rename))
+          }
+        }
       }
       NavigationDrawerItem(
-        label = { Text(stringResource(R.string.history_new_chat)) },
+        label = {
+          Text(
+            if (here == null) stringResource(R.string.history_new_chat)
+            else stringResource(R.string.history_new_chat_in, here)
+          )
+        },
         icon = { Icon(Icons.Filled.Edit, contentDescription = null) },
         selected = false,
-        onClick = onNew,
+        onClick = { onNewIn(here ?: "") },
       )
       TextField(
         value = query,
@@ -1748,10 +1857,68 @@ private fun HistoryList(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
       )
       LazyColumn(modifier = Modifier.weight(1f)) {
+        // The channels, at the top where the subjects are - but not over a search, which is
+        // about the conversations themselves, and not inside a channel, which is already one.
+        if (here == null && !searching) {
+          item(key = "channels") {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp),
+            ) {
+              Text(
+                stringResource(R.string.history_channels),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+              )
+              IconButton(onClick = { naming = true }, modifier = Modifier.size(32.dp)) {
+                Icon(
+                  Icons.Filled.Add,
+                  contentDescription = stringResource(R.string.history_channel_new),
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.size(18.dp),
+                )
+              }
+            }
+          }
+          if (channels.isEmpty()) {
+            item(key = "channels-none") {
+              Text(
+                stringResource(R.string.history_channels_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+              )
+            }
+          }
+          items(channels, key = { "channel-${it.name}" }) { channel ->
+            NavigationDrawerItem(
+              label = { Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+              icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+              selected = channel.name == currentChannel,
+              onClick = { inside = channel.name },
+              badge = {
+                Text(
+                  channel.conversations.toString(),
+                  style = MaterialTheme.typography.labelMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              },
+              colors = NavigationDrawerItemDefaults.colors(),
+            )
+          }
+          item(key = "channels-end") {
+            HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+          }
+        }
         if (shown.isEmpty()) {
           item {
             Text(
-              stringResource(if (query.isBlank()) R.string.history_empty else R.string.history_no_match),
+              stringResource(
+                if (searching) R.string.history_no_match
+                else if (here != null) R.string.history_channel_empty
+                else R.string.history_empty
+              ),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(16.dp),
@@ -1776,18 +1943,52 @@ private fun HistoryList(
             )
           }
           items(group, key = { it.id }) { chat ->
+            var menu by remember { mutableStateOf(false) }
             NavigationDrawerItem(
-              label = { Text(chat.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+              label = {
+                Column {
+                  Text(chat.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                  // Only where it is not already obvious: a search crosses the channels, so a
+                  // result that says nothing about where it lives is half an answer.
+                  if (searching && chat.channel.isNotBlank()) {
+                    Text(
+                      chat.channel,
+                      style = MaterialTheme.typography.labelSmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                  }
+                }
+              },
               selected = chat.id == currentId,
               onClick = { onOpen(chat.id) },
               badge = {
-                IconButton(onClick = { deleting = chat }, modifier = Modifier.size(32.dp)) {
-                  Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.history_delete),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                  )
+                Box {
+                  IconButton(onClick = { menu = true }, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                      Icons.Filled.MoreVert,
+                      contentDescription = stringResource(R.string.history_more),
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.size(18.dp),
+                    )
+                  }
+                  DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                      text = { Text(stringResource(R.string.history_move)) },
+                      onClick = {
+                        menu = false
+                        moving = chat
+                      },
+                    )
+                    DropdownMenuItem(
+                      text = { Text(stringResource(R.string.history_delete)) },
+                      onClick = {
+                        menu = false
+                        deleting = chat
+                      },
+                    )
+                  }
                 }
               },
               colors = NavigationDrawerItemDefaults.colors(),
@@ -1824,6 +2025,136 @@ private fun HistoryList(
       dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(android.R.string.cancel)) } },
     )
   }
+
+  moving?.let { chat ->
+    ChannelPicker(
+      title = stringResource(R.string.history_move),
+      channels = channels.map { it.name },
+      current = chat.channel,
+      onPick = {
+        onMove(chat.id, it)
+        moving = null
+        // Follow it, so the conversation that was just filed is still in front of them.
+        if (it.isNotBlank()) inside = it
+      },
+      onDismiss = { moving = null },
+    )
+  }
+
+  if (naming) {
+    ChannelName(
+      title = stringResource(R.string.history_channel_new),
+      initial = "",
+      onDone = {
+        naming = false
+        if (it.isNotBlank()) {
+          inside = it
+          onNewIn(it)
+        }
+      },
+      onDismiss = { naming = false },
+    )
+  }
+
+  renaming?.let { was ->
+    ChannelName(
+      title = stringResource(R.string.history_channel_rename),
+      initial = was,
+      onDone = { now ->
+        renaming = null
+        if (now.isNotBlank() && !now.equals(was, ignoreCase = true)) {
+          onRename(was, now)
+          if (inside == was) inside = now
+        }
+      },
+      onDismiss = { renaming = null },
+    )
+  }
+}
+
+/**
+ * Where a conversation should be filed: the main chat, a channel that exists, or a new one.
+ *
+ * The channels it already has are offered as a list rather than a box to type the name into
+ * again, because a channel typed a second time with different spacing used to be a second
+ * channel - [com.lin.agent.core.history.channelsOf] now folds those together, and this makes
+ * the right one a single tap in any case.
+ */
+@Composable
+private fun ChannelPicker(
+  title: String,
+  channels: List<String>,
+  current: String,
+  onPick: (String) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  var fresh by rememberSaveable { mutableStateOf("") }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(title) },
+    text = {
+      Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+        NavigationDrawerItem(
+          label = { Text(stringResource(R.string.history_main_chat)) },
+          selected = current.isBlank(),
+          onClick = { onPick("") },
+          colors = NavigationDrawerItemDefaults.colors(),
+        )
+        for (channel in channels) {
+          NavigationDrawerItem(
+            label = { Text(channel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+            selected = channel.equals(current, ignoreCase = true),
+            onClick = { onPick(channel) },
+            colors = NavigationDrawerItemDefaults.colors(),
+          )
+        }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        TextField(
+          value = fresh,
+          onValueChange = { fresh = it },
+          placeholder = { Text(stringResource(R.string.history_channel_name)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(
+          onClick = { onPick(channelName(fresh)) },
+          enabled = fresh.isNotBlank(),
+          modifier = Modifier.align(Alignment.End),
+        ) {
+          Text(stringResource(R.string.history_channel_new))
+        }
+      }
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+  )
+}
+
+/** One box, for naming a channel or renaming one. */
+@Composable
+private fun ChannelName(title: String, initial: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+  var name by rememberSaveable(initial) { mutableStateOf(initial) }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(title) },
+    text = {
+      TextField(
+        value = name,
+        onValueChange = { name = it },
+        placeholder = { Text(stringResource(R.string.history_channel_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    },
+    confirmButton = {
+      // Trimmed and cut to length here rather than only in the view model, because the drawer
+      // then shows the channel it has gone into by the same name the history holds it under.
+      TextButton(onClick = { onDone(channelName(name)) }, enabled = name.isNotBlank()) {
+        Text(stringResource(R.string.history_channel_save))
+      }
+    },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+  )
 }
 
 /** A web picture's bytes, or null. Capped, so one huge image cannot fill the phone's memory. */

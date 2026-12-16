@@ -32,7 +32,10 @@ Package names follow the modules: `com.lin.agent.core.*`, `com.lin.agent.engine.
    on-device engine is held across turns and reused, not rebuilt. A `TurnLoop` (engine) then runs the conversation:
    the model streams text, asks for tools, the loop runs them and feeds the results back, until
    the model answers. Events (`LoopEvent`) drive the screen: tokens, thinking, tool cards, pictures.
-4. The conversation is saved into the history (`history/ChatHistory`, a JSON file in app storage).
+4. The conversation is saved into the history (`history/ChatHistory`, a JSON file in app storage),
+   under the channel it was held in - a conversation's `channel`, empty for the main chat, is all
+   there is to a channel: `core/history/channelsOf` works the list out from the conversations, so
+   the two cannot disagree.
 
 The system prompt is built per turn (`ConversationViewModel.promptForToday`, which calls
 `core/persona/yoruPrompt`): who Yoru is, today's date, the person's quiz answers (`core/persona`),

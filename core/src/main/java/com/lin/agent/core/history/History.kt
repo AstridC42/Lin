@@ -33,7 +33,69 @@ data class SavedLine(val fromUser: Boolean, val text: String)
  * conversation somebody wants to come back to is not a training example or a memory; it is
  * just the conversation, kept.
  */
-data class SavedChat(val id: String, val title: String, val updatedAt: Long, val lines: List<SavedLine>)
+data class SavedChat(
+  val id: String,
+  val title: String,
+  val updatedAt: Long,
+  val lines: List<SavedLine>,
+  /**
+   * The channel this conversation belongs to, or empty for the main chat.
+   *
+   * A string on the conversation rather than a table of channels somewhere else, because a
+   * channel has nothing in it but its conversations: a list of channels kept separately could
+   * disagree with the conversations, and the only way it could disagree is by naming a channel
+   * that is not there or losing one that is. Derived from the conversations - see
+   * [channelsOf] - it cannot.
+   *
+   * The cost is that a channel with no conversations in it does not exist, which is the right
+   * trade: a channel is made by starting to talk in it, and an empty one has nothing to show.
+   */
+  val channel: String = "",
+)
+
+/** A subject with its own conversations, kept alongside the main chat. */
+data class Channel(val name: String, val updatedAt: Long, val conversations: Int)
+
+/**
+ * The channels, most recently used first, worked out from the conversations themselves.
+ *
+ * Channels differing only in case or spacing are the same channel. Somebody typing "Work" in
+ * one week and "work " in the next means the one subject, and two entries in the list that
+ * look identical is a bug they cannot even describe. The spelling kept is the one from the
+ * most recent conversation, so correcting the capitalisation sticks.
+ */
+fun channelsOf(chats: List<SavedChat>): List<Channel> {
+  val byKey = LinkedHashMap<String, Channel>()
+  for (chat in chats.sortedByDescending { it.updatedAt }) {
+    val name = chat.channel.trim()
+    if (name.isEmpty()) continue
+    val key = name.lowercase(Locale.ROOT)
+    val seen = byKey[key]
+    byKey[key] =
+      if (seen == null) Channel(name, chat.updatedAt, 1)
+      else seen.copy(updatedAt = maxOf(seen.updatedAt, chat.updatedAt), conversations = seen.conversations + 1)
+  }
+  return byKey.values.sortedByDescending { it.updatedAt }
+}
+
+/** The conversations in [channel], most recent first. Empty [channel] gives the main chat's. */
+fun chatsIn(chats: List<SavedChat>, channel: String): List<SavedChat> {
+  val wanted = channel.trim().lowercase(Locale.ROOT)
+  return chats
+    .filter { it.channel.trim().lowercase(Locale.ROOT) == wanted }
+    .sortedByDescending { it.updatedAt }
+}
+
+/**
+ * A channel name as it will be stored: one line, trimmed, and not longer than the drawer.
+ *
+ * Empty means the main chat, so a name made only of spaces or punctuation has to come back
+ * empty rather than becoming a channel nobody can see the name of or select twice.
+ */
+fun channelName(raw: String, longest: Int = 40): String {
+  val flat = raw.replace(Regex("\\s+"), " ").trim().trim('.', ',', '-', '_')
+  return if (flat.length <= longest) flat else flat.take(longest).substringBeforeLast(' ').ifEmpty { flat.take(longest) }
+}
 
 /**
  * What a conversation is called in the list: its first question, cut at a word.
@@ -106,7 +168,15 @@ fun chatsFrom(stored: String?): List<SavedChat> {
           lines.optJSONObject(at)?.let { SavedLine(it.optBoolean("u"), it.optString("t")) }
         }
       if (read.isEmpty()) return@mapNotNull null
-      SavedChat(id, row.optString("title").ifBlank { chatTitle(read) }, row.optLong("at"), read)
+      SavedChat(
+        id,
+        row.optString("title").ifBlank { chatTitle(read) },
+        row.optLong("at"),
+        read,
+        // Absent in every conversation saved before channels existed, and absent reads as
+        // the main chat - which is where those conversations were.
+        row.optString("channel"),
+      )
     }
     .sortedByDescending { it.updatedAt }
 }
@@ -116,7 +186,12 @@ fun storedChats(chats: List<SavedChat>): String {
   for (chat in chats) {
     val lines = JSONArray()
     chat.lines.forEach { lines.put(JSONObject().put("u", it.fromUser).put("t", it.text)) }
-    array.put(JSONObject().put("id", chat.id).put("title", chat.title).put("at", chat.updatedAt).put("lines", lines))
+    val row =
+      JSONObject().put("id", chat.id).put("title", chat.title).put("at", chat.updatedAt).put("lines", lines)
+    // Only when there is one. The main chat is the common case and an empty field on every
+    // row of a two-hundred-conversation file is bytes for nothing.
+    if (chat.channel.isNotBlank()) row.put("channel", chat.channel)
+    array.put(row)
   }
   return array.toString()
 }
