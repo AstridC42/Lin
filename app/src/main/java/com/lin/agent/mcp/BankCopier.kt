@@ -27,7 +27,8 @@ import com.lin.agent.core.memory.textFieldOf
 import com.lin.agent.core.settings.SettingsRepository
 import com.lin.agent.engine.AgentRole
 import com.lin.agent.engine.ToolResult
-import com.lin.agent.engine.mcp.qualifiedName
+import com.lin.agent.core.mcp.bareToolName
+import com.lin.agent.engine.mcp.serverPrefix
 import com.lin.agent.model.Tools
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -68,8 +69,13 @@ constructor(
    */
   suspend fun copyInto(bankServerName: String): CopyOutcome {
     val tool =
-      tools.registry.value.find(AgentRole.ORCHESTRATOR, qualifiedName(bankServerName, RETAIN))
-        ?: return CopyOutcome(0, 0, "That bank has no $RETAIN tool. Refresh it and try again.")
+      retainIn(bankServerName)
+        ?: return CopyOutcome(
+          0,
+          0,
+          "That bank offered no $RETAIN tool. Refresh it in Memory settings and try again - if " +
+            "it sits behind an MCP portal, refreshing is what opens it.",
+        )
 
     val field =
       textFieldOf(tool.parametersSchema)
@@ -102,6 +108,23 @@ constructor(
       settings.setMemoriesCopied(storedCopied(copied))
     }
     return CopyOutcome(sent, failed)
+  }
+
+  /**
+   * The bank's own `retain`, by what it does rather than by what it is called.
+   *
+   * Searched for rather than rebuilt, because the name is not predictable. A bank reached
+   * through an MCP portal passes its tools through under the upstream server's name as well as
+   * Yoru's, so `retain` arrives as `yoru.hindsight-yoru.retain`; rebuilding `yoru.retain` and
+   * looking that up is how a working bank came to report that it had no retain tool at all.
+   */
+  private fun retainIn(bankServerName: String): com.lin.agent.engine.AgentTool? {
+    val prefix = serverPrefix(bankServerName)
+    val offered = tools.registry.value.forRole(AgentRole.ORCHESTRATOR)
+    return offered.firstOrNull { tool ->
+      bareToolName(tool.name) == RETAIN &&
+        (prefix.isEmpty() || tool.name == RETAIN || tool.name.startsWith("$prefix."))
+    }
   }
 
   /** How many are still waiting to go, for a screen that offers the copy. */

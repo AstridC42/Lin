@@ -103,11 +103,26 @@ fun headerAnnotationsAreValid(schema: JSONObject): Boolean {
  * model handles `github.search` better than it handles a name with a slash or a colon in it.
  */
 fun qualifiedName(serverName: String, toolName: String): String {
-  val prefix = serverName.lowercase().map { if (it.isLetterOrDigit() || it == '_') it else '-' }
-    .joinToString("")
-    .trim('-')
+  val prefix = serverPrefix(serverName)
   return if (prefix.isEmpty()) toolName else "$prefix.$toolName"
 }
+
+/**
+ * Just the prefix a server's tools carry, for finding one by what it does rather than by its
+ * whole name.
+ *
+ * Its own function because a tool's name is not always the server's prefix plus the name Yoru
+ * asked for. A portal passes its upstream servers through under *their* names, so a bank's
+ * `retain` arrives as `hindsight-yoru.retain` and is stored as `yoru.hindsight-yoru.retain` -
+ * and anything that rebuilt the expected name instead of searching for it found nothing. See
+ * [com.lin.agent.core.mcp.bareToolName].
+ */
+fun serverPrefix(serverName: String): String =
+  serverName
+    .lowercase()
+    .map { if (it.isLetterOrDigit() || it == '_') it else '-' }
+    .joinToString("")
+    .trim('-')
 
 /** What came back from a `tools/call`. */
 data class McpOutcome(val text: String, val failed: Boolean)

@@ -180,6 +180,16 @@ class McpToolsTest {
     assertEquals("search", qualifiedName("///", "search"))
   }
 
+  @Test
+  fun thePrefixCanBeAskedForOnItsOwn() {
+    // Needed for finding a tool by what it does when its name carries a prefix of its own: a
+    // bank behind a portal offers `hindsight-yoru.retain`, stored as
+    // `yoru.hindsight-yoru.retain`, which no rebuilt name ever matches.
+    assertEquals("hindsight-yoru", serverPrefix("Hindsight Yoru"))
+    assertEquals("", serverPrefix("///"))
+    assertEquals(qualifiedName("Hindsight Yoru", "retain"), serverPrefix("Hindsight Yoru") + ".retain")
+  }
+
   // ---- results ----
 
   @Test
