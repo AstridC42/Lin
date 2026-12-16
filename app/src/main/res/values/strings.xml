@@ -448,7 +448,7 @@
   <string name="settings_access_detail">What the phone itself has to allow. Each one only lets Yoru do the thing beside it, and you can take any of them back in Android\'s own settings.</string>
   <string name="settings_access_allow">Allow</string>
   <string name="settings_access_on">Allowed</string>
-  <string name="settings_car_heading">In the car</string>
+  <string name="settings_car_heading">In the car, and on your watch</string>
   <string name="settings_car_detail">Android Auto\'s microphone button always calls Google\'s own
     assistant — no app can take it, and with Gemini not installed it does nothing at all. What
     does reach Yoru in a car is the voice button over plain Bluetooth, and “Hey Yoru” on the
@@ -713,10 +713,14 @@
   <string name="settings_hf_token_help">Used only for model downloads from huggingface.co, and only from this phone. Needed for gated models. Create one at huggingface.co/settings/tokens (Read access is enough).</string>
   <string name="settings_show">Show</string>
   <string name="settings_hide">Hide</string>
-  <string name="settings_car_chat">Chat with Yoru in Android Auto</string>
-  <string name="settings_car_chat_detail">Yoru shows up in the car as a conversation. Say “Hey Google, read my messages” or tap Yoru’s message, then reply by voice. Yoru answers and the car reads it out. Android Auto turns what you say into text.</string>
-  <string name="car_chat_channel">Yoru in the car</string>
-  <string name="car_chat_greeting">Hi, it’s Yoru. Reply to ask me anything.</string>
+  <string name="settings_car_chat">Yoru in the car and on your watch</string>
+  <string name="settings_car_chat_detail">Yoru shows up as a conversation you can answer by
+    voice. In the car: say “Hey Google, read my messages” or tap Yoru’s message, then reply —
+    Android Auto turns what you say into text and reads the answer out. On a Wear OS watch the
+    same conversation appears on your wrist with a reply button, and there is nothing to
+    install on the watch.</string>
+  <string name="car_chat_channel">Yoru in the car and on your watch</string>
+  <string name="car_chat_greeting">Hi, it’s Yoru. Reply from here to ask me anything — in the car or from your watch.</string>
   <string name="car_chat_you">You</string>
   <string name="car_chat_reply">Reply</string>
   <string name="car_chat_read">Mark as read</string>
@@ -749,10 +753,6 @@
   <string name="cutout_model_get">Download</string>
   <string name="cutout_model_retry">Try again</string>
   <string name="attach_cutout">Cut out from a photo</string>
-  <string name="watch_channel">Yoru on the watch</string>
-  <string name="watch_thinking">Answering your watch…</string>
-  <string name="watch_no_model">Yoru has no model on the phone yet. Open Yoru on the phone to get one.</string>
-  <string name="watch_failed">Sorry, that didn’t work. Try asking again.</string>
   <string name="settings_background_voice">Keep talking in the background</string>
   <string name="settings_background_voice_detail">A voice conversation carries on when you switch apps or lock the screen. A notification shows the microphone is in use, with a Stop button.</string>
   <string name="voice_session_channel">Voice conversation</string>

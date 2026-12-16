@@ -50,7 +50,7 @@ internal val settingsIndex: List<SettingEntry> =
     SettingEntry(SettingsTab.PERSONA, R.string.settings_style, "writing style drafts sound like me tone"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_voice_heading, "speech tts speak aloud piper kokoro language"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_wake_heading, "hey yoru wake word listening microphone"),
-    SettingEntry(SettingsTab.VOICE, R.string.settings_car_heading, "android auto driving"),
+    SettingEntry(SettingsTab.VOICE, R.string.settings_car_heading, "android auto driving watch wear os wrist"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_car_shortcuts, "android auto tiles driving"),
     SettingEntry(SettingsTab.PHONE, R.string.settings_phone_heading, "calls dialling contacts"),
     SettingEntry(

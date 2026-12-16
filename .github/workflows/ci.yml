@@ -11,7 +11,6 @@ on:
       - 'app/**'
       - 'core/**'
       - 'engine/**'
-      - 'wear/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -22,7 +21,6 @@ on:
       - 'app/**'
       - 'core/**'
       - 'engine/**'
-      - 'wear/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -76,4 +74,4 @@ jobs:
         run: ./gradlew --no-daemon :core:testDebugUnitTest :engine:testDebugUnitTest :app:testDebugUnitTest --console=plain
 
       - name: Build
-        run: ./gradlew --no-daemon :app:assembleDebug :wear:assembleDebug --console=plain
+        run: ./gradlew --no-daemon :app:assembleDebug --console=plain
