@@ -30,7 +30,6 @@
   <string name="settings_messages_heading">Messages</string>
   <string name="settings_messages_detail">Let Yoru see messages that can be replied to, so it can
     write an answer. Replies never send on their own — Yoru writes, you press send.</string>
-  <string name="settings_notification_access">Allow Yoru to see notifications</string>
   <string name="reply_to">Reply to %1$s on %2$s</string>
   <string name="reply_send">Send it</string>
   <string name="reply_discard">Discard</string>
@@ -422,8 +421,6 @@
     \u201cwhat is it doing outside\u201d it asks open-meteo.com — no account, no key — and all that
     goes is a pair of coordinates rounded to about a kilometre: the same weather, a different
     street. No name, no question, nothing else, and only when you ask about the weather.</string>
-  <string name="settings_weather_allow">Let Yoru use your rough location</string>
-  <string name="settings_weather_on">Yoru can look up the weather where you are.</string>
   <string name="settings_photos_heading">Your photos</string>
   <string name="settings_photos_detail">Index your photo library so Yoru can find pictures by
     what is in them. It runs on this phone — nothing is uploaded, and no picture is copied.
@@ -433,6 +430,10 @@
   <string name="settings_photos_stop">Stop</string>
   <string name="settings_photos_progress">%1$d of %2$d</string>
   <string name="settings_photos_preparing">Reading the library…</string>
+  <plurals name="settings_reminders_count">
+    <item quantity="one">%d reminder</item>
+    <item quantity="other">%d reminders</item>
+  </plurals>
   <plurals name="settings_photos_indexed">
     <item quantity="one">%d photo indexed</item>
     <item quantity="other">%d photos indexed</item>
@@ -441,6 +442,12 @@
   <string name="settings_photos_clear">Remove the photo index</string>
 
   <string name="settings_phone_heading">The phone</string>
+  <string name="settings_access_heading">What Yoru may reach</string>
+  <string name="settings_keeps_heading">Documents, copies and backup</string>
+  <string name="settings_keeps_detail">The files Yoru has read, the copies kept for training, and a way to take all of it with you.</string>
+  <string name="settings_access_detail">What the phone itself has to allow. Each one only lets Yoru do the thing beside it, and you can take any of them back in Android\'s own settings.</string>
+  <string name="settings_access_allow">Allow</string>
+  <string name="settings_access_on">Allowed</string>
   <string name="settings_car_heading">In the car</string>
   <string name="settings_car_detail">Android Auto\'s microphone button always calls Google\'s own
     assistant — no app can take it, and with Gemini not installed it does nothing at all. What
@@ -510,8 +517,6 @@
 
   <string name="settings_sound_heading">Volume and sound mode</string>
   <string name="settings_sound_detail">Yoru can set any volume and switch between sound and vibrate. Silent mode, and Do Not Disturb, also need Do Not Disturb access.</string>
-  <string name="settings_sound_allow">Allow Do Not Disturb access</string>
-  <string name="settings_sound_granted">Do Not Disturb access is on.</string>
   <string name="settings_models_all">All models (%1$d)</string>
   <string name="settings_models_fewer">Show fewer</string>
   <string name="settings_models_where">Models are read from, and will be downloaded to:</string>
@@ -549,7 +554,6 @@
     there is no ready-made model for “Hey Yoru”, so Yoru runs the phone\'s speech recogniser
     continuously and reads the words. It costs battery, and a notification stays up the whole
     time it is listening.</string>
-  <string name="settings_wake">Listen for “Hey Yoru”</string>
   <string name="settings_overlay_granted">Yoru can appear over other apps, so “Hey Yoru” answers
     straight away.</string>
   <string name="settings_overlay_missing">Yoru cannot appear over other apps — and Android will not
@@ -630,8 +634,6 @@
   <string name="settings_calendar_detail">Lets Yoru answer what you have on. Reading only — an
     event Yoru creates opens in your calendar app with the fields filled in, and you save it, so
     Yoru can never put anything in your week on its own.</string>
-  <string name="settings_calendar_allow">Let Yoru read the calendar</string>
-  <string name="settings_calendar_granted">Yoru can read your calendar.</string>
 
   <string name="settings_reasoning_heading">Thinking</string>
   <string name="settings_reasoning_detail">Yoru can work a question out before answering. Thinking

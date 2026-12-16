@@ -49,6 +49,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.core.net.toUri
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,6 +78,7 @@ import com.lin.agent.core.standing.clockTime
 import com.lin.agent.core.standing.dayNumbers
 import com.lin.agent.core.persona.Answers
 import com.lin.agent.core.remind.whenInWords
+import com.lin.agent.core.persona.Persona
 import com.lin.agent.core.persona.answeredCount
 import com.lin.agent.core.persona.personaOrDefault
 import com.lin.agent.core.persona.personaPrompt
@@ -1170,7 +1172,8 @@ private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewM
 private fun ColumnScope.AnswerSection(state: SettingsState, viewModel: SettingsViewModel) {
   Section(
     R.string.settings_answer_heading,
-    open = true,
+    // Not a dropdown: two rows, and it is the fact the whole tab is about.
+    collapsible = false,
     summary = stringResource(if (state.answerOnServer) R.string.summary_on_server else R.string.summary_on_phone),
   ) {
     Text(
@@ -1339,7 +1342,10 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     onDispose { systemLifecycle.lifecycle.removeObserver(observer) }
   }
 
-  Section(R.string.settings_voice_heading, open = true, summary = voiceSummary(state)) {
+  // Closed, although it is the first thing on the tab: it is the longest section in the app,
+  // and a tab that opens on two screens of switches is a tab nobody reads. The summary says
+  // where voice stands, which is what opening it used to be for.
+  Section(R.string.settings_voice_heading, summary = voiceSummary(state)) {
     Text(
       stringResource(R.string.settings_voice_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -1551,42 +1557,33 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     )
   }
 
-  Section(R.string.settings_wake_heading, summary = onOff(state.wakeWord)) {
+  val wakeContext = LocalContext.current
+  val wakePermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      viewModel.setWakeWord(on = true, granted = granted)
+      if (granted) WakeService.start(wakeContext)
+    }
+  // One switch and a sentence, so: no dropdown, and the switch on the header. Listening for a
+  // name is the commonest thing on this tab to want turned off in a hurry - in a meeting, in a
+  // car with somebody else in it - and making that two taps and a scroll was wrong.
+  Section(
+    R.string.settings_wake_heading,
+    collapsible = false,
+    checked = state.wakeWord,
+    onCheckedChange = { wanted ->
+      if (wanted) {
+        wakePermission.launch(Manifest.permission.RECORD_AUDIO)
+      } else {
+        viewModel.setWakeWord(on = false, granted = false)
+        WakeService.stop(wakeContext)
+      }
+    },
+  ) {
     Text(
       stringResource(R.string.settings_wake_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    val wakeContext = LocalContext.current
-    val wakePermission =
-      rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.setWakeWord(on = true, granted = granted)
-        if (granted) WakeService.start(wakeContext)
-      }
-    LinCard(Modifier.fillMaxWidth()) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          stringResource(R.string.settings_wake),
-          style = MaterialTheme.typography.bodyLarge,
-          modifier = Modifier.weight(1f),
-        )
-        Switch(
-          checked = state.wakeWord,
-          onCheckedChange = { wanted ->
-            if (wanted) {
-              wakePermission.launch(Manifest.permission.RECORD_AUDIO)
-            } else {
-              viewModel.setWakeWord(on = false, granted = false)
-              WakeService.stop(wakeContext)
-            }
-          },
-        )
-      }
-    }
   }
 
   Section(R.string.settings_car_shortcuts, summary = carShortcutsSummary(state)) {
@@ -1714,10 +1711,31 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
 
 }
 
-/** What Yoru may touch on the phone itself: calls, messages, the calendar, photos, music. */
+/**
+ * What Yoru may touch on the phone itself.
+ *
+ * Ordered by what somebody came here to do, and that order was earned the hard way. This tab
+ * used to be ten closed cards, four of which held a single button, and the two that matter most
+ * - screen access and the borrowed shell - were nested *inside* the photos card, where nobody
+ * would ever find them. Now: calls first, because that is the one with a decision in it; then
+ * everything the phone has to grant, as four rows in one card rather than four cards with a
+ * chevron each; then the lists; then the two powerful ones, at the top level where they belong.
+ */
 @Composable
 private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_phone_heading, open = true) {
+  Calls(state, viewModel)
+  PhoneAccess(state, viewModel)
+  Reminders(state, viewModel)
+  MusicApp(state, viewModel)
+  Photos(state, viewModel)
+  ScreenAccess(state, viewModel)
+  BorrowedPrivileges(viewModel)
+}
+
+/** Whether Yoru dials itself or stages the call. Three rows, so it is a card, not a dropdown. */
+@Composable
+private fun ColumnScope.Calls(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(R.string.settings_phone_heading, collapsible = false) {
     Text(
       stringResource(R.string.settings_direct_calls),
       style = MaterialTheme.typography.bodyLarge,
@@ -1747,135 +1765,157 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
       )
     }
   }
+}
 
-  Section(R.string.settings_sound_heading) {
-    Text(
-      stringResource(R.string.settings_sound_detail),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    val soundContext = LocalContext.current
-    // Read on every resume, so coming back from the system screen shows the new state.
-    var soundAccess by remember { mutableStateOf(false) }
-    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycle) {
-      val check = {
-        soundAccess =
-          runCatching {
-              soundContext.getSystemService(android.app.NotificationManager::class.java)
-                ?.isNotificationPolicyAccessGranted == true
-            }
-            .getOrDefault(false)
-      }
-      check()
-      val observer =
-        androidx.lifecycle.LifecycleEventObserver { _, event ->
-          if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) check()
-        }
-      lifecycle.lifecycle.addObserver(observer)
-      onDispose { lifecycle.lifecycle.removeObserver(observer) }
+/**
+ * Everything the phone itself has to grant, in one card.
+ *
+ * Four permissions that each used to be a collapsed card holding one button. The dropdown was
+ * buying nothing: there was never anything underneath it but the button, and four chevrons in a
+ * row is how a settings screen starts feeling like a filing cabinet. As rows, what is allowed
+ * and what is not can be read in one look, which is the actual question.
+ *
+ * All four are read again on every return to the front. Three of them are granted in the
+ * phone's own settings, outside this app, so anything remembered here is stale the moment
+ * somebody goes and grants it - and "allow" that stays on screen after you allowed it reads as
+ * the app being broken.
+ */
+@Composable
+private fun ColumnScope.PhoneAccess(state: SettingsState, viewModel: SettingsViewModel) {
+  val context = LocalContext.current
+  val calendarPermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      viewModel.refreshCalendarAccess(granted)
     }
-    if (soundAccess) {
-      Text(
-        stringResource(R.string.settings_sound_granted),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.primary,
-      )
-    } else {
-      OutlinedButton(
-        onClick = {
-          runCatching {
-            soundContext.startActivity(
-              android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-          }
-        }
-      ) {
-        Text(stringResource(R.string.settings_sound_allow))
-      }
-    }
-  }
-
-  Section(R.string.settings_messages_heading) {
-    Text(
-      stringResource(R.string.settings_messages_detail),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    val messagesContext = LocalContext.current
-    OutlinedButton(
-      onClick = {
-        // Notification access cannot be requested - only granted by the user in their own
-        // settings, which for this capability is right.
+  var notifications by remember { mutableStateOf(false) }
+  var doNotDisturb by remember { mutableStateOf(false) }
+  var location by remember { mutableStateOf(false) }
+  val lifecycle = LocalLifecycleOwner.current
+  DisposableEffect(lifecycle) {
+    val check = {
+      notifications =
         runCatching {
-          messagesContext.startActivity(
-            Intent(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-          )
-        }
-      },
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Text(stringResource(R.string.settings_notification_access))
+            androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+              .contains(context.packageName)
+          }
+          .getOrDefault(false)
+      doNotDisturb =
+        runCatching {
+            context.getSystemService(android.app.NotificationManager::class.java)
+              ?.isNotificationPolicyAccessGranted == true
+          }
+          .getOrDefault(false)
+      location =
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+          PackageManager.PERMISSION_GRANTED
     }
+    check()
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) check()
+    }
+    lifecycle.lifecycle.addObserver(observer)
+    onDispose { lifecycle.lifecycle.removeObserver(observer) }
   }
+  val locationPermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      location = granted
+    }
 
-  Section(R.string.settings_calendar_heading) {
+  Section(R.string.settings_access_heading, collapsible = false) {
     Text(
-      stringResource(R.string.settings_calendar_detail),
+      stringResource(R.string.settings_access_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    val calendarPermission =
-      rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.refreshCalendarAccess(granted)
+    LinCard(Modifier.fillMaxWidth()) {
+      Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        AccessRow(
+          title = stringResource(R.string.settings_messages_heading),
+          detail = stringResource(R.string.settings_messages_detail),
+          granted = notifications,
+          // Notification access cannot be requested - only granted by the user in their own
+          // settings, which for this capability is right.
+          onAsk = {
+            runCatching {
+              context.startActivity(
+                Intent(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+              )
+            }
+          },
+        )
+        AccessRow(
+          title = stringResource(R.string.settings_calendar_heading),
+          detail = stringResource(R.string.settings_calendar_detail),
+          granted = state.calendarPermitted,
+          onAsk = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
+        )
+        AccessRow(
+          title = stringResource(R.string.settings_weather_heading),
+          detail = stringResource(R.string.settings_weather_detail),
+          granted = location,
+          onAsk = { locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+        )
+        AccessRow(
+          title = stringResource(R.string.settings_sound_heading),
+          detail = stringResource(R.string.settings_sound_detail),
+          granted = doNotDisturb,
+          onAsk = {
+            runCatching {
+              context.startActivity(
+                Intent(AndroidSettings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+              )
+            }
+          },
+        )
       }
-    if (state.calendarPermitted) {
+    }
+  }
+}
+
+/** One permission: what it is for, and either a tick or the one button that grants it. */
+@Composable
+private fun AccessRow(title: String, detail: String, granted: Boolean, onAsk: () -> Unit) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(title, style = MaterialTheme.typography.bodyLarge)
       Text(
-        stringResource(R.string.settings_calendar_granted),
+        detail,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+    }
+    if (granted) {
+      Icon(
+        Icons.Filled.Check,
+        contentDescription = stringResource(R.string.settings_access_on),
+        tint = MaterialTheme.colorScheme.primary,
+      )
     } else {
-      OutlinedButton(
-        onClick = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text(stringResource(R.string.settings_calendar_allow))
-      }
+      TextButton(onClick = onAsk) { Text(stringResource(R.string.settings_access_allow)) }
     }
   }
+}
 
-  Section(R.string.settings_music_heading) {
-    Text(
-      stringResource(R.string.settings_music_detail),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    if (state.musicApps.isEmpty()) {
-      Text(
-        stringResource(R.string.settings_music_none),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    for (app in state.musicApps) {
-      ChoiceRow(
-        title = app.label,
-        detail = app.packageName,
-        selected = state.musicApp == app.packageName,
-        onPick = { viewModel.useMusicApp(app.packageName) },
-      )
-    }
-  }
-
-  /*
-   * Reminders, shown here next to the rest of what Yoru does with the phone rather than under
-   * a tab of its own. This is the list somebody checks when they want to know whether a
-   * reminder really exists, which is a question a sentence from a model cannot settle.
-   */
-  Section(R.string.settings_reminders_heading) {
+/**
+ * The reminders that exist, which is a question a sentence from a model cannot settle.
+ *
+ * A dropdown, because it is a list of unknown length, with how many there are on the header so
+ * that the commonest question - are there any? - is answered without opening it.
+ */
+@Composable
+private fun ColumnScope.Reminders(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(
+    R.string.settings_reminders_heading,
+    summary =
+      if (state.reminders.isEmpty()) stringResource(R.string.settings_reminders_none)
+      else pluralStringResource(R.plurals.settings_reminders_count, state.reminders.size, state.reminders.size),
+  ) {
     Text(
       stringResource(R.string.settings_reminders_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -1896,10 +1936,7 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
     }
 
     if (state.reminders.isEmpty()) {
-      Text(
-        stringResource(R.string.settings_reminders_none),
-        style = MaterialTheme.typography.bodyMedium,
-      )
+      Text(stringResource(R.string.settings_reminders_none), style = MaterialTheme.typography.bodyMedium)
     }
 
     val now = remember(state.reminders) { System.currentTimeMillis() }
@@ -1923,40 +1960,48 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
       }
     }
   }
+}
 
-  Section(R.string.settings_weather_heading) {
+/** Which player Yoru asks to play something. A list, so a dropdown, with the choice on show. */
+@Composable
+private fun ColumnScope.MusicApp(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(
+    R.string.settings_music_heading,
+    summary = state.musicApps.firstOrNull { it.packageName == state.musicApp }?.label.orEmpty(),
+  ) {
     Text(
-      stringResource(R.string.settings_weather_detail),
+      stringResource(R.string.settings_music_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    val weatherContext = LocalContext.current
-    var weatherAllowed by remember {
-      mutableStateOf(
-        weatherContext.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
-          PackageManager.PERMISSION_GRANTED
+    if (state.musicApps.isEmpty()) {
+      Text(
+        stringResource(R.string.settings_music_none),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    val weatherPermission =
-      rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        weatherAllowed = granted
-      }
-    if (weatherAllowed) {
-      Text(
-        stringResource(R.string.settings_weather_on),
-        style = MaterialTheme.typography.bodyMedium,
+    for (app in state.musicApps) {
+      ChoiceRow(
+        title = app.label,
+        detail = app.packageName,
+        selected = state.musicApp == app.packageName,
+        onPick = { viewModel.useMusicApp(app.packageName) },
       )
-    } else {
-      OutlinedButton(
-        onClick = { weatherPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text(stringResource(R.string.settings_weather_allow))
-      }
     }
   }
+}
 
-  Section(R.string.settings_photos_heading) {
+/** Reading the camera roll into Yoru's memory, so a photo can be found by what is in it. */
+@Composable
+private fun ColumnScope.Photos(state: SettingsState, viewModel: SettingsViewModel) {
+  Section(
+    R.string.settings_photos_heading,
+    summary =
+      if (state.photosIndexed > 0)
+        pluralStringResource(R.plurals.settings_photos_indexed, state.photosIndexed, state.photosIndexed)
+      else "",
+  ) {
     Text(
       stringResource(R.string.settings_photos_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -1983,11 +2028,7 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
           ) {
             Text(
               if (indexing.total > 0) {
-                stringResource(
-                  R.string.settings_photos_progress,
-                  indexing.done,
-                  indexing.total,
-                )
+                stringResource(R.string.settings_photos_progress, indexing.done, indexing.total)
               } else stringResource(R.string.settings_photos_preparing),
               style = MaterialTheme.typography.bodySmall,
             )
@@ -2024,20 +2065,12 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
     }
     Text(
       if (state.photosIndexed > 0) {
-        pluralStringResource(
-          R.plurals.settings_photos_indexed,
-          state.photosIndexed,
-          state.photosIndexed,
-        )
+        pluralStringResource(R.plurals.settings_photos_indexed, state.photosIndexed, state.photosIndexed)
       } else stringResource(R.string.settings_photos_none),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-
-    ScreenAccess(state, viewModel)
-    BorrowedPrivileges(viewModel)
   }
-
 }
 
 /**
@@ -2202,35 +2235,35 @@ private fun shellStateLabel(state: ShizukuState) =
  */
 @Composable
 private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewModel) {
+  // Connecting something comes before tuning it, and the list of every tool comes last of all.
+  // Each of these used to be somewhere else: the MCP servers were nested inside the tool list,
+  // below forty switch rows, where adding a server meant scrolling past all of them to reach a
+  // control nobody could see was there - reported as the feature having been removed, which is
+  // what unreachable means to the person holding the phone.
+  Connections(state, viewModel)
+
+  McpServers(viewModel)
+
   WebSearch(state, viewModel)
 
   KnowledgeBase(state, viewModel)
 
-  // Above the list of every tool, not after it. This used to be nested inside the tools
-  // section, below a switch row for each of Yoru's forty-odd tools - so adding a server meant
-  // scrolling past all of them to reach a control nobody could see was there. Reported as the
-  // feature having been removed, which is what unreachable means to the person holding it.
-  McpServers(viewModel)
-
-  Connections(state, viewModel)
-
-  Section(R.string.settings_tools_heading, open = true) {
-    Text(
-      stringResource(R.string.settings_tools_detail),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Text(
+  // Closed. Forty-odd switch rows is the longest thing on this screen, it is the last thing
+  // anybody needs, and how many are on is the only part of it worth seeing at a glance.
+  Section(
+    R.string.settings_tools_heading,
+    summary =
       stringResource(
         R.string.settings_tools_count,
         state.toolListing.size - state.disabledTools.size,
         state.toolListing.size,
       ),
+  ) {
+    Text(
+      stringResource(R.string.settings_tools_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(top = 4.dp),
     )
-
     for (tool in state.toolListing) {
       val on = tool.name !in state.disabledTools
       val from = tool.fromServer
@@ -2756,7 +2789,34 @@ private fun ColumnScope.DataTab(
   onOpenTraining: () -> Unit,
   onOpenBackup: () -> Unit,
 ) {
+  // Memory first, because it is what the tab is for, and then the things that are kept
+  // elsewhere. The four buttons at the bottom of this card used to be inside Memory: a backup
+  // is not a memory, the training copies are not memories, and filing them in there meant the
+  // tab's own name was the one place you would not look for them.
+  Memory(state, viewModel, onOpenMemory)
+
   NotesSection(state, viewModel)
+
+  Hindsight(viewModel)
+
+  // Three buttons, so no chevron: hiding three buttons behind one is the shape this screen
+  // had too much of.
+  Section(R.string.settings_keeps_heading, collapsible = false) {
+    Text(
+      stringResource(R.string.settings_keeps_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedButton(onClick = onOpenDocuments, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.documents_title))
+    }
+    OutlinedButton(onClick = onOpenTraining, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.training_title))
+    }
+    OutlinedButton(onClick = onOpenBackup, modifier = Modifier.fillMaxWidth()) {
+      Text(stringResource(R.string.backup_title))
+    }
+  }
 
   Section(
     R.string.settings_timing,
@@ -2771,11 +2831,17 @@ private fun ColumnScope.DataTab(
     )
   }
 
-  Hindsight(viewModel)
-
   AboutSection(viewModel)
+}
 
-  Section(R.string.settings_memory_heading, open = true) {
+/** What Yoru remembers: whether it learns from finished conversations, and the list itself. */
+@Composable
+private fun ColumnScope.Memory(
+  state: SettingsState,
+  viewModel: SettingsViewModel,
+  onOpenMemory: () -> Unit,
+) {
+  Section(R.string.settings_memory_heading, collapsible = false) {
     LinCard(Modifier.fillMaxWidth()) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -2800,18 +2866,6 @@ private fun ColumnScope.DataTab(
       }
     }
 
-    OutlinedButton(onClick = onOpenDocuments, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.documents_title))
-    }
-
-    OutlinedButton(onClick = onOpenTraining, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.training_title))
-    }
-
-    OutlinedButton(onClick = onOpenBackup, modifier = Modifier.fillMaxWidth()) {
-      Text(stringResource(R.string.backup_title))
-    }
-
     OutlinedButton(
       onClick = onOpenMemory,
       modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -2819,7 +2873,6 @@ private fun ColumnScope.DataTab(
       Text(stringResource(R.string.settings_open_memory))
     }
   }
-
 }
 
 /** Version, who made Yoru, and a copy of the debug info for when something needs reporting. */
@@ -2880,7 +2933,7 @@ internal fun ColumnScope.NotesSection(state: SettingsState, viewModel: SettingsV
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
       uri?.let(viewModel::chooseNotesFolder)
     }
-  Section(R.string.notes_heading, open = true, summary = notesSummary(state)) {
+  Section(R.string.notes_heading, summary = notesSummary(state)) {
     Text(
       stringResource(R.string.notes_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -3069,7 +3122,13 @@ private fun ColumnScope.Section(
   @StringRes title: Int,
   open: Boolean = false,
   collapsible: Boolean = true,
-  /** One line of where this stands, shown under the title while the section is closed. */
+  /**
+   * One line of where this stands, under the title.
+   *
+   * Shown while the section is closed, and always on a section that does not collapse - there
+   * it is the only place it could go, and "answered on this phone" under the heading is worth
+   * more than the two rows below it saying the same thing by which one is ticked.
+   */
   summary: String = "",
   /**
    * A switch on the header, for a section that is a feature with an off.
@@ -3109,7 +3168,7 @@ private fun ColumnScope.Section(
             style = MaterialTheme.typography.titleSmall,
             color = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
           )
-          if (!expanded && summary.isNotEmpty()) {
+          if (summary.isNotEmpty() && (!expanded || !collapsible)) {
             Text(
               summary,
               style = MaterialTheme.typography.bodySmall,
@@ -3237,7 +3296,11 @@ private fun ColumnScope.PersonaTab(state: SettingsState, viewModel: SettingsView
   }
 
   for (question in Answers.entries) {
-    Section(questionLabel(question), open = true) {
+    // Each question closed, with its own answer on the header. Eleven open cards was the worst
+    // of this screen: somebody who wanted to change the name Yoru calls them had to scroll past
+    // ten expanded questions to find it, and could not see any of their answers on the way. Now
+    // the tab reads as the eleven answers, and the one being changed is the one that opens.
+    Section(questionLabel(question), summary = answerSummary(question, state.persona)) {
       questionHint(question)?.let {
         Text(
           stringResource(it),
@@ -3370,7 +3433,9 @@ private fun ColumnScope.Routines(state: SettingsState, viewModel: SettingsViewMo
   // Routines added by voice while this screen was closed.
   LaunchedEffect(Unit) { viewModel.reloadStanding() }
 
-  Section(R.string.settings_standing_heading, open = true, summary = pluralStringResource(R.plurals.summary_routines, state.standing.size, state.standing.size)) {
+  // The only section on its tab, so collapsing it would hide the tab's entire contents behind
+  // a chevron and leave an empty screen above it.
+  Section(R.string.settings_standing_heading, collapsible = false, summary = pluralStringResource(R.plurals.summary_routines, state.standing.size, state.standing.size)) {
     Text(
       stringResource(R.string.settings_standing_detail),
       style = MaterialTheme.typography.bodySmall,
@@ -3630,6 +3695,27 @@ private fun questionLabel(question: Answers) =
     Answers.BIG -> R.string.persona_q_big
     Answers.ABOUT -> R.string.persona_q_about
   }
+
+/**
+ * What this question is answered with, in a line for the closed header.
+ *
+ * Empty for an unanswered one, which the header then simply leaves out - "not answered" on ten
+ * rows would be ten rows of noise, and the count of answered questions is already said above.
+ *
+ * The option labels are looked up through [optionLabel], so an answer stored by an older
+ * version whose option no longer exists is skipped rather than crashing the screen on it.
+ */
+@Composable
+private fun answerSummary(question: Answers, persona: Persona): String {
+  val answered = persona[question.id].orEmpty().filter { it.isNotBlank() }
+  if (answered.isEmpty()) return ""
+  if (question.kind == Answers.Kind.TEXT) return answered.first()
+  val labels = mutableListOf<String>()
+  for (option in answered) {
+    if (option in question.options) labels.add(stringResource(optionLabel(question, option)))
+  }
+  return labels.joinToString(", ")
+}
 
 private fun questionHint(question: Answers): Int? =
   when (question) {
