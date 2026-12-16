@@ -20,7 +20,6 @@ on:
       - 'app/**'
       - 'core/**'
       - 'engine/**'
-      - 'wear/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -208,8 +207,6 @@ jobs:
           LIN_KEYSTORE_PASSWORD: ${{ steps.keystore.outputs.password }}
           LIN_KEY_ALIAS: ${{ steps.keystore.outputs.alias }}
           LIN_KEY_PASSWORD: ${{ steps.keystore.outputs.key_password }}
-        # The phone app and the watch app, signed with the same key - which is what lets the two
-        # find each other over Wear OS.
         run: |
           # If the build ever stops making progress, say where: a thread dump of every Java
           # process after 14 minutes. A normal build takes about 6.
@@ -217,7 +214,7 @@ jobs:
             for pid in $(pgrep -x java); do echo "=== thread dump of $pid"; jstack "$pid" 2>&1 | head -80; done ) &
           watchdog=$!
           trap 'kill $watchdog 2>/dev/null || true' EXIT
-          ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease --console=plain
+          ./gradlew --no-daemon :app:assembleRelease --console=plain
 
       - name: Collect and rename the APKs
         env:
@@ -233,9 +230,6 @@ jobs:
             abi="${abi%-release}"
             cp "$apk" "dist/yoru-${VERSION}-${abi}.apk"
           done
-          if [ -f wear/build/outputs/apk/release/wear-release.apk ]; then
-            cp wear/build/outputs/apk/release/wear-release.apk "dist/yoru-${VERSION}-wear.apk"
-          fi
           if [ -z "$(ls -A dist)" ]; then
             echo "::error::No APKs were produced"
             exit 1
@@ -264,8 +258,9 @@ jobs:
             echo "something else. The universal APK works everywhere and is about half again as"
             echo "large."
             echo
-            echo "**On a Wear OS watch** (Galaxy Watch 4 or newer, Pixel Watch): install"
-            echo "\`yoru-${VERSION}-wear.apk\` on the watch. It needs this version of Yoru (or newer) on the phone."
+            echo "**On a Wear OS watch**: nothing to install. Turn on *Yoru in the car and on"
+            echo "your watch* in Settings, and Yoru appears on the wrist as a conversation you"
+            echo "can answer by voice."
             echo
             echo "Yoru needs a model, and fetches it itself: open the app, tap **Get a model**,"
             echo "then Download. Gemma 4 E2B is about 2.6 GB, so start it on Wi-Fi. There is no"

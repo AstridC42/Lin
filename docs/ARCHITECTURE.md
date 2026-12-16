@@ -159,19 +159,17 @@ or when Stop is tapped on its notification.
 
 ## The watch
 
-`wear/` is a separate, small app (same `applicationId` and signing key as the phone app, which is
-what lets Wear OS connect them). It cannot run Yoru's models, so it is a remote:
+There is no watch app, and that is deliberate: a Wear OS app cannot be installed from a
+sideloaded phone APK, so a second APK meant a second install over the watch's developer
+debugging every time. The wrist is served by the app the phone already has.
 
-1. The watch takes a question by voice (`RecognizerIntent`) or the watch's input picker
-   (`RemoteInputIntentHelper`), finds the phone advertising the `lin_phone` capability, and sends
-   it on `/lin/ask` (`watch/WatchLink`).
-2. On the phone, `wear/WearBridge` (a `WearableListenerService`, woken even with the app closed)
-   replies `/lin/working` and queues `wear/WatchWorker`, which answers with the same headless turn
-   the Android Auto chat uses (`model/HeadlessTurn`) and sends the short form back on `/lin/answer`.
-3. The watch shows it, reads it aloud if the question was spoken, or posts a notification if the
-   app was closed. Watch conversations are kept in the phone's history under `watch-` ids.
+`car/CarChat` posts the conversation as a `MessagingStyle` notification with a reply action
+carrying a `RemoteInput`. Android bridges notifications to a paired watch, and Wear OS renders
+exactly that shape as a conversation with a voice-reply button — so the same notification that
+Android Auto reads out in the car is the one on the wrist. A reply from either place arrives at
+`car/CarChatReceiver`, which answers with the headless turn (`model/HeadlessTurn`) and reposts.
 
-The message format is `core/wear/WearProtocol`, compiled into both apps so they cannot drift.
+One switch covers both: **Yoru in the car and on your watch**, in Settings → Voice.
 
 ## Android integrations
 

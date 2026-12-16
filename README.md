@@ -87,8 +87,9 @@ a company's cloud unless you point it there.
 
 **Everywhere**
 - Android Auto: a car screen with a mic button, and a hands-free chat through the car's messaging.
-- Wear OS (Galaxy Watch 4 and newer, Pixel Watch): ask from your wrist by voice or keyboard, with
-  a Tile for one-tap access. The phone does the thinking; the watch shows the answer and reads it out.
+- Wear OS: the same conversation appears on your wrist with a reply button, so you can ask by
+  voice from the watch and read the answer there. Nothing to install on the watch — it is the
+  phone app's notification, and the phone does the thinking.
 - Routines: questions Yoru asks itself on a schedule and notifies you with the answer — or,
   if you ask it to, stays quiet unless the answer is worth telling you.
 - MCP client: connect Yoru to any Model Context Protocol server for more tools, with a preset for
@@ -162,7 +163,6 @@ Needs JDK 21 and the Android SDK (platform 37). See [docs/BUILDING.md](docs/BUIL
 ```
 app/      Android app: UI (Jetpack Compose), tools, voice, car, notifications, DI (Hilt)
 engine/   The turn loop, on-device (LiteRT-LM) and server backends, tool calling, MCP
-wear/     The Wear OS watch app: a remote for Yoru on the phone
 core/     Plain Kotlin logic with unit tests: search, reading, memory, persona, settings, …
 docs/     Install, building, architecture, releasing, and the development log
 ```

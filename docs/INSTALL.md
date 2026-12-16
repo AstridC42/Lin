@@ -129,14 +129,9 @@ Two ways past:
 - **Talk in the background:** Settings → Voice → **Keep talking in the background**. A voice
   conversation then carries on with the screen off or in another app; a notification shows the
   microphone is in use, with Stop.
-- **On your watch** (Wear OS 3 or newer: Galaxy Watch 4 and later, Pixel Watch): a watch cannot
-  install an APK from a browser, so `yoru-…-wear.apk` goes on through the watch's debugging:
-  1. On the watch: Settings → About watch → Software information → tap **Software version** five
-     times. Then Settings → Developer options → turn on **ADB debugging** and **Wireless debugging**.
-  2. From the phone, an installer app such as *Wear Installer 2* or *Bugjaeger* pairs with the
-     watch over Wi-Fi and installs the APK. From a computer:
-     `adb pair <watch-ip>:<pair-port>`, `adb connect <watch-ip>:<port>`, `adb install yoru-…-wear.apk`.
-  3. Open Yoru on the watch, or add the **Ask Yoru** Tile. Tap **Speak** or **Type**; Yoru on the phone
-     answers. The phone needs the same version of Yoru (or newer).
+- **On your watch:** nothing to install. Turn on Settings → Voice → **Yoru in the car and on
+  your watch**, and Yoru appears on the wrist as a conversation with a reply button: tap it,
+  speak, and the phone answers there. It is the phone app's own notification, so the watch only
+  needs to be paired with notifications allowed.
 - **More switches with Shizuku:** with [Shizuku](https://shizuku.rikka.app/) running, Yoru can set
   Wi-Fi, Bluetooth, NFC and airplane mode directly instead of opening their panels.

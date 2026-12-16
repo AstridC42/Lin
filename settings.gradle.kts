@@ -47,4 +47,3 @@ rootProject.name = "Yoru"
 include(":app")
 include(":core")
 include(":engine")
-include(":wear")
