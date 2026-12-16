@@ -2063,6 +2063,12 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
 
   KnowledgeBase(state, viewModel)
 
+  // Above the list of every tool, not after it. This used to be nested inside the tools
+  // section, below a switch row for each of Lin's forty-odd tools - so adding a server meant
+  // scrolling past all of them to reach a control nobody could see was there. Reported as the
+  // feature having been removed, which is what unreachable means to the person holding it.
+  McpServers(viewModel)
+
   Section(R.string.settings_tools_heading, open = true) {
     Text(
       stringResource(R.string.settings_tools_detail),
@@ -2106,10 +2112,7 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
         Switch(checked = on, onCheckedChange = { viewModel.setToolEnabled(tool.name, it) })
       }
     }
-
-    McpServers(viewModel)
   }
-
 }
 
 /**
@@ -2315,6 +2318,99 @@ private fun searchProviderDetail(provider: SearchProvider) =
  * one: a remote server working while a laptop at home is asleep. One being unreachable does
  * not cost the others their tools.
  */
+/**
+ * Hindsight, with a door of its own.
+ *
+ * Underneath it is an MCP server like any other, and it could be added through the section
+ * below by typing the address and the headers. It is here as well because a memory bank is
+ * not a tool somebody adds once and forgets: it is where Lin's memory lives, it sits with
+ * Memory in this tab because that is where a person goes looking for it, and finding it
+ * meant knowing that a memory bank is an MCP server - which is an implementation detail
+ * nobody holding the phone should have to know.
+ *
+ * It writes the same stored entry, under a fixed name, so the two views cannot disagree.
+ */
+@Composable
+private fun ColumnScope.Hindsight(viewModel: SettingsViewModel) {
+  val servers by viewModel.mcpStatus.collectAsStateWithLifecycle()
+  val existing = servers.firstOrNull { it.server.name == HINDSIGHT }
+  var url by rememberSaveable { mutableStateOf("") }
+  var header by rememberSaveable { mutableStateOf("") }
+
+  Section(R.string.settings_hindsight, summary = existing?.server?.url.orEmpty()) {
+    Text(
+      stringResource(R.string.settings_hindsight_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (existing != null) {
+      LinCard(Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp)) {
+          Text(existing.server.url, style = MaterialTheme.typography.bodyMedium)
+          Text(
+            when {
+              existing.checking -> stringResource(R.string.settings_mcp_checking)
+              existing.trouble.isNotEmpty() -> existing.trouble
+              else ->
+                pluralStringResource(
+                  R.plurals.settings_mcp_tools,
+                  existing.toolCount,
+                  existing.toolCount,
+                )
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = viewModel::refreshMcp) {
+              Text(stringResource(R.string.settings_mcp_refresh))
+            }
+            TextButton(onClick = { viewModel.removeMcpServer(existing.server.url) }) {
+              Text(stringResource(R.string.settings_mcp_remove))
+            }
+          }
+        }
+      }
+    } else {
+      OutlinedTextField(
+        value = url,
+        onValueChange = { url = it },
+        label = { Text(stringResource(R.string.settings_hindsight_url)) },
+        placeholder = { Text("https://…/mcp/lin/") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      OutlinedTextField(
+        value = header,
+        onValueChange = { header = it },
+        label = { Text(stringResource(R.string.settings_mcp_header)) },
+        supportingText = { Text(stringResource(R.string.settings_mcp_header_detail)) },
+        singleLine = false,
+        minLines = 2,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      Button(
+        onClick = {
+          viewModel.addMcpServer(HINDSIGHT, url, header)
+          url = ""
+          header = ""
+        },
+        shape = RoundedCornerShape(20.dp),
+      ) {
+        Text(stringResource(R.string.settings_hindsight_save))
+      }
+    }
+    Text(
+      stringResource(R.string.settings_hindsight_not_yet),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+/** The name the bank is stored under, so the Hindsight box and the server list agree. */
+private const val HINDSIGHT = "Hindsight"
+
 @Composable
 private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
   val servers by viewModel.mcpStatus.collectAsStateWithLifecycle()
@@ -2474,23 +2570,20 @@ private fun ColumnScope.DataTab(
 ) {
   NotesSection(state, viewModel)
 
-  Section(R.string.settings_timing, summary = onOff(state.showTiming)) {
+  Section(
+    R.string.settings_timing,
+    collapsible = false,
+    checked = state.showTiming,
+    onCheckedChange = viewModel::setShowTiming,
+  ) {
     Text(
       stringResource(R.string.settings_timing_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    LinCard(Modifier.fillMaxWidth()) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(stringResource(R.string.settings_timing_show), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = state.showTiming, onCheckedChange = viewModel::setShowTiming)
-      }
-    }
   }
+
+  Hindsight(viewModel)
 
   AboutSection(viewModel)
 
@@ -2790,6 +2883,17 @@ private fun ColumnScope.Section(
   collapsible: Boolean = true,
   /** One line of where this stands, shown under the title while the section is closed. */
   summary: String = "",
+  /**
+   * A switch on the header, for a section that is a feature with an off.
+   *
+   * Null for a section that is not one - a list of models is not a thing you switch off. Where
+   * there is one, it belongs here rather than as the first row inside, because turning a
+   * feature off is the commonest reason to go looking for it and opening the section to reach
+   * its only control is a step that buys nothing. The switch takes its own taps, so hitting it
+   * does not also expand the section.
+   */
+  checked: Boolean? = null,
+  onCheckedChange: (Boolean) -> Unit = {},
   content: @Composable ColumnScope.() -> Unit,
 ) {
   // Saved per section, so turning the phone or unfolding it keeps what was open.
@@ -2826,6 +2930,9 @@ private fun ColumnScope.Section(
               overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
           }
+        }
+        if (checked != null) {
+          Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
         if (collapsible) {
           Icon(
@@ -2912,22 +3019,17 @@ private fun CollapsedPicker(
  */
 @Composable
 private fun ColumnScope.PersonaTab(state: SettingsState, viewModel: SettingsViewModel) {
-  Section(R.string.settings_style, summary = onOff(state.writeLikeMe)) {
+  Section(
+    R.string.settings_style,
+    collapsible = false,
+    checked = state.writeLikeMe,
+    onCheckedChange = viewModel::setWriteLikeMe,
+  ) {
     Text(
       stringResource(R.string.settings_style_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    LinCard(Modifier.fillMaxWidth()) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(stringResource(R.string.settings_style_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = state.writeLikeMe, onCheckedChange = viewModel::setWriteLikeMe)
-      }
-    }
   }
 
   Section(R.string.settings_persona_heading, collapsible = false) {

@@ -469,14 +469,6 @@ constructor(
     // types. Failures are reported on the settings screen rather than here: a server that is
     // asleep should cost its own tools and nothing else, least of all the first screen.
     viewModelScope.launch { runCatching { mcp.refresh() } }
-    // Whichever model is going to answer starts loading while the first question is being
-    // typed. On the phone that is minutes of reading and preparing weights, and it used to all
-    // happen after somebody pressed send. The conversation the first turn will need is built
-    // in the same breath, for the same reason.
-    viewModelScope.launch {
-      runCatching { backends.warm() }
-      runCatching { prepareConversation() }
-    }
     // The periodic check is re-synced at launch as well as when the list changes, because
     // WorkManager's queue does not survive the app's data being cleared and a routine that
     // silently stopped running is worse than one that never existed.
@@ -534,7 +526,35 @@ constructor(
   }
 
   /** Opens the microphone and sends what it hears. */
+  /**
+   * Starts loading whichever model will answer, ahead of the first question.
+   *
+   * **Not at launch.** This used to run from `init`, so that the minutes a phone spends
+   * reading and preparing weights overlapped with somebody typing. It did overlap - and it
+   * also ran when the app was opened to change a setting, glance at a past conversation or
+   * check a routine, which is most of the times an app is opened. Several gigabytes of
+   * weights being read on every open is felt across the whole phone, and that is what it felt
+   * like: Lin made the device slow the moment it appeared.
+   *
+   * So it is tied to intent instead of to the app existing. Tapping the composer or the
+   * microphone is the first unambiguous sign that a question is coming, and both happen
+   * seconds before send - which is where nearly all of the original benefit was.
+   *
+   * Idempotent, because both of those can happen several times before anything is asked, and
+   * each call would otherwise queue another load of the same weights.
+   */
+  fun warmUp() {
+    if (!warming.compareAndSet(false, true)) return
+    viewModelScope.launch {
+      runCatching { backends.warm() }
+      runCatching { prepareConversation() }
+    }
+  }
+
+  private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
+
   fun startListening() {
+    warmUp()
     if (_state.value.listening) return
     // Started here, while the person is tapping the microphone - the one moment Android allows
     // it - so the conversation can carry on if they then leave the app. See VoiceSession.

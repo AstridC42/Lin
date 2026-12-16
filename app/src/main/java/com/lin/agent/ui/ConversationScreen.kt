@@ -1482,6 +1482,9 @@ private fun ColumnScope.Composer(
         Modifier.weight(1f)
           .focusRequester(focus)
           .onFocusChanged {
+            // Tapping the box is the first sign a question is coming, and the model takes
+            // longer to load than anybody takes to type. See ConversationViewModel.warmUp.
+            if (it.isFocused) viewModel.warmUp()
             if (it.isFocused) hadFocus = true
             else if (hadFocus) {
               hadFocus = false
