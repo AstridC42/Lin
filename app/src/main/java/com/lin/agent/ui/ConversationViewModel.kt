@@ -67,6 +67,8 @@ import com.lin.agent.engine.delegationIsWorthIt
 import com.lin.agent.core.phone.permissionNeededBy
 import android.content.pm.PackageManager
 import com.lin.agent.core.calendar.todayLine
+import com.lin.agent.core.history.channelName
+import com.lin.agent.core.history.chatsIn
 import com.lin.agent.core.memory.Digest
 import com.lin.agent.core.training.TrainingArchive
 import com.lin.agent.core.training.TrainingData
@@ -350,6 +352,62 @@ constructor(
     get() = saved[KEY_CONVERSATION_ID]
 
   /**
+   * The channel the conversation on screen belongs to, or empty for the main chat.
+   *
+   * A flow rather than a getter like [currentChatId], because the drawer and the composer
+   * both show which channel this is and have to follow it changing; nothing else on the
+   * screen changes when it does, so there would be nothing to make them look again.
+   *
+   * It is kept in the saved state beside the conversation id, so the channel survives the
+   * screen being rebuilt and - more to the point - stays put when the half hour runs out and
+   * a fresh conversation starts underneath: a new conversation in a channel is still in it.
+   */
+  val channel: StateFlow<String> = saved.getStateFlow(KEY_CHANNEL, "")
+
+  /**
+   * Moves to a channel and starts a conversation there. Empty goes back to the main chat.
+   *
+   * There is nothing to create: a channel is the conversations in it (see
+   * [com.lin.agent.core.history.channelsOf]), so talking in one is what makes it. Until the
+   * first message is sent nobody but the person looking at the screen knows it exists, which
+   * is also why a channel opened by mistake needs no undoing.
+   */
+  fun openChannel(name: String) {
+    // Always a fresh conversation, even when the channel is the one already open: this is
+    // also what the drawer's own "new chat" does, and stopping because the channel had not
+    // changed would make that button do nothing every second time it was pressed.
+    saved[KEY_CHANNEL] = channelName(name)
+    startNewConversation()
+  }
+
+  /**
+   * Puts a past conversation in a channel, or back in the main chat with an empty [channel].
+   *
+   * The conversation itself is untouched - same id, same lines, same time - so this does not
+   * disturb where it sits in the drawer, and the one on screen stays on screen.
+   */
+  fun moveChat(id: String, channel: String) {
+    val chat = history.find(id) ?: return
+    val to = channelName(channel)
+    if (chat.channel == to) return
+    history.save(chat.copy(channel = to))
+    if (id == saved.get<String>(KEY_CONVERSATION_ID)) saved[KEY_CHANNEL] = to
+  }
+
+  /**
+   * Gives a channel another name, carrying its conversations across.
+   *
+   * Nothing stops the new name being one already in use: that merges the two, which is what
+   * somebody renaming "Work" to "Job" when "Job" exists means by it.
+   */
+  fun renameChannel(from: String, to: String) {
+    val renamed = channelName(to)
+    if (renamed.isEmpty()) return
+    for (chat in chatsIn(history.chats.value, from)) history.save(chat.copy(channel = renamed))
+    if (channel.value.equals(from.trim(), ignoreCase = true)) saved[KEY_CHANNEL] = renamed
+  }
+
+  /**
    * Brings back a past conversation, where it was left.
    *
    * The one on screen is saved first, so opening another never loses it. Marked as just active,
@@ -360,6 +418,9 @@ constructor(
     val chat = history.find(id) ?: return
     saved.get<String>(KEY_CONVERSATION_ID)?.let { captureNow(it) }
     saved[KEY_CONVERSATION_ID] = chat.id
+    // Opening a conversation goes to where it was held: answering in the main chat a thing
+    // that was asked in a channel would file the next message away from the one before it.
+    saved[KEY_CHANNEL] = chat.channel
     saved[KEY_LAST_ACTIVE] = System.currentTimeMillis()
     speaker.stop()
     stopListening()
@@ -1419,6 +1480,7 @@ constructor(
         com.lin.agent.core.history.chatTitle(lines),
         System.currentTimeMillis(),
         lines,
+        channel.value,
       )
     )
   }
@@ -1491,6 +1553,7 @@ constructor(
     const val KEY_ROLES = "conversation_roles"
     const val KEY_TEXTS = "conversation_texts"
     const val KEY_CONVERSATION_ID = "conversation_id"
+    const val KEY_CHANNEL = "conversation_channel"
     const val KEY_LAST_ACTIVE = "conversation_last_active"
     const val KEY_SUMMON = "conversation_summon"
   }

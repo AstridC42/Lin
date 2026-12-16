@@ -35,7 +35,9 @@ a company's cloud unless you point it there.
 
 **Conversation**
 - Chat with streaming answers, Markdown, sources as chips, copy / read aloud / retry / share.
-- Conversation history in a side drawer, with search.
+- Conversation history in a side drawer, with search across everything.
+- **Channels:** a subject with its own conversations, kept beside the main chat. Move a
+  conversation into one, rename a channel; an empty channel is simply gone.
 - Attach photos and documents (PDF, Word, text).
 - **Photo cut-out:** tap anything in a photo to cut it out, save it as a transparent PNG, blur
   the background, share it, or ask Yoru about it. Runs on the phone (Google's Magic Touch model).

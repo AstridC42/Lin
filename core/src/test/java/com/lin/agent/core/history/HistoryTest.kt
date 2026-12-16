@@ -19,6 +19,7 @@ package com.lin.agent.core.history
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class HistoryTest {
@@ -90,5 +91,53 @@ class HistoryTest {
     // An Ollama tag is the size, and stays.
     assertEquals("qwen3:32b · server", shortModelName("qwen3:32b · server"))
     assertEquals("Gemma 4 E2B", shortModelName("Gemma 4 E2B"))
+  }
+
+  @Test
+  fun `a conversation without a channel is the main chat, and reads back as one`() {
+    // Every conversation saved before channels existed. Absent has to mean the main chat.
+    val old = """[{"id":"a","title":"A","at":5,"lines":[{"u":true,"t":"hi"}]}]"""
+    assertEquals(listOf(""), chatsFrom(old).map { it.channel })
+    val chats = listOf(SavedChat("a", "A", 5, listOf(SavedLine(true, "hi")), "Work"))
+    assertEquals(chats, chatsFrom(storedChats(chats)))
+    // And the main chat's rows stay as small as they were.
+    assertFalse(storedChats(listOf(SavedChat("a", "A", 5, listOf()))).contains("channel"))
+  }
+
+  @Test
+  fun `the channels are the ones talked in, most recent first`() {
+    val chats =
+      listOf(
+        SavedChat("a", "A", 10, listOf(), "Work"),
+        SavedChat("b", "B", 30, listOf(), "Car"),
+        SavedChat("c", "C", 20, listOf(), "Work"),
+        SavedChat("d", "D", 40, listOf()),
+      )
+    assertEquals(listOf("Car", "Work"), channelsOf(chats).map { it.name })
+    assertEquals(listOf(30L, 20L), channelsOf(chats).map { it.updatedAt })
+    assertEquals(listOf(1, 2), channelsOf(chats).map { it.conversations })
+    assertEquals(listOf("d"), chatsIn(chats, "").map { it.id })
+    assertEquals(listOf("c", "a"), chatsIn(chats, "Work").map { it.id })
+  }
+
+  @Test
+  fun `one subject spelled two ways is one channel, kept as last written`() {
+    val chats =
+      listOf(SavedChat("a", "A", 10, listOf(), "work"), SavedChat("b", "B", 20, listOf(), " Work "))
+    val channels = channelsOf(chats)
+    assertEquals(1, channels.size)
+    assertEquals("Work", channels[0].name)
+    assertEquals(2, channels[0].conversations)
+    assertEquals(listOf("b", "a"), chatsIn(chats, "WORK").map { it.id })
+  }
+
+  @Test
+  fun `a channel name is one line, and nothing is not a channel`() {
+    assertEquals("Work trips", channelName("  Work\n  trips  "))
+    assertEquals("", channelName("   "))
+    assertEquals("", channelName(" ... "))
+    // Cut at a word, and never longer than the drawer can show.
+    assertEquals("The one about the thing we talked about", channelName("The one about the thing we talked about last week"))
+    assertEquals(10, channelName("abcdefghijklmnop", longest = 10).length)
   }
 }
