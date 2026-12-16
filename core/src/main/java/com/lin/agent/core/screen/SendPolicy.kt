@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,9 +16,9 @@
 
 package com.lin.agent.core.screen
 
-/** Whether Lin may press Send itself, and when. */
+/** Whether Yoru may press Send itself, and when. */
 enum class TapPolicy {
-  /** Never. Lin types the message and leaves it on screen. The default. */
+  /** Never. Yoru types the message and leaves it on screen. The default. */
   NEVER,
 
   /** Only when the person's own words asked for it to be sent. */
@@ -37,7 +37,7 @@ fun tapPolicyNamed(name: String?): TapPolicy =
  * The same rule as placing a call, and for the same reason: a sent message cannot be unsent.
  * The difference from a call is that this one is cheap to stage - the words are in the
  * composer, in the real app, with the real send button under the person's thumb - so the
- * default costs one tap and buys the guarantee that nothing Lin misheard ever left the phone.
+ * default costs one tap and buys the guarantee that nothing Yoru misheard ever left the phone.
  *
  * [askedToSend] is the person's own words, not the model's intention. "Tell Dad I'm late" is a
  * request to write and send; "draft something to Dad" is not. The caller decides which from

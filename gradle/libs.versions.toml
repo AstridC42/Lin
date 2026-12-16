@@ -39,7 +39,7 @@ concurrentFutures = "1.3.0"
 fragment = "1.9.1"
 # Home screen widgets.
 glance = "1.2.0"
-# Lin's own voice and hearing, and unpacking their model archives.
+# Yoru's own voice and hearing, and unpacking their model archives.
 sherpaOnnx = "v1.13.8"
 commonsCompress = "1.28.0"
 
@@ -52,7 +52,7 @@ androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-p
 androidx-window = { group = "androidx.window", name = "window", version = "1.5.0" }
 androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
 androidx-car-app-projected = { group = "androidx.car.app", name = "app-projected", version.ref = "carApp" }
-# Shizuku: the user's own ADB-shell privileges, lent to Lin one app at a time. See
+# Shizuku: the user's own ADB-shell privileges, lent to Yoru one app at a time. See
 # core/privileged for what is done with them and why the shell rather than hidden APIs.
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }

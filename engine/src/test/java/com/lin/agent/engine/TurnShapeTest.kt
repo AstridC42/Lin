@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,8 +62,8 @@ class TurnShapeTest {
 
   @Test
   fun aSystemPromptAloneIsEnoughToNeedOne() {
-    val shape = shapeOf(ask(systemPrompt = "You are Lin."))
-    assertEquals("You are Lin.", shape?.systemPrompt)
+    val shape = shapeOf(ask(systemPrompt = "You are Yoru."))
+    assertEquals("You are Yoru.", shape?.systemPrompt)
   }
 
   @Test
@@ -82,15 +82,15 @@ class TurnShapeTest {
   @Test
   fun twoIdenticalRequestsShareAShape() {
     assertEquals(
-      shapeOf(ask(systemPrompt = "You are Lin.", tools = listOf(aTool))),
-      shapeOf(ask(systemPrompt = "You are Lin.", tools = listOf(aTool))),
+      shapeOf(ask(systemPrompt = "You are Yoru.", tools = listOf(aTool))),
+      shapeOf(ask(systemPrompt = "You are Yoru.", tools = listOf(aTool))),
     )
   }
 
   /** The prompt is baked into the conversation, so a different prompt cannot reuse it. */
   @Test
   fun adifferentSystemPromptIsADifferentShape() {
-    assertNotEquals(shapeOf(ask(systemPrompt = "You are Lin.")), shapeOf(ask(systemPrompt = "Be terse.")))
+    assertNotEquals(shapeOf(ask(systemPrompt = "You are Yoru.")), shapeOf(ask(systemPrompt = "Be terse.")))
   }
 
   @Test

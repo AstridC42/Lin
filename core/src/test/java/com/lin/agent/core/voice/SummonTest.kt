@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import org.junit.Test
 /**
  * Asking a summoned question once.
  *
- * The bug this exists for: "Hey Lin, what's the time", then unfolding the phone, and the
+ * The bug this exists for: "Hey Yoru, what's the time", then unfolding the phone, and the
  * question going a second time because the screen was recreated and ran its start-up effect
  * again. The rule has to hold both ways round - a recreated screen must not re-ask, and
  * somebody repeating themselves must.

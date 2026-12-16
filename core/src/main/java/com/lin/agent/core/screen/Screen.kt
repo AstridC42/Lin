@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,7 +42,7 @@ data class ScreenNode(
  * Null rather than a best guess, and that is the rule that matters most here. Typing into the
  * wrong editable box is not a cosmetic mistake: on a messaging screen the other editable box
  * is the search field, and a message typed into search and then sent with the button next to
- * it goes to whoever the search happened to select. One ambiguous screen that Lin declines to
+ * it goes to whoever the search happened to select. One ambiguous screen that Yoru declines to
  * act on costs a sentence; one wrong guess costs somebody a message they did not write going
  * to somebody they did not choose.
  *
@@ -104,7 +104,7 @@ private fun isSearch(node: ScreenNode): Boolean = "search" in wordsOf(node)
  * Whole words rather than substrings, and it is not a nicety. `com.whatsapp:id/dynamic_send`
  * contains "mic"; `sticker_gallery` contains "ticker"; half the ids in an Android app contain
  * "pay" somewhere. A substring match on the dangerous list would quietly refuse to press
- * perfectly good send buttons, and the symptom - Lin types the message and then says it cannot
+ * perfectly good send buttons, and the symptom - Yoru types the message and then says it cannot
  * find the button - would look like the app having changed rather than like this list.
  *
  * Splitting on everything that is not a letter does the job: ids are separated by dots,

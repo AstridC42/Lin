@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ import com.lin.agent.voice.openAssistantSettings
 import com.lin.agent.voice.canAppearOverOtherApps
 
 /**
- * The first-run setup: one step per thing Lin needs, each saying what it is for, checking
+ * The first-run setup: one step per thing Yoru needs, each saying what it is for, checking
  * itself live, and opening the right place to allow it. Steps already done are skipped by
  * Next. Can be run again from Settings.
  */
@@ -115,7 +115,7 @@ fun SetupScreen(onDone: () -> Unit, viewModel: SettingsViewModel = hiltViewModel
   var at by rememberSaveable { mutableIntStateOf(0) }
   val step = SetupStep.entries[at.coerceIn(SetupStep.entries.indices)]
 
-  // Re-checked whenever Lin comes back to the front, which is how a grant made in the
+  // Re-checked whenever Yoru comes back to the front, which is how a grant made in the
   // system's own settings shows up here.
   var tick by remember { mutableIntStateOf(0) }
   val lifecycle = LocalLifecycleOwner.current
@@ -345,7 +345,7 @@ private fun ModelRow(
   }
 }
 
-/** The microphone, and Lin's own voice and hearing so it does not lean on the phone's. */
+/** The microphone, and Yoru's own voice and hearing so it does not lean on the phone's. */
 @Composable
 private fun ColumnScope.VoiceStep(state: SettingsState, viewModel: SettingsViewModel, askMic: () -> Unit) {
   Action(R.string.setup_allow_mic, askMic)
@@ -439,7 +439,7 @@ private fun ColumnScope.Summary(done: Set<SetupStep>, onPick: (SetupStep) -> Uni
   val missing = missingEssentials(done)
   val later = laterSteps(done)
 
-  // Finish first, because by here Lin works and the rest is extra. A screen whose only
+  // Finish first, because by here Yoru works and the rest is extra. A screen whose only
   // obvious action is at the bottom of a list of thirteen unfinished things reads as a list
   // of thirteen unfinished things.
   Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {

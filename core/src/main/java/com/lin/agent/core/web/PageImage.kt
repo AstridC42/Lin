@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import java.net.URI
  * Every assistant that searches well shows pictures beside the answer, and an image-search API
  * is one more key to ask for. But almost every page already names its own preview image in
  * `og:image` or `twitter:image`, chosen by the people who made the page to represent it - so
- * reading the pages Lin is already reading gives pictures with every search service, for free.
+ * reading the pages Yoru is already reading gives pictures with every search service, for free.
  */
 fun pageImage(html: String, pageUrl: String): String? {
   val head = html.take(HEAD_BYTES)

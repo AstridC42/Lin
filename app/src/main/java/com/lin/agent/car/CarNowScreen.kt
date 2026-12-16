@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  * What is worth knowing while driving: the next reminder, who is waiting for a reply, what is
  * playing.
  *
- * A screen of its own rather than part of the first one. The screen Lin opens on is a
+ * A screen of its own rather than part of the first one. The screen Yoru opens on is a
  * microphone and four tiles and nothing else - five things somebody can hit without reading -
  * and a list of today's facts does not belong beside them however useful it is. It is one tap
  * away, where somebody who wants it can go and look.

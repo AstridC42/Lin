@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,7 +43,7 @@ import com.lin.agent.core.voice.WakeWord
 import com.lin.agent.core.voice.wakeRoute
 
 /**
- * Listens for "Hey Lin" while the app is not open.
+ * Listens for "Hey Yoru" while the app is not open.
  *
  * A foreground service with a permanent notification, which is not a formality: this holds the
  * microphone open, and an app that listens without something on screen saying so is doing the
@@ -51,7 +51,7 @@ import com.lin.agent.core.voice.wakeRoute
  *
  * **What this is not.** A wake-word engine listens to audio at almost no cost. This runs the
  * speech recogniser in a loop and reads the words, because no pre-trained wake-word model
- * exists for "Hey Lin" - the open ones ship "Hey Jarvis" and "Okay Nabu", and a custom one
+ * exists for "Hey Yoru" - the open ones ship "Hey Jarvis" and "Okay Nabu", and a custom one
  * means an account with somebody's cloud. So the battery cost is real, the setting says so,
  * and it is off until turned on. The matcher is kept apart in [WakeWord] so a proper model can
  * replace the listening half without touching the rest.
@@ -84,7 +84,7 @@ class WakeService : Service() {
       return START_NOT_STICKY
     }
 
-    // One notification at a time: the car one is an offer to start listening, and while Lin
+    // One notification at a time: the car one is an offer to start listening, and while Yoru
     // is listening the offer is noise. Put back on the way out, if it was there.
     carNotificationWasUp = CarNotification.isShowing(this)
     if (carNotificationWasUp) CarNotification.show(this, false)
@@ -119,7 +119,7 @@ class WakeService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
           )
         // Stopping has to be reachable from the notification itself. The switch in settings
-        // means "listen when Lin opens"; this is "stop listening now", and in a car the
+        // means "listen when Yoru opens"; this is "stop listening now", and in a car the
         // settings screen is not somewhere anybody should be going.
         val stop =
           PendingIntent.getForegroundService(
@@ -198,7 +198,7 @@ class WakeService : Service() {
   /**
    * Brings up the panel, listening, with whatever was said after the phrase.
    *
-   * The panel rather than the whole app: "Hey Lin, what's the time" should not take over the
+   * The panel rather than the whole app: "Hey Yoru, what's the time" should not take over the
    * screen of whatever somebody was doing when they said it. See [com.lin.agent.AssistActivity].
    *
    * A token per wake, so that two wakes are two summons even when the same words were said
@@ -218,7 +218,7 @@ class WakeService : Service() {
     val route =
       wakeRoute(
         canAppearOverOtherApps = Settings.canDrawOverlays(this),
-        // An app with a window on screen may start another, so this works while Lin is open
+        // An app with a window on screen may start another, so this works while Yoru is open
         // even with nothing granted. Read from the process lifecycle rather than guessed.
         appHasVisibleWindow =
           ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED),
@@ -331,7 +331,7 @@ class WakeService : Service() {
     /** How the activity knows it was opened by the wake word rather than by a tap. */
     const val ACTION_WOKEN = "com.lin.agent.action.WOKEN"
 
-    /** Whatever was said after "Hey Lin", so it does not have to be said twice. */
+    /** Whatever was said after "Hey Yoru", so it does not have to be said twice. */
     const val EXTRA_SAID = "com.lin.agent.extra.SAID"
 
     /** Which wake this is, so the question goes exactly once. See Summon. */
@@ -340,7 +340,7 @@ class WakeService : Service() {
     /**
      * Whether the microphone is open right now.
      *
-     * For Lin's car screen, which has no window and so cannot watch a flow - it is drawn once
+     * For Yoru's car screen, which has no window and so cannot watch a flow - it is drawn once
      * and asked to redraw, and at that moment it needs to label one button either "listen" or
      * "stop". A process-wide flag is enough for that and wrong for anything else: it says
      * nothing after the process is killed, which is also when the service is gone.

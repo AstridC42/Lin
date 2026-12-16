@@ -1,4 +1,4 @@
-# Checks that Lin builds and its tests pass, on every pull request and every push to main.
+# Checks that Yoru builds and its tests pass, on every pull request and every push to main.
 #
 # It produces nothing installable on purpose: delivery is release_lin.yml's job, which publishes
 # signed builds to the Releases page. This is the fast gate - does it build, do the tests pass.

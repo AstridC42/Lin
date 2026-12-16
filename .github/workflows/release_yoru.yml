@@ -1,17 +1,17 @@
-# Builds and publishes Lin.
+# Builds and publishes Yoru.
 #
 # Two modes, one workflow, because the signing arrangement below is long and having two copies of
 # it is how they drift apart:
 #
-#   * every push to main that touches the app's code updates a rolling `lin-dev` pre-release, so the
-#     newest build always has a stable download link;
-#   * run by hand with a version, it publishes `lin-v<version>` as a real release.
+#   * every push to main that touches the app's code publishes a `yoru-0.1.0-dev.N` pre-release, so
+#     the newest build always has a download link;
+#   * run by hand with a version, it publishes `yoru-v<version>` as a real release.
 #
 # Release assets rather than Actions artifacts, deliberately. Artifacts count against a 500 MB
 # allowance that the first version filled, after which every upload failed silently and there was
 # no way to install anything. Release assets have no such limit, and a link that does not change
 # is easier to use from a phone than digging into a workflow run.
-name: Release Lin
+name: Release Yoru
 
 on:
   push:
@@ -24,7 +24,7 @@ on:
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
-      - '.github/workflows/release_lin.yml'
+      - '.github/workflows/release_yoru.yml'
   workflow_dispatch:
     inputs:
       version:
@@ -33,7 +33,7 @@ on:
         default: ''
         type: string
       title:
-        description: 'Release title (e.g. Lin_V1.0). Empty uses "Lin <version>".'
+        description: 'Release title (e.g. Lin_V1.0). Empty uses "Yoru <version>".'
         required: false
         default: ''
         type: string
@@ -45,12 +45,12 @@ concurrency:
   # Run level, so a newer push supersedes an in-flight build of an older one.
   # Per trigger, so a release run by hand is never cancelled by - and never cancels - the test
   # build a push starts.
-  group: release-lin-${{ github.event_name }}-${{ github.ref }}
+  group: release-yoru-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   release:
-    name: Build and publish Lin
+    name: Build and publish Yoru
     runs-on: ubuntu-latest
     # A build takes about 6 minutes. Without a limit, one that stalls sits for hours.
     timeout-minutes: 30
@@ -102,13 +102,13 @@ jobs:
           set -euo pipefail
           if [ -n "$ASKED" ]; then
             name="$ASKED"
-            tag="lin-v$ASKED"
+            tag="yoru-v$ASKED"
             prerelease=false
           else
             name="0.1.0-dev.${GITHUB_RUN_NUMBER}"
             # One release per build. The repository uses immutable releases, which freeze a
             # release once it is published, so a single rolling release cannot be refilled.
-            tag="lin-${name}"
+            tag="yoru-${name}"
             # A pre-release, so the newest numbered release stays the "latest" download.
             prerelease=true
           fi
@@ -144,7 +144,7 @@ jobs:
             -keystore ci-keystore/star-ci.jks -storetype PKCS12 -alias star \
             -keyalg RSA -keysize 4096 -validity 10950 \
             -storepass "$CI_KEYSTORE_PASSWORD" -keypass "$CI_KEYSTORE_PASSWORD" \
-            -dname "CN=Lin Test Builds, OU=CI, O=Lin"
+            -dname "CN=Yoru Test Builds, OU=CI, O=Yoru"
 
       - name: Save the CI signing key
         if: ${{ env.KEYSTORE_BASE64 == '' && steps.signing-cache.outputs.cache-hit != 'true' }}
@@ -231,10 +231,10 @@ jobs:
             # app-arm64-v8a-release -> arm64-v8a
             abi="${base#app-}"
             abi="${abi%-release}"
-            cp "$apk" "dist/lin-${VERSION}-${abi}.apk"
+            cp "$apk" "dist/yoru-${VERSION}-${abi}.apk"
           done
           if [ -f wear/build/outputs/apk/release/wear-release.apk ]; then
-            cp wear/build/outputs/apk/release/wear-release.apk "dist/lin-${VERSION}-wear.apk"
+            cp wear/build/outputs/apk/release/wear-release.apk "dist/yoru-${VERSION}-wear.apk"
           fi
           if [ -z "$(ls -A dist)" ]; then
             echo "::error::No APKs were produced"
@@ -252,20 +252,22 @@ jobs:
           set -euo pipefail
           # The stable release this one follows. Empty on the very first release, and empty if
           # the tag was pruned away, which is why every use of it below has a fallback.
-          LAST_STABLE="$(git tag --list 'lin-v*' --sort=-v:refname | head -n 1 || true)"
+          # Both prefixes: the app was renamed, so the stable this build follows may still be
+          # a lin-v... tag from before that.
+          LAST_STABLE="$(git tag --list 'yoru-v*' 'lin-v*' --sort=-v:refname | head -n 1 || true)"
           export LAST_STABLE
           echo "Comparing against ${LAST_STABLE:-nothing}"
           {
-            echo "Lin ${VERSION}, built from \`${GITHUB_SHA:0:7}\`."
+            echo "Yoru ${VERSION}, built from \`${GITHUB_SHA:0:7}\`."
             echo
-            echo "**Take \`lin-${VERSION}-arm64-v8a.apk\`** unless you know your phone is"
+            echo "**Take \`yoru-${VERSION}-arm64-v8a.apk\`** unless you know your phone is"
             echo "something else. The universal APK works everywhere and is about half again as"
             echo "large."
             echo
             echo "**On a Wear OS watch** (Galaxy Watch 4 or newer, Pixel Watch): install"
-            echo "\`lin-${VERSION}-wear.apk\` on the watch. It needs this version of Lin (or newer) on the phone."
+            echo "\`yoru-${VERSION}-wear.apk\` on the watch. It needs this version of Yoru (or newer) on the phone."
             echo
-            echo "Lin needs a model, and fetches it itself: open the app, tap **Get a model**,"
+            echo "Yoru needs a model, and fetches it itself: open the app, tap **Get a model**,"
             echo "then Download. Gemma 4 E2B is about 2.6 GB, so start it on Wi-Fi. There is no"
             echo "stand-in - until a model is on the phone, the app says so rather than"
             echo "pretending to answer."
@@ -305,7 +307,7 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: ${{ inputs.title != '' && inputs.title || format('Lin {0}', steps.version.outputs.name) }}
+          name: ${{ inputs.title != '' && inputs.title || format('Yoru {0}', steps.version.outputs.name) }}
           body_path: release-notes.md
           draft: true
           prerelease: ${{ steps.version.outputs.prerelease }}
@@ -345,17 +347,18 @@ jobs:
           }
           # The old rolling release, which immutable releases left empty.
           echo "$releases" | awk '$3 == "lin-dev"' | drop
-          # Newest test build stays.
-          echo "$releases" | awk '$3 ~ /^lin-0\.1\.0-dev\./' | tail -n +2 | drop
+          # Newest test build stays. Both prefixes, so the builds from before the app was
+          # renamed are still recognised as test builds and swept up in their turn.
+          echo "$releases" | awk '$3 ~ /^(yoru|lin)-0\.1\.0-dev\./' | tail -n +2 | drop
           # Newest numbered release stays.
-          echo "$releases" | awk '$3 ~ /^lin-v/' | tail -n +2 | drop
+          echo "$releases" | awk '$3 ~ /^(yoru|lin)-v/' | tail -n +2 | drop
 
       - name: Say where it went
         run: |
           {
-            echo "### Lin ${{ steps.version.outputs.name }}"
+            echo "### Yoru ${{ steps.version.outputs.name }}"
             echo
             echo "Published to [${{ steps.version.outputs.tag }}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${{ steps.version.outputs.tag }})."
             echo
-            echo "Take \`lin-${{ steps.version.outputs.name }}-arm64-v8a.apk\`."
+            echo "Take \`yoru-${{ steps.version.outputs.name }}-arm64-v8a.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"

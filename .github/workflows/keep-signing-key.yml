@@ -20,7 +20,7 @@ name: Own the signing key
 # Keeps the CI signing key alive.
 #
 # Actions caches are evicted after seven days without a read, and this one holds the only copy of
-# the key that Lin's releases are signed with - there is no copy in the repository, by design. If
+# the key that Yoru's releases are signed with - there is no copy in the repository, by design. If
 # it is ever lost, builds get a fresh key and stop installing over the ones already on a phone,
 # which for this app means an uninstall and a two-and-a-half gigabyte model re-download.
 #
@@ -68,7 +68,7 @@ jobs:
             -keystore ci-keystore/star-ci.jks -storetype PKCS12 -alias star \
             -keyalg RSA -keysize 4096 -validity 10950 \
             -storepass "$CI_KEYSTORE_PASSWORD" -keypass "$CI_KEYSTORE_PASSWORD" \
-            -dname "CN=Lin CI, OU=CI, O=Lin, L=, ST=, C=ZZ"
+            -dname "CN=Yoru CI, OU=CI, O=Yoru, L=, ST=, C=ZZ"
 
       - name: Save the CI signing key
         if: ${{ steps.signing-cache.outputs.cache-hit != 'true' }}

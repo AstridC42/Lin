@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ class DigestTest {
   @Test
   fun whatTheAssistantDidIsNotAMemoryEither() {
     assertFalse(Digest.worthKeeping("I helped them draft an email."))
-    assertFalse(Digest.worthKeeping("Lin called Ben Elbit for them."))
+    assertFalse(Digest.worthKeeping("Yoru called Ben Elbit for them."))
     assertFalse(Digest.worthKeeping("The assistant opened the dialer."))
   }
 

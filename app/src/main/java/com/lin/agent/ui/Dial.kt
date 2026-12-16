@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ import com.lin.agent.R
 import com.lin.agent.core.layout.DialState
 
 /**
- * The brass dial: a bezel, a ring of ticks and one arc that says what Lin is doing.
+ * The brass dial: a bezel, a ring of ticks and one arc that says what Yoru is doing.
  *
  * Drawn in code rather than from an image so it takes the theme's colours (a light parchment
  * dial is the same drawing) and every number in it is the same fraction of its size at any size

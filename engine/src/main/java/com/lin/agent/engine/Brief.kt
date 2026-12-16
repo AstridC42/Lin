@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ data class Budget(
      * that was going fine. Ten, with the clock and the repetition guard still underneath it,
      * leaves room for the work without leaving room for a loop.
      *
-     * Fourteen since Lin was asked to chain tools until a job is done: search, read two pages,
+     * Fourteen since Yoru was asked to chain tools until a job is done: search, read two pages,
      * check a note and write one is already seven, and the cap should be hit by a loop, not by
      * a job that was going well. The repeated-call guard and the clock are what stop a loop.
      */

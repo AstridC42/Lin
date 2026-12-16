@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,9 +56,9 @@ class SwitchesTest {
   }
 
   @Test
-  fun `something Lin cannot touch is not quietly turned into something it can`() {
+  fun `something Yoru cannot touch is not quietly turned into something it can`() {
     // Mobile data is not Wi-Fi. Saying so is the only honest answer; matching it to the
-    // nearest thing Lin can reach would turn the wrong radio off.
+    // nearest thing Yoru can reach would turn the wrong radio off.
     assertNull(switchNamed("mobile data"))
     assertNull(switchNamed("hotspot"))
     assertNull(switchNamed(""))
@@ -99,7 +99,7 @@ class SwitchesTest {
   @Test
   fun `the radios can only be opened, whatever the SDK still compiles`() {
     // setWifiEnabled and BluetoothAdapter.enable are still in the SDK and still compile; they
-    // return false rather than failing loudly. This table is what stops Lin calling them and
+    // return false rather than failing loudly. This table is what stops Yoru calling them and
     // reporting success.
     assertEquals(Reach.OPENS_IT, reachOf(Switch.WIFI))
     assertEquals(Reach.OPENS_IT, reachOf(Switch.BLUETOOTH))

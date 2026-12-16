@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,7 +73,7 @@ class ScreenshotTool(private val context: Context, private val browser: Kitesurf
         is BrowserResult.Got -> shot.value
         is BrowserResult.Failed -> return ToolResult.Failed(shot.reason)
       }
-    val jpeg = scaledJpeg(bytes) ?: return ToolResult.Failed("Cloudflare sent a picture Lin could not open.")
+    val jpeg = scaledJpeg(bytes) ?: return ToolResult.Failed("Cloudflare sent a picture Yoru could not open.")
     val file = File(context.cacheDir, "page-${System.currentTimeMillis()}.jpg")
     val shows = if (runCatching { file.writeBytes(jpeg) }.isSuccess) listOf("file://${file.absolutePath}") else emptyList()
     return ToolResult.Ok(

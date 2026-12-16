@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Qdrant: the vector database Lin keeps its knowledge base in, running wherever the user runs
+ * Qdrant: the vector database Yoru keeps its knowledge base in, running wherever the user runs
  * it - a box at home, a container on a server, Qdrant's own cloud.
  *
  * Theirs, not ours, and that is the reason to support it rather than build something. A phone
@@ -87,7 +87,7 @@ object Qdrant {
   /**
    * The body that creates the collection, sized for the embedder on this phone.
    *
-   * Cosine, because that is what the embeddings are compared with everywhere else in Lin - see
+   * Cosine, because that is what the embeddings are compared with everywhere else in Yoru - see
    * [com.lin.agent.core.memory]. A collection created with a different measure would return
    * results that are subtly in the wrong order rather than failing, which is the worst way for
    * this to be wrong.

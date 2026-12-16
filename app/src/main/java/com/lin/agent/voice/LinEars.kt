@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Lin's own hearing: speech to text on the phone with Moonshine or Whisper through sherpa-onnx,
+ * Yoru's own hearing: speech to text on the phone with Moonshine or Whisper through sherpa-onnx,
  * and Silero to hear when somebody starts and stops. Nothing said goes to any other app.
  *
  * Words appear while they are being said - the speech so far is re-read about once a second,
@@ -72,7 +72,7 @@ constructor(
   private var recognizer: OfflineRecognizer? = null
   private var loadedFor = ""
 
-  /** The hearing that would listen now, if Lin's own is on and it and Silero are downloaded. */
+  /** The hearing that would listen now, if Yoru's own is on and it and Silero are downloaded. */
   suspend fun chosen(): CatalogModel? {
     if (!runCatching { settings.ownVoice.first() }.getOrDefault(true)) return null
     if (!store.isPresent(ModelCatalog.SILERO_VAD)) return null
@@ -86,14 +86,14 @@ constructor(
   fun listen(model: CatalogModel): Flow<Heard> =
     callbackFlow {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-          trySend(Heard.Failed("Lin needs the microphone permission to listen."))
+          trySend(Heard.Failed("Yoru needs the microphone permission to listen."))
           close()
           return@callbackFlow
         }
         val asr = loading.withLock { recognizerFor(model) }
         val vad = speechDetector()
         if (asr == null || vad == null) {
-          trySend(Heard.Failed("Lin's hearing could not be loaded."))
+          trySend(Heard.Failed("Yoru's hearing could not be loaded."))
           close()
           return@callbackFlow
         }
@@ -148,7 +148,7 @@ constructor(
               }
             }
             val text = final?.trim().orEmpty()
-            trySend(if (text.isNotEmpty()) Heard.Final(text) else Heard.Failed("Lin didn't hear anything."))
+            trySend(if (text.isNotEmpty()) Heard.Final(text) else Heard.Failed("Yoru didn't hear anything."))
             close()
           }
 

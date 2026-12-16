@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,10 @@ package com.lin.agent.core.wear
 import org.json.JSONObject
 
 /**
- * What Lin's watch app and the phone say to each other, over Wear OS's Data Layer.
+ * What Yoru's watch app and the phone say to each other, over Wear OS's Data Layer.
  *
- * The watch cannot run Lin's models, so it is a remote: it sends the question, the phone answers
- * with the same Lin that runs in the app, and the answer comes back. Shared by both apps so the
+ * The watch cannot run Yoru's models, so it is a remote: it sends the question, the phone answers
+ * with the same Yoru that runs in the app, and the answer comes back. Shared by both apps so the
  * two ends cannot disagree about a path or a field.
  */
 object WearProtocol {
@@ -32,12 +32,12 @@ object WearProtocol {
   /** Phone to watch: the answer - see [answer]. */
   const val PATH_ANSWER = "/lin/answer"
 
-  /** Phone to watch: the question arrived and Lin is working on it. */
+  /** Phone to watch: the question arrived and Yoru is working on it. */
   const val PATH_WORKING = "/lin/working"
 
   /**
    * The capability the phone app advertises, which is how the watch finds the right phone - the
-   * one with Lin on it - among everything it is connected to.
+   * one with Yoru on it - among everything it is connected to.
    */
   const val PHONE_CAPABILITY = "lin_phone"
 

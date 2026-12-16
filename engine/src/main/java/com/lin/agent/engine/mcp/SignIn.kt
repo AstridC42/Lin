@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ package com.lin.agent.engine.mcp
  * Telling "you are not signed in" apart from "the server is down".
  *
  * A server behind Cloudflare Access, or any other login proxy, does not answer an MCP request
- * with an MCP error. It answers with a web page - the sign-in page - or redirects to one. Lin
+ * with an MCP error. It answers with a web page - the sign-in page - or redirects to one. Yoru
  * asked for JSON and got HTML, and every message it could honestly produce from that is some
  * version of "the server answered 403", which is exactly what a firewall, a wrong path and a
  * dead container all look like too.
@@ -30,7 +30,7 @@ package com.lin.agent.engine.mcp
  * can do something about in the next minute, and it is the only one that is invisible from the
  * outside: the URL is right, the server is up, and it still does not work.
  *
- * Lin cannot complete an interactive sign-in. There is no browser behind this and no cookie
+ * Yoru cannot complete an interactive sign-in. There is no browser behind this and no cookie
  * jar, so a login page is a dead end rather than a step - which is why the message says what
  * to do instead of asking the person to sign in.
  */
@@ -54,15 +54,15 @@ fun looksLikeSignIn(status: Int, contentType: String?, body: String): String? {
   return when {
     access ->
       "that address is behind Cloudflare Access, which sent a sign-in page instead of an " +
-        "answer. Lin has no browser to sign in with, so it needs a service token: add " +
+        "answer. Yoru has no browser to sign in with, so it needs a service token: add " +
         "CF-Access-Client-Id and CF-Access-Client-Secret as two header lines on this server."
     isHtml ->
       "that address answered with a web page rather than MCP, which usually means a login " +
-        "sits in front of it or the path is wrong. Lin cannot sign in through a page; it " +
+        "sits in front of it or the path is wrong. Yoru cannot sign in through a page; it " +
         "needs an address that answers JSON, with any token as a header line."
     else ->
       "that address redirected somewhere else ($status), which usually means a login sits in " +
-        "front of it. Lin does not follow a sign-in; it needs a token as a header line."
+        "front of it. Yoru does not follow a sign-in; it needs a token as a header line."
   }
 }
 

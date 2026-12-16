@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import com.lin.agent.core.car.CAR_SHORTCUTS
 import com.lin.agent.core.car.CarShortcut
 
 /**
- * The words on Lin's car tiles: the four a phone starts with, and what they can be changed to
+ * The words on Yoru's car tiles: the four a phone starts with, and what they can be changed to
  * from the car itself.
  *
  * Here rather than in the core module because they are sentences in the user's language, and

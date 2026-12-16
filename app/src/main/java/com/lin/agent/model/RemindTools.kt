@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,8 +30,8 @@ import java.time.ZoneId
 /**
  * Tells the user something at a time they chose.
  *
- * The thing Lin was asked for and did not have. Until this existed the nearest tool opened the
- * clock app with an alarm half filled in, which is not a reminder - it is Lin asking somebody
+ * The thing Yoru was asked for and did not have. Until this existed the nearest tool opened the
+ * clock app with an alarm half filled in, which is not a reminder - it is Yoru asking somebody
  * else to set one - and the gap showed: "remind me to take the bins out at six" got an answer
  * about the clock app being open.
  *
@@ -67,7 +67,7 @@ class RemindTool(private val book: ReminderBook, private val zone: () -> ZoneId)
   override val roles = setOf(AgentRole.ORCHESTRATOR)
 
   override val guidance =
-    "remind_me is how the user is told something later: Lin's own notification arrives at " +
+    "remind_me is how the user is told something later: Yoru's own notification arrives at " +
       "that moment whether or not the app is open. Prefer it to set_timer_or_alarm for " +
       "anything that is a reminder rather than a clock alarm, and always read back the time " +
       "it gives you."
@@ -95,10 +95,10 @@ class RemindTool(private val book: ReminderBook, private val zone: () -> ZoneId)
     val late =
       if (book.exactAllowed()) ""
       else
-        " It may arrive a few minutes late: exact alarms are switched off for Lin, which the " +
+        " It may arrive a few minutes late: exact alarms are switched off for Yoru, which the " +
           "user can change under Alarms & reminders in Android settings."
     return ToolResult.Ok(
-      "Set: \"${reminder.text}\", ${whenInWords(reminder.atMillis, now, here)}. Lin will send " +
+      "Set: \"${reminder.text}\", ${whenInWords(reminder.atMillis, now, here)}. Yoru will send " +
         "the notification itself.$late Read the time back so the user can correct it."
     )
   }
@@ -115,7 +115,7 @@ class ListRemindersTool(private val book: ReminderBook, private val zone: () -> 
 
   override val name = "list_reminders"
 
-  override val description = "List the reminders Lin will send, soonest first."
+  override val description = "List the reminders Yoru will send, soonest first."
 
   override val parameters = emptyList<ToolParameter>()
 

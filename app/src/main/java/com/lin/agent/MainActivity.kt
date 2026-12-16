@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,7 +58,7 @@ import com.lin.agent.ui.theme.LinTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Lin opened rather than summoned: the whole app, with the conversation and the settings behind
+ * Yoru opened rather than summoned: the whole app, with the conversation and the settings behind
  * it. Being summoned brings up a panel instead, which is its own activity for reasons stated in
  * [AssistActivity].
  *
@@ -102,12 +102,12 @@ class MainActivity : ComponentActivity() {
     // Summoned, but at the wrong door.
     //
     // Android stores the chosen assistant as a component name rather than as a package - a
-    // phone told "Lin" before the panel existed still points at this activity by name, and an
+    // phone told "Yoru" before the panel existed still points at this activity by name, and an
     // update that moved the ASSIST filter elsewhere does not change what was stored. The
     // system then starts this activity explicitly, no filter needed, and the whole app opens
     // over whatever somebody was doing: the thing the panel was built to stop.
     //
-    // So a summons that lands here is handed straight on. Re-picking Lin in the phone's
+    // So a summons that lands here is handed straight on. Re-picking Yoru in the phone's
     // assistant settings makes the system point at the panel directly and skips this hop,
     // but nobody should have to know that.
     if (intent?.action in SUMMONS) {
@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
         // A saved string rather than a navigation graph. There are three screens now; a
         // navigation library for three is still ceremony, and rememberSaveable means the
         // choice survives a fold, which on this hardware happens constantly.
-        // A document shared to Lin opens the Documents screen with it already added, rather
+        // A document shared to Yoru opens the Documents screen with it already added, rather
         // than the conversation - the share said what the user wanted to do, and landing in the
         // chat would leave them wondering whether it arrived.
         val shared =
@@ -238,14 +238,14 @@ class MainActivity : ComponentActivity() {
           // rather than a choice: from Android 14 a microphone foreground service cannot be
           // started from the background, so a BOOT_COMPLETED receiver would throw rather than
           // listen. An activity on screen is the one place it is allowed. The cost is that
-          // after a restart, Lin has to be opened once.
+          // after a restart, Yoru has to be opened once.
           val settings =
             EntryPointAccessors.fromApplication(
                 this@MainActivity.applicationContext,
                 SettingsEntryPoint::class.java,
               )
               .settings()
-          // First launch, or the first after this update: walk through what Lin needs.
+          // First launch, or the first after this update: walk through what Yoru needs.
           if (shared == null && !settings.setupDone.first()) screen = SETUP
           if (settings.wakeWord.first()) WakeService.start(this@MainActivity)
           // Put the car notification back after a restart. It is how listening is started

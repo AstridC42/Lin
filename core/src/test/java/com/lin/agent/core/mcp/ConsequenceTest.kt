@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -88,9 +88,9 @@ class ConsequenceTest {
   /**
    * A memory server's tools must not be staged.
    *
-   * Lin's memory is about to live on an MCP server, and recall runs on ordinary turns -
+   * Yoru's memory is about to live on an MCP server, and recall runs on ordinary turns -
    * several times a conversation, with nobody looking at the screen during a voice exchange.
-   * A confirmation card in front of it would stop Lin remembering anything at all.
+   * A confirmation card in front of it would stop Yoru remembering anything at all.
    */
   @Test
   fun `remembering is not an action that needs confirming`() {

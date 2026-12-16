@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 
 /**
- * How things move in Lin, in one place.
+ * How things move in Yoru, in one place.
  *
  * There were seven different durations across two screens, none of them chosen in relation to
  * any other - 140, 200, 220, 260, 320. Individually each looked fine. Together they are why

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ import com.lin.agent.core.car.forTheCar
 import com.lin.agent.core.history.SavedLine
 
 /**
- * Lin's side of the car conversation: one messaging notification, written the way Android Auto
+ * Yoru's side of the car conversation: one messaging notification, written the way Android Auto
  * requires before it will show it - MessagingStyle, a reply action carrying a RemoteInput, and
  * a mark-as-read action, both with semantic actions and neither opening a screen.
  *

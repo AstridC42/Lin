@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -66,18 +66,18 @@ internal fun settingsOf(carContext: CarContext): com.lin.agent.core.settings.Set
   carDeps(carContext).settings()
 
 /**
- * The screen Lin opens on in a car: a microphone and four tiles.
+ * The screen Yoru opens on in a car: a microphone and four tiles.
  *
  * Five large targets and nothing else, because a car screen is read in the half second somebody
  * is not looking at the road. Everything that was ever on this screen and is not one of those
  * five has moved to [CarNowScreen], one tap away.
  *
  * **The microphone** is the whole point. In a car there is no keyboard and no reason to look at
- * a screen, so the first thing on it is a button that starts listening, and then "Hey Lin,
+ * a screen, so the first thing on it is a button that starts listening, and then "Hey Yoru,
  * what's the traffic like" is answered out loud.
  *
  * **The four tiles** are for the questions somebody asks every drive. Each one carries a
- * sentence and asks Lin exactly that, through the same car conversation a spoken question goes
+ * sentence and asks Yoru exactly that, through the same car conversation a spoken question goes
  * through - so the answer is read out by the car, and a tile is never a code path that could
  * work when the real one does not. What they say is the driver's choice, set on the phone or,
  * standing still, here: see [CarEditScreen].
@@ -99,7 +99,7 @@ class LinCarScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
           defaultCarShortcuts(carContext),
         )
       invalidate()
-      // Opening Lin in the car puts the conversation back if it is switched on and was
+      // Opening Yoru in the car puts the conversation back if it is switched on and was
       // dismissed, so there is always a message to reply to.
       val wanted = runCatching { settings.carChat.first() }.getOrDefault(false)
       if (wanted && !CarChat.isShowing(carContext)) CarChat.greet(carContext)
@@ -170,7 +170,7 @@ class LinCarScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     CarIcon.Builder(IconCompat.createWithResource(carContext, drawable)).build()
 
   /**
-   * Asks Lin the tile's question, through the car conversation.
+   * Asks Yoru the tile's question, through the car conversation.
    *
    * The answer arrives as a message the car announces and reads out, which is the one hands-free
    * loop Android Auto leaves open to an app like this one. Without notifications there is
@@ -186,7 +186,7 @@ class LinCarScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     }
     val sent = runCatching { CarChatWorker.enqueue(carContext, shortcut.say) }
     if (sent.isFailure) {
-      Log.w(TAG, "The car could not ask Lin", sent.exceptionOrNull())
+      Log.w(TAG, "The car could not ask Yoru", sent.exceptionOrNull())
       say(R.string.car_shortcut_failed)
     } else {
       say(R.string.car_asked)

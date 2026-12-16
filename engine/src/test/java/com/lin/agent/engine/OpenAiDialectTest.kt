@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,12 +53,12 @@ class OpenAiDialectTest {
 
   @Test
   fun aConversationIsSentAsRolesAndContent() {
-    val sent = body(ask(systemPrompt = "You are Lin."))
+    val sent = body(ask(systemPrompt = "You are Yoru."))
     assertEquals("qwen3", sent.getString("model"))
     assertTrue(sent.getBoolean("stream"))
     val messages = sent.getJSONArray("messages")
     assertEquals("system", messages.getJSONObject(0).getString("role"))
-    assertEquals("You are Lin.", messages.getJSONObject(0).getString("content"))
+    assertEquals("You are Yoru.", messages.getJSONObject(0).getString("content"))
     assertEquals("user", messages.getJSONObject(1).getString("role"))
   }
 

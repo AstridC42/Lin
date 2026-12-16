@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ data class Fetched(val status: Int, val body: String, val contentType: String) {
 /**
  * Fetching a page, with the three limits that matter on a phone.
  *
- * **A size cap**, because a page is not a file Lin downloads: it is text about to be put in
+ * **A size cap**, because a page is not a file Yoru downloads: it is text about to be put in
  * front of a 2B model, and a ten-megabyte response would be read into memory and then thrown
  * away. **A redirect cap**, because a loop would otherwise be a hang. **A timeout**, because
  * a turn is waiting on this and a slow host must not hold it open.
@@ -144,8 +144,8 @@ class Web @Inject constructor() {
     /**
      * An ordinary browser string.
      *
-     * Not an attempt to look like something Lin is not: a great many sites answer an unknown
-     * agent with a block page, and a block page is what the user would see as "Lin cannot
+     * Not an attempt to look like something Yoru is not: a great many sites answer an unknown
+     * agent with a block page, and a block page is what the user would see as "Yoru cannot
      * read anything".
      */
     const val USER_AGENT =

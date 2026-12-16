@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,8 +58,8 @@ private fun askForPolicyAccess(context: Context, guard: LaunchGuard, what: Strin
     }
   }
   return ToolResult.Ok(
-    "Not changed yet: Android only lets Lin $what once it has Do Not Disturb access. The screen " +
-      "to allow it is open - tell the user to switch Lin on there and ask again. Do not say it was changed."
+    "Not changed yet: Android only lets Yoru $what once it has Do Not Disturb access. The screen " +
+      "to allow it is open - tell the user to switch Yoru on there and ask again. Do not say it was changed."
   )
 }
 
@@ -81,7 +81,7 @@ private fun ringerOf(audio: AudioManager): RingerMode =
 
 /**
  * The phone's volumes: media, ringtone, notifications, alarm and calls, set to a level or
- * stepped. Shows the system's own volume bar as it changes, so the user sees what Lin did.
+ * stepped. Shows the system's own volume bar as it changes, so the user sees what Yoru did.
  */
 class VolumeTool(private val context: Context, private val guard: LaunchGuard) : AgentTool {
 
@@ -168,7 +168,7 @@ class VolumeTool(private val context: Context, private val guard: LaunchGuard) :
 }
 
 /**
- * Silent, vibrate or sound. Vibrate and sound are Lin's to set; silent (and leaving it) is
+ * Silent, vibrate or sound. Vibrate and sound are Yoru's to set; silent (and leaving it) is
  * guarded by Do Not Disturb access on current Android, which this asks for once - or, with
  * Shizuku lent, sets through the shell.
  */
@@ -224,7 +224,7 @@ class SoundModeTool(
     if (privileged.isReady()) {
       val word = when (wanted) { RingerMode.SOUND -> "NORMAL"; RingerMode.VIBRATE -> "VIBRATE"; RingerMode.SILENT -> "SILENT" }
       privileged.runFirstThatWorks(listOf(ShellCommand(listOf("cmd", "audio", "set-ringer-mode", word))))
-      if (settled(audio, wanted)) return ToolResult.Ok("Done - the phone is in ${wanted.label} mode. Lin set it directly.")
+      if (settled(audio, wanted)) return ToolResult.Ok("Done - the phone is in ${wanted.label} mode. Yoru set it directly.")
     }
 
     if (!policyAccess(context)) return askForPolicyAccess(context, guard, "switch to ${wanted.label} mode")

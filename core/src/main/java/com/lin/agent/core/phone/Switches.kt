@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ enum class Switch {
 }
 
 /**
- * How far Lin can get with a switch, which is not the same question as whether it exists.
+ * How far Yoru can get with a switch, which is not the same question as whether it exists.
  *
  * Android spent several versions taking these away from apps, one at a time and for good
  * reasons: an app that can turn your Wi-Fi off is an app that can turn your Wi-Fi off. What is
@@ -35,18 +35,18 @@ enum class Switch {
  * that did not happen.
  */
 enum class Reach {
-  /** Lin does it, and it is done when Lin says so. */
+  /** Yoru does it, and it is done when Yoru says so. */
   DIRECT,
 
-  /** Lin can only open the place where it is done. The user taps; Lin must not claim it did. */
+  /** Yoru can only open the place where it is done. The user taps; Yoru must not claim it did. */
   OPENS_IT,
 
-  /** Lin needs a permission it has not been given yet, and can only ask for it. */
+  /** Yoru needs a permission it has not been given yet, and can only ask for it. */
   NEEDS_PERMISSION,
 }
 
 /**
- * What Lin can actually do about each switch, as of Android 16.
+ * What Yoru can actually do about each switch, as of Android 16.
  *
  * The flashlight is the only one an app may simply set - the torch has never needed a
  * permission, because the worst it can do is waste battery in your pocket.
@@ -66,15 +66,15 @@ fun reachOf(
   switch: Switch,
   hasPolicyAccess: Boolean = false,
   /**
-   * Whether Lin has borrowed the ADB shell's privileges through Shizuku.
+   * Whether Yoru has borrowed the ADB shell's privileges through Shizuku.
    *
    * This is the parameter that makes the paragraph above stop being the end of the story. What
    * Android took away from *apps* it never took away from the shell: `svc wifi disable` works
    * now and has since Android 4. Shizuku runs a service under that same shell identity and
    * lends it to apps the user has allowed, so with it these four stop being a panel to open
-   * and become a thing Lin does.
+   * and become a thing Yoru does.
    *
-   * It is off unless the user has installed Shizuku, started it and allowed Lin - three
+   * It is off unless the user has installed Shizuku, started it and allowed Yoru - three
    * deliberate steps - so this stays a capability somebody chose rather than a default.
    */
   privileged: Boolean = false,
@@ -95,7 +95,7 @@ fun reachOf(
  * word rather than an enum name.
  *
  * Null rather than a guess. Turning the wrong thing off is worse than saying the word was not
- * understood, and "mobile data" - which Lin cannot touch at all - must not quietly become Wi-Fi.
+ * understood, and "mobile data" - which Yoru cannot touch at all - must not quietly become Wi-Fi.
  */
 fun switchNamed(text: String): Switch? {
   val said = text.trim().lowercase().replace("-", " ").replace("_", " ")

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,13 +22,13 @@ import com.lin.agent.core.training.TrainingData
 import com.lin.agent.core.voice.forSpeaking
 
 /**
- * Lin as a conversation in Android Auto.
+ * Yoru as a conversation in Android Auto.
  *
  * Android Auto does not let another app take its microphone button, and it draws only its own
  * screens - but it does carry messaging apps: it announces a new message, reads it aloud, and
- * lets the driver answer by voice. So Lin talks to the car as a messaging app would. Its answer
+ * lets the driver answer by voice. So Yoru talks to the car as a messaging app would. Its answer
  * arrives as a message, the car reads it out, the driver replies, and the reply comes back to
- * Lin as text. That is the one hands-free loop in Android Auto open to an app like this one.
+ * Yoru as text. That is the one hands-free loop in Android Auto open to an app like this one.
  */
 
 /** Conversations kept for the car carry this prefix, so the history drawer shows them too. */

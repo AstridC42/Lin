@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import android.provider.Settings
 import com.lin.agent.core.voice.AssistantRole
 
 /**
- * Whether this phone's assistant is Lin.
+ * Whether this phone's assistant is Yoru.
  *
  * Three answers, not two. Null means the phone would not say - the role service is not
  * something an app is promised - and "no" would be a guess dressed up as a fact on the one
@@ -63,9 +63,9 @@ fun openAssistantSettings(context: Context): Boolean {
 }
 
 /**
- * Whether Lin may open a window while it is in the background.
+ * Whether Yoru may open a window while it is in the background.
  *
- * Named for what it is for rather than for the permission behind it. Lin draws no overlays;
+ * Named for what it is for rather than for the permission behind it. Yoru draws no overlays;
  * this is the only exemption that lets a background app start an activity at all, and without
  * it the wake word has heard a question it cannot answer - see
  * [com.lin.agent.core.voice.wakeRoute].
@@ -76,7 +76,7 @@ fun canAppearOverOtherApps(context: Context): Boolean =
 /**
  * Opens the screen where that permission is granted.
  *
- * With the package in the URI, so it lands on Lin's own row rather than a list to find it in.
+ * With the package in the URI, so it lands on Yoru's own row rather than a list to find it in.
  * Falling back to the list if the phone will not take the URI, which is better than a button
  * that throws.
  */
@@ -94,10 +94,10 @@ fun openAppearOverOtherApps(context: Context) {
 /**
  * Whether the phone will summon the panel, or something else of ours.
  *
- * Android stores the assistant as a component name, so a phone told "Lin" before the panel
+ * Android stores the assistant as a component name, so a phone told "Yoru" before the panel
  * existed still points at the whole app by name - which is why the power button kept opening
  * the old screen after the update. [com.lin.agent.MainActivity] hands that summons on, so it
- * works either way; this is for saying why it goes the long way round, and that re-picking Lin
+ * works either way; this is for saying why it goes the long way round, and that re-picking Yoru
  * fixes it.
  *
  * Null when the phone will not say what it stored. Unknown is not "wrong", and a warning shown

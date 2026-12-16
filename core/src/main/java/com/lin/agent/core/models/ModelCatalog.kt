@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,10 +32,10 @@ enum class ModelRole {
   /** Finds the object at a tapped point in a photo, for cutting it out. */
   SEGMENT,
 
-  /** Lin's own voice: text to speech on the phone. */
+  /** Yoru's own voice: text to speech on the phone. */
   VOICE,
 
-  /** Lin's own hearing: speech to text on the phone. */
+  /** Yoru's own hearing: speech to text on the phone. */
   HEARING,
 
   /** Hears when somebody starts and stops talking, for [HEARING]. */
@@ -253,7 +253,7 @@ object ModelCatalog {
         "https://storage.googleapis.com/mediapipe-models/interactive_segmenter_v2/magic_touch/int8/1/interactive_segmentation.task",
     )
 
-  // Lin's own voice and hearing: sherpa-onnx's packaged models, from its official releases.
+  // Yoru's own voice and hearing: sherpa-onnx's packaged models, from its official releases.
 
   /** Piper's Amy: clear and fast - the default voice. */
   val PIPER_AMY =

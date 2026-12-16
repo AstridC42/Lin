@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2026 The Lin Authors
+  Copyright 2026 The Yoru Authors
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
   limitations under the License.
 -->
 <!--
-  Lin's mark, as the launcher icon's foreground: a brass gear holding a clock whose hands, at
+  Yoru's mark, as the launcher icon's foreground: a brass gear holding a clock whose hands, at
   three o'clock, draw an L. Scaled to the adaptive icon's safe zone so no mask shape crops it.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"

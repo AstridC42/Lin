@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -81,13 +81,13 @@ class WeatherTool(private val context: Context) : AgentTool {
     val ahead =
       daysAhead(asked)
         ?: return ToolResult.Failed(
-          "Lin can only do today, tomorrow and the day after. Say which of those, or say that " +
+          "Yoru can only do today, tomorrow and the day after. Say which of those, or say that " +
             "it cannot look that far."
         )
 
     if (!granted(Manifest.permission.ACCESS_COARSE_LOCATION)) {
       return ToolResult.Failed(
-        "Lin has not been given location, so it does not know where to look up the weather. " +
+        "Yoru has not been given location, so it does not know where to look up the weather. " +
           "Tell the user it is in settings, under Weather."
       )
     }

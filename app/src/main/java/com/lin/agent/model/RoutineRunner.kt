@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -114,7 +114,7 @@ class RoutineRunner(private val context: Context) {
     val who = personaPrompt(personaOrDefault(personaFrom(deps.settings().persona.first())))
     val prompt = buildString {
       append(com.lin.agent.core.calendar.todayLine(System.currentTimeMillis()))
-      append(" You are Lin, an assistant running on this phone. ")
+      append(" You are Yoru, an assistant running on this phone. ")
       append("This was asked by one of the user's routines rather than typed just now, so do ")
       append("what it says, answer in full and do not ask anything back - nobody is there to reply. ")
       if (task.speak) append("The answer will be read aloud, so keep it short and plain. ")

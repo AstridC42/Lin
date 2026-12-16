@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -81,7 +81,7 @@ class ReadableTest {
   @Test
   fun `a tiny article does not throw the page away`() {
     // A site that wraps a breadcrumb in <article> and the story in a div would otherwise
-    // have Lin read the breadcrumb and nothing else - worse than reading everything.
+    // have Yoru read the breadcrumb and nothing else - worse than reading everything.
     val html = "<article>Ad</article><div>" + "The real story. ".repeat(200) + "</div>"
     val text = readableText(html)
     assertTrue(text, text.contains("The real story"))

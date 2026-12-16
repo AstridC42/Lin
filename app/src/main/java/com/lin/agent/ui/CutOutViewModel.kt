@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -65,9 +65,9 @@ data class CutOutState(
 )
 
 /**
- * Cutting an object out of a photo: tap it, and Lin outlines it on the phone with the Magic
+ * Cutting an object out of a photo: tap it, and Yoru outlines it on the phone with the Magic
  * Touch model. Then save it as a transparent PNG, blur everything around it, share it, or hand
- * it to Lin as a picture to ask about.
+ * it to Yoru as a picture to ask about.
  */
 @HiltViewModel
 class CutOutViewModel
@@ -211,9 +211,9 @@ constructor(
               val png = format == Bitmap.CompressFormat.PNG
               val values =
                 ContentValues().apply {
-                  put(MediaStore.Images.Media.DISPLAY_NAME, "lin-${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
+                  put(MediaStore.Images.Media.DISPLAY_NAME, "yoru-${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
                   put(MediaStore.Images.Media.MIME_TYPE, if (png) "image/png" else "image/jpeg")
-                  put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Lin")
+                  put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Yoru")
                 }
               val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@runCatching false
               context.contentResolver.openOutputStream(uri)?.use { bitmap.compress(format, if (png) 100 else 92, it) } ?: return@runCatching false

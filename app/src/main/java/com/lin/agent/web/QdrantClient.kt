@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,12 +26,12 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
 /**
- * Lin's side of the user's Qdrant.
+ * Yoru's side of the user's Qdrant.
  *
  * Deliberately thin: what to send and how to read the answer is [Qdrant], tested without a
  * server, and this is the socket. The one piece of judgement here is the collection - it is
  * created on first use, sized for whichever embedder is on the phone, because asking somebody
- * to go and create a collection with the right vector size before Lin will remember anything
+ * to go and create a collection with the right vector size before Yoru will remember anything
  * is a setup step that will be got wrong.
  */
 @Singleton

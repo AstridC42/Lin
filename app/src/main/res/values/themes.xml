@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Compose draws everything; this exists so the window has sane defaults before it does. -->
-  <style name="Theme.Lin" parent="android:Theme.Material.Light.NoActionBar" />
+  <style name="Theme.Yoru" parent="android:Theme.Material.Light.NoActionBar" />
 
   <!--
-    The window Lin wears when it is summoned rather than opened.
+    The window Yoru wears when it is summoned rather than opened.
 
     An assistant answering a question should sit over whatever somebody was doing, not replace
     it: a full-screen app launch loses their place and makes a ten-second question feel like
@@ -17,7 +17,7 @@
     with floating and does nothing without it, so dismissing by tapping away is the panel's own
     job - see AssistPanel.
   -->
-  <style name="Theme.Lin.Assist" parent="Theme.Lin">
+  <style name="Theme.Yoru.Assist" parent="Theme.Yoru">
     <item name="android:windowIsTranslucent">true</item>
     <item name="android:windowBackground">@android:color/transparent</item>
     <item name="android:backgroundDimEnabled">true</item>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /**
- * Lin's side of Firecrawl, hosted or the user's own.
+ * Yoru's side of Firecrawl, hosted or the user's own.
  *
  * Reading one page is a single request. A crawl is not: Firecrawl starts it, hands back an id
  * and is polled until it finishes, and that waiting is the only real logic here. It is bounded

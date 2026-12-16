@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,10 +30,10 @@ import com.lin.agent.screen.LinAccessibility
 import com.lin.agent.screen.accessibilityGranted
 
 /**
- * Pressing and typing in the app in front, which is the half of screen access Lin never had.
+ * Pressing and typing in the app in front, which is the half of screen access Yoru never had.
  *
  * Reading a screen answers "what does this say". This answers "do that for me" - the thing an
- * assistant on a phone is actually for, and the one Lin could not do at all: it could read
+ * assistant on a phone is actually for, and the one Yoru could not do at all: it could read
  * any app and act in none of them.
  *
  * **Three things keep this from being dangerous, and none of them is the model being careful.**
@@ -93,13 +93,13 @@ class ScreenActTool(private val context: Context) : AgentTool {
 
     if (!accessibilityGranted(context)) {
       return ToolResult.Failed(
-        "Lin cannot act on other apps' screens. That needs Lin's screen access, which the " +
+        "Yoru cannot act on other apps' screens. That needs Yoru's screen access, which the " +
           "user grants in Settings, under Phone."
       )
     }
     val live =
       LinAccessibility.live
-        ?: return ToolResult.Failed("Lin's screen access is on but not connected yet. Ask the user to try again.")
+        ?: return ToolResult.Failed("Yoru's screen access is on but not connected yet. Ask the user to try again.")
 
     // Read now rather than trusting anything from an earlier call: the screen has moved.
     val nodes = runCatching { live.nodes() }.getOrDefault(emptyList())

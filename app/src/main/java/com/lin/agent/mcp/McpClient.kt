@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,7 +49,7 @@ import org.json.JSONObject
  * **Two eras, worked out once.** Revision `2026-07-28` dropped the `initialize` handshake and
  * protocol-level sessions: every request carries its own version, identity and capabilities.
  * Everything before it opens with `initialize` and keeps a session id. Most servers deployed
- * today are the older kind, so Lin tries modern first and falls back - and caches the answer,
+ * today are the older kind, so Yoru tries modern first and falls back - and caches the answer,
  * because the era is a property of the server rather than of a request, and probing on every
  * call would double the traffic.
  */
@@ -68,7 +68,7 @@ class McpClient(val server: McpServer) {
 
   @Volatile private var handshakeDone = false
 
-  /** The version this server accepted, which may be older than the one Lin asked for. */
+  /** The version this server accepted, which may be older than the one Yoru asked for. */
   @Volatile private var agreedVersion = MODERN_VERSION
 
   private val nextId = AtomicInteger(1)

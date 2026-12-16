@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ package com.lin.agent.core.screen
 import java.util.Locale
 
 /**
- * What Lin may press on somebody else's screen, and what it must not.
+ * What Yoru may press on somebody else's screen, and what it must not.
  *
  * Reading a screen is one permission; pressing things on it is a different kind of power, and
  * the difference is that a mistake cannot be taken back. A model that misreads a list and taps
@@ -39,7 +39,7 @@ import java.util.Locale
 data class Refusal(val why: String)
 
 /**
- * Whether Lin may press a control labelled [label], or why not.
+ * Whether Yoru may press a control labelled [label], or why not.
  *
  * Null means yes. Matching is on whole words, so "Pay" is refused and "Payment history" -
  * which is a screen, not a transaction - is not caught by the word "payment" alone appearing
@@ -51,7 +51,7 @@ fun refusePress(label: String): Refusal? {
   for (phrase in NEVER) {
     if (containsPhrase(words, phrase)) {
       return Refusal(
-        "Lin will not press \"${label.trim()}\" by itself: it spends money, deletes something, " +
+        "Yoru will not press \"${label.trim()}\" by itself: it spends money, deletes something, " +
           "or cannot be undone. Tell the user what you found and ask them to press it."
       )
     }
@@ -60,7 +60,7 @@ fun refusePress(label: String): Refusal? {
 }
 
 /**
- * Phrases Lin never presses, as word sequences.
+ * Phrases Yoru never presses, as word sequences.
  *
  * Money, destruction and identity. Deliberately short: a list long enough to cover everything
  * would start refusing ordinary buttons, and a tool that refuses at random is one the model

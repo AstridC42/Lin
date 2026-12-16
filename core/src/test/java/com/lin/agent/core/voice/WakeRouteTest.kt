@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,9 +36,9 @@ class WakeRouteTest {
   }
 
   @Test
-  fun `Lin already on screen means the panel, with no permission at all`() {
+  fun `Yoru already on screen means the panel, with no permission at all`() {
     // An app with a window may start another. Worth having: this is the case somebody hits
-    // first, while they are looking at Lin and trying the wake word out.
+    // first, while they are looking at Yoru and trying the wake word out.
     assertEquals(
       WakeRoute.PANEL,
       wakeRoute(canAppearOverOtherApps = false, appHasVisibleWindow = true),

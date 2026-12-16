@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import java.util.Locale
  *
  * It knows exactly the seven functions it was trained on, so those are what it is given, word
  * for word as in Google's dataset - a model this size does best on precisely what it saw. What
- * it picks is then translated into Lin's own tools. Four of the seven have a Lin equivalent;
+ * it picks is then translated into Yoru's own tools. Four of the seven have a Yoru equivalent;
  * the other three (Wi-Fi settings, email, new contact) are left to the main model.
  */
 data class ActionSpec(val name: String, val description: String, val parametersSchema: String)
@@ -77,7 +77,7 @@ fun actionsFor(said: String): Set<String> {
 }
 
 /**
- * Lin's tool for what the small model picked, or null when there is none or it does not fit.
+ * Yoru's tool for what the small model picked, or null when there is none or it does not fit.
  *
  * [allowed] is [actionsFor] the request: a pick outside it is the model guessing.
  */

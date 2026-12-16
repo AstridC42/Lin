@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,7 +59,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * What Lin has kept about you, and how to take it back.
+ * What Yoru has kept about you, and how to take it back.
  *
  * Plain and complete rather than pretty. Every memory is shown in full - no truncation with a
  * tap to expand, because something held about a person should not need a second action to read
@@ -126,7 +126,7 @@ fun MemoryScreen(onBack: () -> Unit, viewModel: MemoryViewModel = hiltViewModel(
         )
       }
 
-      // Whether Lin learns on its own, and what happened the last time it tried. Every way the
+      // Whether Yoru learns on its own, and what happened the last time it tried. Every way the
       // digest could end used to end silently - this is where that stops.
       item {
         Surface(

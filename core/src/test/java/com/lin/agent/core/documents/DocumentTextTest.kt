@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,7 +74,7 @@ class DocumentTextTest {
   /**
    * Deleted text is still in the file when tracked changes are on.
    *
-   * Including it would have Lin answer from a draft the author explicitly rejected, which is
+   * Including it would have Yoru answer from a draft the author explicitly rejected, which is
    * worse than not reading the document at all.
    */
   @Test

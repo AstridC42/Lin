@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -76,7 +76,7 @@ class ContactTool(private val context: Context) : AgentTool {
         PackageManager.PERMISSION_GRANTED
     ) {
       return ToolResult.Failed(
-        "Lin has not been given the address book, so it cannot look anybody up. Say so; the " +
+        "Yoru has not been given the address book, so it cannot look anybody up. Say so; the " +
           "user will be offered the permission."
       )
     }
@@ -210,7 +210,7 @@ class NavigateTool(private val context: Context, private val guard: LaunchGuard)
  * The state of the phone itself: battery, storage, what it is connected to.
  *
  * Small, and asked more than it looks. "Have I got enough battery to leave now", "why is this
- * so slow", "am I on wifi" are all ordinary questions that Lin could not answer about the
+ * so slow", "am I on wifi" are all ordinary questions that Yoru could not answer about the
  * device it was running on.
  */
 class DeviceStatusTool(private val context: Context) : AgentTool {
@@ -227,7 +227,7 @@ class DeviceStatusTool(private val context: Context) : AgentTool {
 
   override suspend fun run(arguments: Map<String, Any?>): ToolResult {
     val said = listOfNotNull(battery(), storage(), network())
-    return if (said.isEmpty()) ToolResult.Failed("Lin could not read anything about the phone.")
+    return if (said.isEmpty()) ToolResult.Failed("Yoru could not read anything about the phone.")
     else ToolResult.Ok(said.joinToString("\n"))
   }
 

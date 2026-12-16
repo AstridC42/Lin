@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.lin.agent.R
 
 /*
- * Lin's look: soot-black grounds, aged brass for the one primary action, copper as the second
+ * Yoru's look: soot-black grounds, aged brass for the one primary action, copper as the second
  * metal and verdigris for anything that is live (a server answering, a step that worked).
  * Dark is the default; light swaps the ground to parchment and darkens the metals so they stay
  * readable as text. The rim colour (`outline`) is the brass edge the dial and cards are drawn

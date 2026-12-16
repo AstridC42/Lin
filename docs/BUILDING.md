@@ -1,4 +1,4 @@
-# Building Lin
+# Building Yoru
 
 ## Requirements
 
@@ -26,8 +26,8 @@ unzip commandlinetools-linux-*.zip && mv cmdline-tools latest
 yes | latest/bin/sdkmanager --licenses
 latest/bin/sdkmanager "platforms;android-37.0"
 
-# Lin
-cd path/to/lin
+# Yoru
+cd path/to/yoru
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :app:assembleDebug
 ```

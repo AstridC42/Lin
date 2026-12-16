@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Lin</string>
-  <string name="ask_placeholder">Ask Lin</string>
+  <string name="app_name">Yoru</string>
+  <string name="ask_placeholder">Ask Yoru</string>
   <string name="send">Send</string>
   <string name="speak">Speak</string>
   <string name="stop_listening">Stop listening</string>
   <string name="close_panel">Close</string>
-  <string name="listen_label">Lin · Listen</string>
+  <string name="listen_label">Yoru · Listen</string>
   <string name="empty_today">What have I got on today?</string>
   <string name="empty_music">Play something</string>
   <string name="empty_flashlight">Turn the flashlight on</string>
@@ -25,12 +25,12 @@
   <string name="stop_answer">Stop</string>
   <string name="to_latest">Jump to the latest</string>
   <string name="reply_not_sent">NOT SENT YET</string>
-  <string name="photo_found">A photo Lin found</string>
+  <string name="photo_found">A photo Yoru found</string>
   <string name="listening">Listening…</string>
   <string name="settings_messages_heading">Messages</string>
-  <string name="settings_messages_detail">Let Lin see messages that can be replied to, so it can
-    write an answer. Replies never send on their own — Lin writes, you press send.</string>
-  <string name="settings_notification_access">Allow Lin to see notifications</string>
+  <string name="settings_messages_detail">Let Yoru see messages that can be replied to, so it can
+    write an answer. Replies never send on their own — Yoru writes, you press send.</string>
+  <string name="settings_notification_access">Allow Yoru to see notifications</string>
   <string name="reply_to">Reply to %1$s on %2$s</string>
   <string name="reply_send">Send it</string>
   <string name="reply_discard">Discard</string>
@@ -38,13 +38,13 @@
 
   <string name="settings_memory_heading">Memory</string>
   <string name="settings_digest">Remember things from conversations</string>
-  <string name="settings_digest_detail">Off by default. When on, Lin reads a finished
+  <string name="settings_digest_detail">Off by default. When on, Yoru reads a finished
     conversation for lasting facts about you and writes them down without asking each time.
-    Everything it keeps is listed under what Lin remembers, and you can delete any of it.</string>
+    Everything it keeps is listed under what Yoru remembers, and you can delete any of it.</string>
 
   <string name="settings_voice_heading">Voice</string>
   <string name="settings_voice_detail">Hold the power button, or use your phone\'s assistant
-    gesture, and Lin opens listening. Set it as your assistant below. In a car this reaches Lin
+    gesture, and Yoru opens listening. Set it as your assistant below. In a car this reaches Yoru
     over plain Bluetooth, where the voice-dial button summons the phone\'s assistant — but not
     through Android Auto, whose microphone button only ever calls Google\'s own assistant.</string>
   <string name="settings_spoken_replies">Answer out loud when spoken to</string>
@@ -57,9 +57,9 @@
   <string name="settings_speak_always">Always out loud</string>
   <string name="settings_speak_always_detail">Every reply, typed or spoken</string>
   <string name="settings_voice_chat">Keep the conversation going</string>
-  <string name="settings_voice_chat_detail">After Lin answers out loud, the microphone opens
+  <string name="settings_voice_chat_detail">After Yoru answers out loud, the microphone opens
     again so you can reply without tapping. Only for questions you asked out loud, and only
-    once Lin has stopped talking.</string>
+    once Yoru has stopped talking.</string>
   <string name="settings_voice_which">Voice</string>
   <string name="settings_voice_none">No voices yet — the phone\'s speech engine is still
     starting, or has none installed.</string>
@@ -68,29 +68,29 @@
   <string name="settings_voice_pitch">Pitch %1$s</string>
   <string name="settings_voice_more">Get more voices</string>
 
-  <!-- Lin's screen access, and the privileges it borrows. -->
-  <string name="accessibility_label">Lin</string>
-  <string name="accessibility_summary">Lets Lin type in other apps and read what is on
+  <!-- Yoru's screen access, and the privileges it borrows. -->
+  <string name="accessibility_label">Yoru</string>
+  <string name="accessibility_summary">Lets Yoru type in other apps and read what is on
     screen.</string>
-  <string name="accessibility_description">Turning this on lets Lin write a message in
+  <string name="accessibility_description">Turning this on lets Yoru write a message in
     WhatsApp, Telegram, Signal or Messages — in the app\'s own message box, which no other
-    method on Android allows — and read out what is on the screen in front of you. Lin reads
+    method on Android allows — and read out what is on the screen in front of you. Yoru reads
     the screen only when you ask it something; it keeps no record of what was there and
     writes nothing to the phone. You can turn this off again here at any time.</string>
 
-  <string name="permission_location_why">Lin needs your rough location to look up the
+  <string name="permission_location_why">Yoru needs your rough location to look up the
     weather. It is used for that and nothing else, and it is rounded to about a kilometre
     before it leaves the phone.</string>
   <string name="settings_search_heading">Looking things up</string>
-  <string name="settings_search_detail">Lin has no way to find out anything it was not
+  <string name="settings_search_detail">Yoru has no way to find out anything it was not
     trained on until you pick one. A search sends what you asked to whoever you choose, so
     the choice is yours to make rather than this app\'s.</string>
-  <string name="settings_search_none">Nothing — Lin cannot search</string>
+  <string name="settings_search_none">Nothing — Yoru cannot search</string>
   <string name="settings_search_none_detail">It will say so rather than guess at an
     answer.</string>
   <string name="settings_search_wikipedia">Wikipedia</string>
   <string name="settings_search_wikipedia_detail">Nothing to set up, and no account. Good for
-    facts and bad for prices, news and anything recent — Lin is told which it is holding.</string>
+    facts and bad for prices, news and anything recent — Yoru is told which it is holding.</string>
   <string name="settings_search_searxng">Your own SearXNG</string>
   <string name="settings_search_searxng_detail">No key, no account, nothing leaves your own
     machine but the query itself.</string>
@@ -100,14 +100,14 @@
   <string name="settings_search_url">SearXNG address</string>
   <string name="settings_search_searxng_note">SearXNG only serves data when you switch it on:
     add <![CDATA[<tt>json</tt>]]> under <![CDATA[<tt>search: formats:</tt>]]> in its
-    settings.yml, or it answers with a web page and Lin finds nothing.</string>
+    settings.yml, or it answers with a web page and Yoru finds nothing.</string>
   <string name="settings_search_key">Brave API key</string>
   <string name="settings_search_duckduckgo">DuckDuckGo, from the phone</string>
   <string name="settings_search_duckduckgo_detail">A real web search with nothing to set up.
     It searches from your phone\'s own connection, which the search engines do not block the
     way they block servers.</string>
   <string name="settings_search_firecrawl">Firecrawl</string>
-  <string name="settings_search_firecrawl_detail">Sends back each page already read, so Lin
+  <string name="settings_search_firecrawl_detail">Sends back each page already read, so Yoru
     never meets a bot check. Hosted with a key, or your own Firecrawl at its address.</string>
   <string name="settings_search_firecrawl_key">Firecrawl API key</string>
   <string name="settings_search_firecrawl_url">Self-hosted address (empty for hosted)</string>
@@ -116,10 +116,10 @@
     their page text. Needs a key.</string>
   <string name="settings_search_tavily_key">Tavily API key</string>
   <string name="settings_search_fallback_note">Whatever you choose, if it fails or finds nothing
-    Lin falls back to DuckDuckGo from the phone, then Wikipedia - and says when it did.</string>
+    Yoru falls back to DuckDuckGo from the phone, then Wikipedia - and says when it did.</string>
 
-  <string name="settings_tools_heading">What Lin can do</string>
-  <string name="settings_tools_detail">Every tool Lin may reach for. Switching one off does
+  <string name="settings_tools_heading">What Yoru can do</string>
+  <string name="settings_tools_detail">Every tool Yoru may reach for. Switching one off does
     not remove it — the model is simply not told it exists, which both stops it being chosen
     by mistake and takes its description out of every prompt.</string>
   <string name="settings_tools_count">%1$d of %2$d on</string>
@@ -129,9 +129,9 @@
   <string name="settings_mcp_detail">An MCP server is somebody else\'s program that offers
     tools — a calendar, a database, a code host, your own scripts. Add one and its tools join
     the list above, each with its own switch.</string>
-  <string name="settings_mcp_warning">Lin sends the model\'s tool calls to the address you
+  <string name="settings_mcp_warning">Yoru sends the model\'s tool calls to the address you
     give, with whatever arguments the model wrote. Add servers you trust, and remember that a
-    tool\'s own description comes from the server rather than from Lin.</string>
+    tool\'s own description comes from the server rather than from Yoru.</string>
   <string name="settings_mcp_none">No servers yet.</string>
   <string name="settings_mcp_checking">Asking…</string>
   <plurals name="settings_mcp_tools">
@@ -153,68 +153,68 @@
 
   <string name="settings_screen_heading">Typing in other apps</string>
   <string name="settings_screen_detail">Replying to a notification is all Android lets an app
-    do on its own, which is why Lin could never start a conversation. Screen access is the way
-    round it — the same one Tasker and AutoInput use. Lin can then type into an app\'s own
+    do on its own, which is why Yoru could never start a conversation. Screen access is the way
+    round it — the same one Tasker and AutoInput use. Yoru can then type into an app\'s own
     message box, and read out what is on the screen behind it.</string>
   <string name="settings_screen_on">Screen access is on</string>
   <string name="settings_screen_off">Screen access is off</string>
   <string name="settings_screen_grant">Turn on screen access</string>
   <string name="settings_screen_warning">This is the widest permission on the phone: while it
-    is on, Lin can see the contents of any screen you look at. Lin reads it only when you ask
+    is on, Yoru can see the contents of any screen you look at. Yoru reads it only when you ask
     and keeps nothing, but the permission itself is real — it is worth turning on only if you
     want the messaging.</string>
 
-  <string name="settings_tap_send">When Lin may press send</string>
+  <string name="settings_tap_send">When Yoru may press send</string>
   <string name="settings_tap_never">Never — type it and leave it to me</string>
   <string name="settings_tap_asked">When I asked for it to be sent</string>
   <string name="settings_tap_always">Always</string>
   <string name="settings_tap_detail">A sent message cannot be unsent, so the default is that
-    Lin types it into the real app and the last tap is yours. The middle option reads your own
+    Yoru types it into the real app and the last tap is yours. The middle option reads your own
     words rather than asking the model whether you meant it.</string>
 
   <string name="settings_shell_heading">Really changing settings</string>
   <string name="settings_shell_detail">Android took Wi-Fi away from apps in version 10,
-    Bluetooth in 13, and never gave NFC an API at all — so on its own Lin can only open the
+    Bluetooth in 13, and never gave NFC an API at all — so on its own Yoru can only open the
     panel for you to tap. It never took them away from the USB debugging shell. Shizuku is a
-    separate free app that lends Lin that shell\'s privileges, one app at a time, with no
+    separate free app that lends Yoru that shell\'s privileges, one app at a time, with no
     root; with it, “turn the Wi-Fi off” turns the Wi-Fi off.</string>
-  <string name="settings_shell_ready">Lin can change these directly</string>
+  <string name="settings_shell_ready">Yoru can change these directly</string>
   <string name="settings_shell_missing">Shizuku is not installed</string>
   <string name="settings_shell_stopped">Shizuku is installed but not running</string>
-  <string name="settings_shell_unasked">Shizuku has not been asked about Lin</string>
-  <string name="settings_shell_refused">Shizuku was told not to ask about Lin</string>
+  <string name="settings_shell_unasked">Shizuku has not been asked about Yoru</string>
+  <string name="settings_shell_refused">Shizuku was told not to ask about Yoru</string>
   <string name="settings_shell_get">Where to get Shizuku</string>
   <string name="settings_shell_open">Open Shizuku</string>
-  <string name="settings_shell_ask">Ask Shizuku to allow Lin</string>
+  <string name="settings_shell_ask">Ask Shizuku to allow Yoru</string>
   <string name="settings_shell_restart">Shizuku has to be started again after every restart of
-    the phone — that is how it works rather than a fault, and Lin falls back to opening the
+    the phone — that is how it works rather than a fault, and Yoru falls back to opening the
     panel while it is down.</string>
   <string name="settings_voice_more_detail">Voices belong to the phone\'s speech engine rather
-    than to Lin, so this opens its settings. Google\'s and Samsung\'s engines download extra
+    than to Yoru, so this opens its settings. Google\'s and Samsung\'s engines download extra
     voices there; a neural engine installed from elsewhere — a Piper or Sherpa-ONNX one, which
     runs on the phone and sounds far better — appears in the list above once it is the chosen
-    engine. Anything marked “online” sends what Lin says to that engine\'s servers to be read
+    engine. Anything marked “online” sends what Yoru says to that engine\'s servers to be read
     out.</string>
-  <string name="settings_set_assistant">Choose Lin as your assistant</string>
-  <string name="settings_assistant_detail">Opens your phone\'s own settings, where Lin appears under
+  <string name="settings_set_assistant">Choose Yoru as your assistant</string>
+  <string name="settings_assistant_detail">Opens your phone\'s own settings, where Yoru appears under
     Digital assistant app. Android only lets you choose this yourself — and it goes back to
-    whichever app came with the phone if Lin is uninstalled, so if summoning stopped working after
+    whichever app came with the phone if Yoru is uninstalled, so if summoning stopped working after
     a reinstall, this is why.</string>
-  <string name="settings_assistant_old_door">Your phone points at an older part of Lin, from
+  <string name="settings_assistant_old_door">Your phone points at an older part of Yoru, from
     before the panel existed — Android remembers the exact screen you picked, not just the app.
-    Summoning still works, but it goes through the full app on the way. Pick Lin again below to
+    Summoning still works, but it goes through the full app on the way. Pick Yoru again below to
     have the panel open straight away.</string>
-  <string name="settings_assistant_is_lin">Lin is the assistant on this phone.</string>
+  <string name="settings_assistant_is_lin">Yoru is the assistant on this phone.</string>
   <string name="settings_assistant_is_other">Something else is the assistant, so the power button
-    and the assistant gesture will not reach Lin.</string>
+    and the assistant gesture will not reach Yoru.</string>
   <string name="settings_assistant_unknown">This phone will not say which app is its assistant.
-    If summoning Lin does nothing, this is the thing to set.</string>
-  <string name="settings_assistant_no_screen">This phone has no assistant screen Lin can open. It
+    If summoning Yoru does nothing, this is the thing to set.</string>
+  <string name="settings_assistant_no_screen">This phone has no assistant screen Yoru can open. It
     is usually under Apps, then Default apps.</string>
   <string name="settings_try_panel">Show me the panel</string>
   <string name="settings_try_panel_detail">The same panel the power button summons. Worth trying if
     summoning does nothing: if it appears from here but not from the button, it is the setting above
-    or the phone\'s own side-button and gesture settings, not Lin.</string>
+    or the phone\'s own side-button and gesture settings, not Yoru.</string>
   <string name="back">Back</string>
   <string name="open_settings">Settings</string>
 
@@ -224,25 +224,25 @@
   <string name="settings_tab_phone">Phone</string>
   <string name="settings_tab_routines">Routines</string>
   <string name="settings_sampling_heading">How the server model generates</string>
-  <string name="settings_sampling_detail">Leave a box empty and Lin sends nothing for it, so
-    your server\'s own setting for that model decides. Fill one in and Lin sends it with every
+  <string name="settings_sampling_detail">Leave a box empty and Yoru sends nothing for it, so
+    your server\'s own setting for that model decides. Fill one in and Yoru sends it with every
     request.</string>
   <string name="settings_sampling_warning">Worth knowing before you raise the temperature: a
     model sampling while it writes a tool call writes calls that do not parse, and the symptom
-    is Lin saying it could not do something it can. Replies that have to match a fixed shape
+    is Yoru saying it could not do something it can. Replies that have to match a fixed shape
     are always generated greedily whatever is set here.</string>
   <string name="settings_sampling_unset">The server decides</string>
   <string name="settings_sampling_temperature">Temperature</string>
-  <string name="settings_sampling_temperature_hint">0 is always the likeliest word. Lin uses 0
+  <string name="settings_sampling_temperature_hint">0 is always the likeliest word. Yoru uses 0
     unless you change it.</string>
   <string name="settings_sampling_top_p">Top-p</string>
   <string name="settings_sampling_top_p_hint">Consider only the likeliest words adding up to
     this much probability. 0.95 is a common choice.</string>
   <string name="settings_sampling_top_k">Top-k</string>
   <string name="settings_sampling_top_k_hint">Consider only this many words. Ollama only — the
-    OpenAI-style servers reject it, so Lin does not send it to vLLM or Unsloth.</string>
+    OpenAI-style servers reject it, so Yoru does not send it to vLLM or Unsloth.</string>
   <string name="settings_sampling_context">Context size</string>
-  <string name="settings_sampling_context_hint">How many tokens the model may hold. Lin also
+  <string name="settings_sampling_context_hint">How many tokens the model may hold. Yoru also
     trims the conversation to this, so it never sends more than it asked for.</string>
   <string name="settings_sampling_max_tokens">Longest reply</string>
   <string name="settings_sampling_max_tokens_hint">Tokens, at most, in one answer.</string>
@@ -252,13 +252,13 @@
   <string name="settings_sampling_clear">Back to the server\'s own settings</string>
 
   <string name="standing_channel">Routines</string>
-  <string name="standing_channel_detail">Answers to the things you asked Lin to check on a
+  <string name="standing_channel_detail">Answers to the things you asked Yoru to check on a
     schedule.</string>
   <string name="settings_standing_heading">Your routines</string>
-  <string name="settings_standing_detail">Things Lin does by itself: at a time, when the phone starts charging, or when a Bluetooth device like your car or earbuds connects or disconnects. Results arrive as a notification.</string>
+  <string name="settings_standing_detail">Things Yoru does by itself: at a time, when the phone starts charging, or when a Bluetooth device like your car or earbuds connects or disconnects. Results arrive as a notification.</string>
   <string name="settings_standing_none">No routines yet.</string>
   <string name="settings_standing_add">Add a routine</string>
-  <string name="settings_standing_ask">What should Lin do?</string>
+  <string name="settings_standing_ask">What should Yoru do?</string>
   <string name="settings_standing_hour">Hour (0–23)</string>
   <string name="settings_standing_minute">Minute</string>
   <string name="settings_standing_days">Which days? Leave all off for every day.</string>
@@ -278,33 +278,33 @@
   <string name="routine_when_bt_on">When %1$s connects</string>
   <string name="routine_when_bt_off">When %1$s disconnects</string>
   <string name="routine_charging_note">Runs within a minute or two of plugging in, once per charge.</string>
-  <string name="routine_nearby_needed">Lin needs the Nearby devices permission to notice Bluetooth connections.</string>
+  <string name="routine_nearby_needed">Yoru needs the Nearby devices permission to notice Bluetooth connections.</string>
   <string name="routine_nearby_allow">Allow Nearby devices</string>
   <string name="routine_device">Device name (part of it is enough)</string>
   <string name="routine_device_any">Any device</string>
   <string name="routine_device_any_short">any device</string>
   <string name="routine_speak">Read the result aloud</string>
-  <string name="routine_by_voice">You can also just ask Lin: \"every weekday at 7, put the phone on sound and tell me the weather\".</string>
+  <string name="routine_by_voice">You can also just ask Yoru: \"every weekday at 7, put the phone on sound and tell me the weather\".</string>
 
-  <string name="settings_tab_persona">Who Lin is</string>
+  <string name="settings_tab_persona">Who Yoru is</string>
 
-  <string name="settings_persona_heading">Who Lin is talking to</string>
+  <string name="settings_persona_heading">Who Yoru is talking to</string>
   <string name="settings_persona_detail">Answer as much or as little as you like. Every answer
-    becomes a line in the instructions Lin is given before each question; a question you skip
+    becomes a line in the instructions Yoru is given before each question; a question you skip
     adds nothing at all, rather than a default you never chose.</string>
   <string name="settings_persona_progress">%1$d of %2$d answered</string>
   <string name="settings_persona_clear">Clear all answers</string>
-  <string name="settings_persona_preview_shipped">Lin ships with a set of answers, shown below.
+  <string name="settings_persona_preview_shipped">Yoru ships with a set of answers, shown below.
     Answer any question above and yours replace them all.</string>
-  <string name="settings_persona_preview_heading">What Lin will be told</string>
-  <string name="settings_persona_preview_empty">Nothing yet. Lin will work from its abilities
+  <string name="settings_persona_preview_heading">What Yoru will be told</string>
+  <string name="settings_persona_preview_empty">Nothing yet. Yoru will work from its abilities
     alone.</string>
   <string name="settings_persona_preview_note">This is added word for word, after the date and
-    before the list of what Lin can do.</string>
+    before the list of what Yoru can do.</string>
 
-  <string name="persona_q_name">What should Lin call you?</string>
+  <string name="persona_q_name">What should Yoru call you?</string>
   <string name="persona_q_name_hint">A name, or leave it empty.</string>
-  <string name="persona_q_tone">How should Lin talk to you?</string>
+  <string name="persona_q_tone">How should Yoru talk to you?</string>
   <string name="persona_o_tone_plain">Plain and to the point</string>
   <string name="persona_o_tone_warm">Warm and conversational</string>
   <string name="persona_o_tone_precise">Precise, and clear about what it is unsure of</string>
@@ -321,7 +321,7 @@
   <string name="persona_q_units">Which units?</string>
   <string name="persona_o_units_metric">Metric and Celsius</string>
   <string name="persona_o_units_imperial">Imperial and Fahrenheit</string>
-  <string name="persona_q_uses">What do you mostly use Lin for?</string>
+  <string name="persona_q_uses">What do you mostly use Yoru for?</string>
   <string name="persona_o_uses_messages">Messages and calls</string>
   <string name="persona_o_uses_calendar">Calendar and reminders</string>
   <string name="persona_o_uses_music">Music and what is playing</string>
@@ -329,7 +329,7 @@
   <string name="persona_o_uses_memory">Remembering things for me</string>
   <string name="persona_o_uses_phone">The phone\'s own settings</string>
   <string name="persona_o_uses_writing">Writing and drafting</string>
-  <string name="persona_q_ask_first">What must Lin always ask you about first?</string>
+  <string name="persona_q_ask_first">What must Yoru always ask you about first?</string>
   <string name="persona_q_ask_first_hint">This overrides the switches elsewhere in
     settings.</string>
   <string name="persona_o_ask_first_send">Sending a message</string>
@@ -337,21 +337,21 @@
   <string name="persona_o_ask_first_settings">Changing a setting on the phone</string>
   <string name="persona_o_ask_first_play">Starting something playing</string>
   <string name="persona_o_ask_first_open">Opening an app</string>
-  <string name="persona_q_unsure">When Lin does not know something?</string>
+  <string name="persona_q_unsure">When Yoru does not know something?</string>
   <string name="persona_o_unsure_say_so">Say so plainly</string>
   <string name="persona_o_unsure_look_it_up">Look it up first, then say so if it still
     cannot</string>
-  <!-- Lin's screen in Android Auto. Short, because they are read in a glance. -->
-  <string name="car_screen_idle">Press listen, then say "Hey Lin".</string>
-  <string name="car_screen_listening">Listening. Say "Hey Lin".</string>
+  <!-- Yoru's screen in Android Auto. Short, because they are read in a glance. -->
+  <string name="car_screen_idle">Press listen, then say "Hey Yoru".</string>
+  <string name="car_screen_listening">Listening. Say "Hey Yoru".</string>
   <string name="car_screen_stopped">Stopped listening.</string>
-  <string name="car_screen_no_mic">Lin needs the microphone. Allow it on the phone.</string>
+  <string name="car_screen_no_mic">Yoru needs the microphone. Allow it on the phone.</string>
   <string name="car_screen_use_notification">Android would not open the microphone. Tap the
-    Lin notification on the phone.</string>
+    Yoru notification on the phone.</string>
   <string name="car_screen_trouble_mic">Microphone not allowed</string>
   <string name="car_screen_trouble_mic_detail">Allow it on the phone</string>
   <string name="car_screen_row_listening">Listening</string>
-  <string name="car_screen_row_listening_detail">Say "Hey Lin"</string>
+  <string name="car_screen_row_listening_detail">Say "Hey Yoru"</string>
   <plurals name="car_screen_waiting">
     <item quantity="one">%1$d message waiting</item>
     <item quantity="other">%1$d messages waiting</item>
@@ -364,15 +364,15 @@
   <string name="settings_search_try_unreachable">Could not reach it: %1$s</string>
 
   <string name="memory_learning">Learn from conversations</string>
-  <string name="memory_learning_detail">After a conversation, Lin notes lasting facts about you
+  <string name="memory_learning_detail">After a conversation, Yoru notes lasting facts about you
     here. Off until you turn it on.</string>
   <string name="memory_last_digest_none">Nothing learned yet.</string>
 
   <string name="reminder_channel">Reminders</string>
-  <string name="reminder_channel_detail">The reminders you asked Lin to send.</string>
-  <string name="reminder_from_lin">Reminder from Lin</string>
+  <string name="reminder_channel_detail">The reminders you asked Yoru to send.</string>
+  <string name="reminder_from_lin">Reminder from Yoru</string>
   <string name="settings_reminders_heading">Reminders</string>
-  <string name="settings_reminders_detail">What Lin will notify you about. Ask Lin to set one,
+  <string name="settings_reminders_detail">What Yoru will notify you about. Ask Yoru to set one,
     or to cancel it.</string>
   <string name="settings_reminders_none">Nothing set.</string>
   <string name="settings_reminders_cancel">Cancel</string>
@@ -382,8 +382,8 @@
   <string name="persona_q_big">What about work that is too big for the phone?</string>
   <string name="persona_o_big_here">Answer it here anyway</string>
   <string name="persona_o_big_delegate">Hand it to the server model</string>
-  <string name="persona_q_about">Anything else Lin should always know?</string>
-  <string name="persona_q_about_hint">Free text. Goes to Lin word for word.</string>
+  <string name="persona_q_about">Anything else Yoru should always know?</string>
+  <string name="persona_q_about_hint">Free text. Goes to Yoru word for word.</string>
 
   <string name="settings_tab_tools">Tools</string>
   <string name="settings_tab_data">Data</string>
@@ -401,10 +401,10 @@
     use them.</string>
   <string name="settings_save">Save</string>
   <string name="settings_saved">Saved</string>
-  <string name="memory_title">What Lin remembers</string>
-  <string name="memory_detail">Everything Lin has kept, newest first. Delete anything here and
+  <string name="memory_title">What Yoru remembers</string>
+  <string name="memory_detail">Everything Yoru has kept, newest first. Delete anything here and
     it is gone — it will not be recalled again.</string>
-  <string name="memory_empty">Nothing yet. Lin writes something down when you ask it to
+  <string name="memory_empty">Nothing yet. Yoru writes something down when you ask it to
     remember.</string>
   <string name="memory_forget">Forget this</string>
   <string name="memory_forget_all">Forget everything</string>
@@ -412,20 +412,20 @@
     undone.</string>
   <string name="memory_forget_all_confirm">Forget everything</string>
   <string name="memory_cancel">Keep them</string>
-  <string name="memory_source_told">You asked Lin to remember this · %1$s</string>
-  <string name="memory_source_conversation">Lin kept this from a conversation · %1$s</string>
+  <string name="memory_source_told">You asked Yoru to remember this · %1$s</string>
+  <string name="memory_source_conversation">Yoru kept this from a conversation · %1$s</string>
   <string name="memory_source_photo">From a photo · %1$s</string>
-  <string name="settings_open_memory">See what Lin remembers</string>
+  <string name="settings_open_memory">See what Yoru remembers</string>
 
   <string name="settings_weather_heading">Weather</string>
-  <string name="settings_weather_detail">The one thing Lin sends off your phone. To answer
+  <string name="settings_weather_detail">The one thing Yoru sends off your phone. To answer
     \u201cwhat is it doing outside\u201d it asks open-meteo.com — no account, no key — and all that
     goes is a pair of coordinates rounded to about a kilometre: the same weather, a different
     street. No name, no question, nothing else, and only when you ask about the weather.</string>
-  <string name="settings_weather_allow">Let Lin use your rough location</string>
-  <string name="settings_weather_on">Lin can look up the weather where you are.</string>
+  <string name="settings_weather_allow">Let Yoru use your rough location</string>
+  <string name="settings_weather_on">Yoru can look up the weather where you are.</string>
   <string name="settings_photos_heading">Your photos</string>
-  <string name="settings_photos_detail">Index your photo library so Lin can find pictures by
+  <string name="settings_photos_detail">Index your photo library so Yoru can find pictures by
     what is in them. It runs on this phone — nothing is uploaded, and no picture is copied.
     Thousands of photos take a while.</string>
   <string name="settings_photos_start">Index my photos</string>
@@ -444,25 +444,25 @@
   <string name="settings_car_heading">In the car</string>
   <string name="settings_car_detail">Android Auto\'s microphone button always calls Google\'s own
     assistant — no app can take it, and with Gemini not installed it does nothing at all. What
-    does reach Lin in a car is the voice button over plain Bluetooth, and “Hey Lin” on the
-    phone itself. Both need Lin to already be listening, and Android does not let an app start
+    does reach Yoru in a car is the voice button over plain Bluetooth, and “Hey Yoru” on the
+    phone itself. Both need Yoru to already be listening, and Android does not let an app start
     listening in the background — so the notification below is the one tap that starts it.</string>
   <string name="settings_car_notification">Keep a “listen” notification</string>
-  <string name="settings_car_notification_detail">One tap starts Lin listening, without opening
+  <string name="settings_car_notification_detail">One tap starts Yoru listening, without opening
     the app. Tap it before you set off.</string>
   <string name="settings_car_locked">Answer over the lock screen</string>
   <string name="settings_car_locked_detail">Needed in a car, where the phone is locked while
     Android Auto runs. Off by default: it shows the conversation to whoever is holding the
     phone.</string>
   <string name="settings_dial_never">Never dial straight out</string>
-  <string name="settings_dial_never_detail">Lin fills the dialer in and you press call</string>
+  <string name="settings_dial_never_detail">Yoru fills the dialer in and you press call</string>
   <string name="settings_dial_in_the_car">Only in the car</string>
   <string name="settings_dial_in_the_car_detail">Dials straight out while the phone is in car
     mode, fills the dialer in everywhere else</string>
   <string name="settings_dial_always">Always dial straight out</string>
   <string name="settings_dial_always_detail">A misheard name rings somebody, with no tap in
     between</string>
-  <string name="settings_direct_calls">Let Lin place calls itself</string>
+  <string name="settings_direct_calls">Let Yoru place calls itself</string>
 
   <string name="settings_answer_heading">Who answers</string>
   <string name="settings_answer_detail">Your choice, not a guess. Deciding automatically needs a
@@ -487,16 +487,16 @@
   <string name="settings_server_found">%1$d on the server</string>
 
   <string name="settings_music_heading">Music</string>
-  <string name="settings_music_detail">Which app “play Stan by Eminem” should use. Lin will not
+  <string name="settings_music_detail">Which app “play Stan by Eminem” should use. Yoru will not
     guess: with nothing chosen it says so rather than opening whichever service it finds first.
-    Whether the song starts playing or the app just opens on the search is up to the app — Lin
+    Whether the song starts playing or the app just opens on the search is up to the app — Yoru
     checks what is actually playing afterwards and tells you which of the two happened.</string>
   <string name="settings_music_none">No app on this phone says it can play music.</string>
   <string name="settings_models_heading">Models on this phone</string>
   <string name="settings_device">This phone: %1$d GB of memory, %2$s</string>
   <string name="no_model">no model</string>
   <string name="no_model_title">No model yet</string>
-  <string name="no_model_body">Lin answers with a model running on this phone, and there is not
+  <string name="no_model_body">Yoru answers with a model running on this phone, and there is not
     one here yet. %1$s is about %2$s GB — worth starting on Wi-Fi.</string>
   <string name="no_model_action">Get a model</string>
   <string name="download_start">Download</string>
@@ -506,10 +506,10 @@
   <string name="download_progress">%1$d%% · %2$s of %3$s GB</string>
   <string name="download_waiting">Queued — waiting for a connection</string>
   <string name="model_use">Use this one</string>
-  <string name="model_chosen">✓ Answering with this — tap to let Lin choose</string>
+  <string name="model_chosen">✓ Answering with this — tap to let Yoru choose</string>
 
   <string name="settings_sound_heading">Volume and sound mode</string>
-  <string name="settings_sound_detail">Lin can set any volume and switch between sound and vibrate. Silent mode, and Do Not Disturb, also need Do Not Disturb access.</string>
+  <string name="settings_sound_detail">Yoru can set any volume and switch between sound and vibrate. Silent mode, and Do Not Disturb, also need Do Not Disturb access.</string>
   <string name="settings_sound_allow">Allow Do Not Disturb access</string>
   <string name="settings_sound_granted">Do Not Disturb access is on.</string>
   <string name="settings_models_all">All models (%1$d)</string>
@@ -531,32 +531,32 @@
   <string name="settings_server_type_use">Use this name</string>
   <string name="settings_server_type_using">Using %1$s</string>
 
-  <string name="wake_listening">Lin is listening for “Hey Lin”</string>
+  <string name="wake_listening">Yoru is listening for “Hey Yoru”</string>
   <string name="wake_listening_detail">Tap to open. Turn this off in settings to stop
     listening.</string>
   <string name="wake_channel">Listening</string>
   <string name="wake_stop">Stop</string>
   <string name="car_channel">In the car</string>
-  <string name="car_title">Lin, for the car</string>
-  <string name="car_detail">Tap to start listening for “Hey Lin”.</string>
+  <string name="car_title">Yoru, for the car</string>
+  <string name="car_detail">Tap to start listening for “Hey Yoru”.</string>
   <string name="car_listen">Listen</string>
   <string name="wake_heard_channel">Heard</string>
-  <string name="wake_heard_title">Lin heard you</string>
+  <string name="wake_heard_title">Yoru heard you</string>
   <string name="wake_heard_detail">Tap to answer.</string>
-  <string name="settings_wake_heading">“Hey Lin”</string>
-  <string name="settings_wake_detail">Lin listens for its name and opens when it hears it, even
+  <string name="settings_wake_heading">“Hey Yoru”</string>
+  <string name="settings_wake_detail">Yoru listens for its name and opens when it hears it, even
     with the screen off. Off by default, and worth knowing why: this is not a wake-word chip —
-    there is no ready-made model for “Hey Lin”, so Lin runs the phone\'s speech recogniser
+    there is no ready-made model for “Hey Yoru”, so Yoru runs the phone\'s speech recogniser
     continuously and reads the words. It costs battery, and a notification stays up the whole
     time it is listening.</string>
-  <string name="settings_wake">Listen for “Hey Lin”</string>
-  <string name="settings_overlay_granted">Lin can appear over other apps, so “Hey Lin” answers
+  <string name="settings_wake">Listen for “Hey Yoru”</string>
+  <string name="settings_overlay_granted">Yoru can appear over other apps, so “Hey Yoru” answers
     straight away.</string>
-  <string name="settings_overlay_missing">Lin cannot appear over other apps — and Android will not
+  <string name="settings_overlay_missing">Yoru cannot appear over other apps — and Android will not
     let an app in the background open a window without that, whatever else it is doing. So
-    “Hey Lin” will put what it heard in a notification to tap instead of answering
+    “Hey Yoru” will put what it heard in a notification to tap instead of answering
     hands-free.</string>
-  <string name="settings_overlay_button">Let Lin appear over other apps</string>
+  <string name="settings_overlay_button">Let Yoru appear over other apps</string>
 
   <string name="new_conversation">Start a new conversation</string>
   <string name="attach">Attach something</string>
@@ -565,7 +565,7 @@
   <string name="attach_remove">Remove</string>
 
   <string name="backup_title">Backup</string>
-  <string name="backup_explain">A copy of what cannot be got back if this phone is lost: what Lin
+  <string name="backup_explain">A copy of what cannot be got back if this phone is lost: what Yoru
     remembers, your training files, and your settings. Keep it somewhere other than this
     phone.</string>
   <plurals name="backup_memories">
@@ -583,9 +583,9 @@
   <string name="backup_refresh">Refresh</string>
 
   <string name="training_title">Training data</string>
-  <string name="training_explain">Lin keeps a copy of every conversation and packs them into a
+  <string name="training_explain">Yoru keeps a copy of every conversation and packs them into a
     .jsonl file every %1$d. One conversation per line, in the messages format a trainer reads
-    directly. Everything said to Lin is written to this phone in readable text — and a
+    directly. Everything said to Yoru is written to this phone in readable text — and a
     conversation that used a tool carries whatever the tool returned, which can include other
     people\'s messages and the contents of documents you gave it.</string>
   <string name="training_keep">Keep conversations</string>
@@ -613,28 +613,28 @@
   <string name="training_clear_confirm">Delete it all</string>
 
   <string name="documents_title">Documents</string>
-  <string name="documents_explain">Lin can read a document you give it, and write new ones. It
-    cannot browse your storage — each file here is one you added or shared to Lin, and removing it
+  <string name="documents_explain">Yoru can read a document you give it, and write new ones. It
+    cannot browse your storage — each file here is one you added or shared to Yoru, and removing it
     takes that access away again.</string>
   <string name="documents_add">Add a document</string>
   <string name="documents_empty">Nothing yet. Add a PDF, a Word document or a text file — or share
-    one to Lin from any app.</string>
+    one to Yoru from any app.</string>
   <string name="documents_added_at">Added %1$s</string>
-  <string name="documents_written_at">Written by Lin, %1$s</string>
-  <string name="documents_forget">Stop Lin reading this</string>
+  <string name="documents_written_at">Written by Yoru, %1$s</string>
+  <string name="documents_forget">Stop Yoru reading this</string>
   <string name="documents_delete">Delete this</string>
   <string name="documents_send">Save or send a copy</string>
   <string name="documents_dismiss">Dismiss</string>
 
   <string name="settings_calendar_heading">Calendar</string>
-  <string name="settings_calendar_detail">Lets Lin answer what you have on. Reading only — an
-    event Lin creates opens in your calendar app with the fields filled in, and you save it, so
-    Lin can never put anything in your week on its own.</string>
-  <string name="settings_calendar_allow">Let Lin read the calendar</string>
-  <string name="settings_calendar_granted">Lin can read your calendar.</string>
+  <string name="settings_calendar_detail">Lets Yoru answer what you have on. Reading only — an
+    event Yoru creates opens in your calendar app with the fields filled in, and you save it, so
+    Yoru can never put anything in your week on its own.</string>
+  <string name="settings_calendar_allow">Let Yoru read the calendar</string>
+  <string name="settings_calendar_granted">Yoru can read your calendar.</string>
 
   <string name="settings_reasoning_heading">Thinking</string>
-  <string name="settings_reasoning_detail">Lin can work a question out before answering. Thinking
+  <string name="settings_reasoning_detail">Yoru can work a question out before answering. Thinking
     is generated at the same speed as the answer, so it is paid for in waiting before the first
     word — useful for a question with steps in it, wasted on the time of day.</string>
   <string name="settings_reasoning_off">Off</string>
@@ -649,9 +649,9 @@
   <string name="thinking_show">Show how it worked this out</string>
   <string name="thinking_hide">Hide the working-out</string>
 
-  <string name="recovery_title">Lin could not start</string>
+  <string name="recovery_title">Yoru could not start</string>
   <string name="recovery_body">The last %1$d attempts closed before anything appeared, so this
-    time Lin started with everything switched off. Nothing has been deleted.</string>
+    time Yoru started with everything switched off. Nothing has been deleted.</string>
   <string name="recovery_reached">Got as far as: %1$s</string>
   <string name="recovery_no_report">Nothing was recorded, which is itself a clue: it means the app
     was stopped by the system rather than by an error in its own code, and running out of memory is
@@ -674,16 +674,16 @@
   <string name="settings_hf_token_help">Used only for model downloads from huggingface.co, and only from this phone. Needed for gated models. Create one at huggingface.co/settings/tokens (Read access is enough).</string>
   <string name="settings_show">Show</string>
   <string name="settings_hide">Hide</string>
-  <string name="settings_car_chat">Chat with Lin in Android Auto</string>
-  <string name="settings_car_chat_detail">Lin shows up in the car as a conversation. Say “Hey Google, read my messages” or tap Lin’s message, then reply by voice. Lin answers and the car reads it out. Android Auto turns what you say into text.</string>
-  <string name="car_chat_channel">Lin in the car</string>
-  <string name="car_chat_greeting">Hi, it’s Lin. Reply to ask me anything.</string>
+  <string name="settings_car_chat">Chat with Yoru in Android Auto</string>
+  <string name="settings_car_chat_detail">Yoru shows up in the car as a conversation. Say “Hey Google, read my messages” or tap Yoru’s message, then reply by voice. Yoru answers and the car reads it out. Android Auto turns what you say into text.</string>
+  <string name="car_chat_channel">Yoru in the car</string>
+  <string name="car_chat_greeting">Hi, it’s Yoru. Reply to ask me anything.</string>
   <string name="car_chat_you">You</string>
   <string name="car_chat_reply">Reply</string>
   <string name="car_chat_read">Mark as read</string>
-  <string name="car_chat_thinking">Lin is answering…</string>
+  <string name="car_chat_thinking">Yoru is answering…</string>
   <string name="car_chat_failed">Sorry, that didn’t work. Try asking again.</string>
-  <string name="car_chat_no_model">I can’t reach a model right now. Check Lin’s settings when you’ve stopped.</string>
+  <string name="car_chat_no_model">I can’t reach a model right now. Check Yoru’s settings when you’ve stopped.</string>
   <string name="settings_web_images">Show pictures from search results</string>
   <string name="settings_web_images_detail">Shows the preview picture each result page offers, beside the answer. Tap one to open it.</string>
   <string name="web_image">Picture from a search result</string>
@@ -699,34 +699,34 @@
   <string name="cutout_save">Save cut-out</string>
   <string name="cutout_blur">Blur background</string>
   <string name="cutout_share">Share</string>
-  <string name="cutout_ask">Ask Lin about it</string>
-  <string name="cutout_saved">Saved to Pictures/Lin.</string>
-  <string name="cutout_blur_saved">Saved to Pictures/Lin, with the background blurred.</string>
+  <string name="cutout_ask">Ask Yoru about it</string>
+  <string name="cutout_saved">Saved to Pictures/Yoru.</string>
+  <string name="cutout_blur_saved">Saved to Pictures/Yoru, with the background blurred.</string>
   <string name="cutout_save_failed">That could not be saved.</string>
-  <string name="cutout_failed">Lin could not outline that. Try tapping nearer the middle of it.</string>
+  <string name="cutout_failed">Yoru could not outline that. Try tapping nearer the middle of it.</string>
   <string name="cutout_open_failed">That photo could not be opened.</string>
   <string name="cutout_model_title">One download first</string>
   <string name="cutout_model_detail">Cutting out uses Google\'s Magic Touch model (30 MB). It runs on this phone; your photos are not uploaded.</string>
   <string name="cutout_model_get">Download</string>
   <string name="cutout_model_retry">Try again</string>
   <string name="attach_cutout">Cut out from a photo</string>
-  <string name="watch_channel">Lin on the watch</string>
+  <string name="watch_channel">Yoru on the watch</string>
   <string name="watch_thinking">Answering your watch…</string>
-  <string name="watch_no_model">Lin has no model on the phone yet. Open Lin on the phone to get one.</string>
+  <string name="watch_no_model">Yoru has no model on the phone yet. Open Yoru on the phone to get one.</string>
   <string name="watch_failed">Sorry, that didn’t work. Try asking again.</string>
   <string name="settings_background_voice">Keep talking in the background</string>
   <string name="settings_background_voice_detail">A voice conversation carries on when you switch apps or lock the screen. A notification shows the microphone is in use, with a Stop button.</string>
   <string name="voice_session_channel">Voice conversation</string>
-  <string name="voice_session_title">Lin is in a voice conversation</string>
+  <string name="voice_session_title">Yoru is in a voice conversation</string>
   <string name="voice_session_detail">Listening and answering in the background.</string>
   <string name="voice_session_stop">Stop</string>
-  <string name="widget_ask">Ask Lin</string>
-  <string name="widget_ask_label">Ask Lin</string>
-  <string name="widget_ask_description">Type or talk to Lin from the home screen.</string>
-  <string name="widget_answer_label">Lin: last answer</string>
-  <string name="widget_answer_description">Your latest question and Lin\'s answer.</string>
-  <string name="widget_empty">Ask Lin something and the answer shows here.</string>
-  <string name="own_voice_title">Lin\'s own voice and hearing</string>
+  <string name="widget_ask">Ask Yoru</string>
+  <string name="widget_ask_label">Ask Yoru</string>
+  <string name="widget_ask_description">Type or talk to Yoru from the home screen.</string>
+  <string name="widget_answer_label">Yoru: last answer</string>
+  <string name="widget_answer_description">Your latest question and Yoru\'s answer.</string>
+  <string name="widget_empty">Ask Yoru something and the answer shows here.</string>
+  <string name="own_voice_title">Yoru\'s own voice and hearing</string>
   <string name="own_voice_detail">Speaks and listens with models on this phone: nothing goes to Google, and it works offline. Until they are downloaded, the phone\'s own voice and speech recognition are used.</string>
   <string name="own_voice_voice">Voice</string>
   <string name="own_voice_hearing">Hearing</string>
@@ -736,9 +736,9 @@
   <string name="own_voice_whisper">Many languages · %1$d MB</string>
   <string name="own_voice_try">Try</string>
   <string name="own_voice_download">Download</string>
-  <string name="own_voice_sample">Hi, I\'m Lin. This is how I sound.</string>
+  <string name="own_voice_sample">Hi, I\'m Yoru. This is how I sound.</string>
   <!-- First-run setup -->
-  <string name="setup_title">Set up Lin</string>
+  <string name="setup_title">Set up Yoru</string>
   <string name="setup_skip_all">Skip</string>
   <string name="setup_back">Back</string>
   <string name="setup_next">Next</string>
@@ -748,10 +748,10 @@
   <string name="setup_done_here">Done</string>
   <string name="setup_allow">Allow</string>
   <string name="setup_open_settings">Open settings</string>
-  <string name="setup_welcome_title">Welcome to Lin</string>
-  <string name="setup_welcome_detail">Lin is your own assistant: it answers with your server or a model on this phone, and can use the phone for you. This takes a few minutes. Each step says what it is for, and everything except the first two can be skipped and turned on later.</string>
+  <string name="setup_welcome_title">Welcome to Yoru</string>
+  <string name="setup_welcome_detail">Yoru is your own assistant: it answers with your server or a model on this phone, and can use the phone for you. This takes a few minutes. Each step says what it is for, and everything except the first two can be skipped and turned on later.</string>
   <string name="setup_brain_title">Where answers come from</string>
-  <string name="setup_brain_detail">Connect your own server (Ollama or similar), download a model to run on this phone, or both. With both, Lin uses the server when it can reach it and the phone when it cannot.</string>
+  <string name="setup_brain_detail">Connect your own server (Ollama or similar), download a model to run on this phone, or both. With both, Yoru uses the server when it can reach it and the phone when it cannot.</string>
   <string name="setup_brain_server">Your server</string>
   <string name="setup_server_url">Server address</string>
   <string name="setup_connect">Connect</string>
@@ -760,30 +760,30 @@
   <string name="setup_brain_phone_detail">This phone has %1$d GB of memory. Downloads are large, so Wi-Fi is best.</string>
   <string name="setup_too_big">may be too big for this phone</string>
   <string name="setup_notifications_title">Notifications</string>
-  <string name="setup_notifications_detail">For reminders, routines, download progress and answers that arrive while Lin is in the background.</string>
+  <string name="setup_notifications_detail">For reminders, routines, download progress and answers that arrive while Yoru is in the background.</string>
   <string name="setup_voice_title">Voice</string>
-  <string name="setup_voice_detail">The microphone lets you talk to Lin. Lin\'s own voice and hearing run on the phone, so they work offline and sound the same everywhere.</string>
+  <string name="setup_voice_detail">The microphone lets you talk to Yoru. Yoru\'s own voice and hearing run on the phone, so they work offline and sound the same everywhere.</string>
   <string name="setup_allow_mic">Allow the microphone</string>
-  <string name="setup_own_voice">Lin\'s own voice and hearing</string>
-  <string name="setup_assistant_title">Make Lin your assistant</string>
-  <string name="setup_assistant_detail">So holding the side or home button, or saying the wake word, opens Lin instead of Google or Bixby. Choose Lin as the default digital assistant app.</string>
+  <string name="setup_own_voice">Yoru\'s own voice and hearing</string>
+  <string name="setup_assistant_title">Make Yoru your assistant</string>
+  <string name="setup_assistant_detail">So holding the side or home button, or saying the wake word, opens Yoru instead of Google or Bixby. Choose Yoru as the default digital assistant app.</string>
   <string name="setup_open_assistant">Choose the assistant</string>
-  <string name="setup_overlay_detail">For the wake word to open Lin while you use another app, Lin also needs to appear over other apps.</string>
+  <string name="setup_overlay_detail">For the wake word to open Yoru while you use another app, Yoru also needs to appear over other apps.</string>
   <string name="setup_overlay_allow">Allow appearing over other apps</string>
   <string name="setup_overlay_done">Can appear over other apps</string>
   <string name="setup_phone_title">Contacts, calls, calendar and location</string>
   <string name="setup_phone_detail">To call and message people by name, read and add to your calendar, and give the weather where you are.</string>
   <string name="setup_messages_title">Messages and media</string>
-  <string name="setup_messages_detail">Notification access lets Lin read and reply to messages and see or control what is playing. Turn Lin on in the list that opens.</string>
+  <string name="setup_messages_detail">Notification access lets Yoru read and reply to messages and see or control what is playing. Turn Yoru on in the list that opens.</string>
   <string name="setup_sound_title">Silent mode and Do Not Disturb</string>
-  <string name="setup_sound_detail">Lets Lin put the phone on silent and turn Do Not Disturb on and off. Turn Lin on in the list that opens.</string>
+  <string name="setup_sound_detail">Lets Yoru put the phone on silent and turn Do Not Disturb on and off. Turn Yoru on in the list that opens.</string>
   <string name="setup_photos_title">Photos</string>
-  <string name="setup_photos_detail">So Lin can find photos when you describe them, and cut objects out of them.</string>
+  <string name="setup_photos_detail">So Yoru can find photos when you describe them, and cut objects out of them.</string>
   <string name="setup_screen_title">Reading the screen</string>
-  <string name="setup_screen_detail">Lets Lin read what is on screen and tap buttons for you, like sending a message you dictated. Open Installed apps, then Lin, and switch it on.</string>
+  <string name="setup_screen_detail">Lets Yoru read what is on screen and tap buttons for you, like sending a message you dictated. Open Installed apps, then Yoru, and switch it on.</string>
   <string name="setup_alarms_title">Exact reminders</string>
   <string name="setup_alarms_detail">So reminders arrive at the minute you asked for, not whenever the phone wakes up.</string>
-  <string name="setup_battery_title">Keep Lin running</string>
+  <string name="setup_battery_title">Keep Yoru running</string>
   <string name="setup_battery_detail">Samsung and other phones stop background apps to save battery, which can stop routines, reminders and the wake word. Allowing this keeps them working.</string>
   <string name="setup_nearby_title">Nearby devices</string>
   <string name="setup_nearby_detail">For routines that start when your car, earbuds or watch connects over Bluetooth.</string>
@@ -792,16 +792,16 @@
   <string name="setup_token_make">Make a token</string>
   <string name="setup_token_licence">Open the model\'s licence page</string>
   <string name="setup_done_title">All set</string>
-  <string name="setup_done_detail">Here is everything Lin can use. Tap any line to go back to it.</string>
+  <string name="setup_done_detail">Here is everything Yoru can use. Tap any line to go back to it.</string>
   <string name="setup_state_done">On</string>
   <string name="setup_state_needed">Needed</string>
   <string name="setup_state_skipped">Skipped</string>
-  <string name="setup_missing_note">Lin needs somewhere to get answers from before it can reply.</string>
-  <string name="setup_finish">Start using Lin</string>
+  <string name="setup_missing_note">Yoru needs somewhere to get answers from before it can reply.</string>
+  <string name="setup_finish">Start using Yoru</string>
   <string name="setup_again_note">You can run this again any time from Settings.</string>
   <string name="settings_run_setup">Setup</string>
   <string name="settings_kitesurf_heading">Cloudflare browser</string>
-  <string name="settings_kitesurf_detail">Optional. When Lin cannot read a page itself, because it is built with JavaScript or turns phones away, it can read it in Cloudflare\'s Kitesurf browser instead, and it can show you what a page looks like. The address of the page is sent to Cloudflare. Make a token at dash.cloudflare.com with the \"Browser Run - Edit\" permission; the account id is on your account\'s overview page. The free plan allows one request every ten seconds.</string>
+  <string name="settings_kitesurf_detail">Optional. When Yoru cannot read a page itself, because it is built with JavaScript or turns phones away, it can read it in Cloudflare\'s Kitesurf browser instead, and it can show you what a page looks like. The address of the page is sent to Cloudflare. Make a token at dash.cloudflare.com with the \"Browser Run - Edit\" permission; the account id is on your account\'s overview page. The free plan allows one request every ten seconds.</string>
   <string name="settings_kitesurf_account">Cloudflare account id</string>
   <string name="settings_kitesurf_account_bad">An account id is 32 letters and digits.</string>
   <string name="settings_kitesurf_token">Browser Run API token</string>
@@ -809,29 +809,29 @@
   <string name="settings_kitesurf_unset">Add both the account id and the token first.</string>
   <string name="settings_kitesurf_works">It works: Cloudflare\'s browser read the page (%1$d characters).</string>
   <string name="setup_browser_title">Cloudflare browser</string>
-  <string name="setup_browser_detail">Optional. Lets Lin read pages that need JavaScript and show you what a page looks like, using Cloudflare\'s Kitesurf browser. Page addresses are sent to Cloudflare. You need a free Cloudflare account and a token with the \"Browser Run - Edit\" permission.</string>
+  <string name="setup_browser_detail">Optional. Lets Yoru read pages that need JavaScript and show you what a page looks like, using Cloudflare\'s Kitesurf browser. Page addresses are sent to Cloudflare. You need a free Cloudflare account and a token with the \"Browser Run - Edit\" permission.</string>
   <string name="setup_browser_make">Make a token</string>
   <string name="notes_heading">Notes (Obsidian)</string>
-  <string name="notes_detail">Give Lin a folder of Markdown notes, usually a folder inside your Obsidian vault, and it can find, read and add to them: \"what did I write about the trip?\", \"add milk to my shopping list\", \"note that I called the dentist\". Lin can open only the folder you choose. It adds new notes and new lines at the end of a note, and never deletes or rewrites your text.</string>
+  <string name="notes_detail">Give Yoru a folder of Markdown notes, usually a folder inside your Obsidian vault, and it can find, read and add to them: \"what did I write about the trip?\", \"add milk to my shopping list\", \"note that I called the dentist\". Yoru can open only the folder you choose. It adds new notes and new lines at the end of a note, and never deletes or rewrites your text.</string>
   <string name="notes_choose">Choose the folder</string>
   <string name="notes_change">Choose another folder</string>
   <string name="notes_counting">Counting notes…</string>
-  <string name="notes_access_lost">Lin can no longer open this folder. Choose it again.</string>
+  <string name="notes_access_lost">Yoru can no longer open this folder. Choose it again.</string>
   <plurals name="notes_count">
     <item quantity="one">%d note</item>
     <item quantity="other">%d notes</item>
   </plurals>
-  <string name="notes_keep_failed">Android would not let Lin keep that folder. Try a folder inside Documents.</string>
-  <string name="notes_tip">The vault has to be in Obsidian\'s device storage (for example in Documents). If it is in Obsidian\'s app storage, Android keeps it private: move it, or make a new vault in Documents. Obsidian shows what Lin writes the next time it opens the vault.</string>
+  <string name="notes_keep_failed">Android would not let Yoru keep that folder. Try a folder inside Documents.</string>
+  <string name="notes_tip">The vault has to be in Obsidian\'s device storage (for example in Documents). If it is in Obsidian\'s app storage, Android keeps it private: move it, or make a new vault in Documents. Obsidian shows what Yoru writes the next time it opens the vault.</string>
   <string name="setup_notes_title">Notes (Obsidian)</string>
-  <string name="setup_notes_detail">Optional. Choose a folder in your Obsidian vault, and Lin can find, read and add to your notes. Lin can open only that folder, and never deletes or rewrites your text.</string>
-  <string name="notes_to_self">Lin writes notes to herself</string>
-  <string name="notes_to_self_detail">Lin keeps a notebook of her own, one note per topic, in a \"Lin notes\" folder inside the folder you chose: projects, plans, decisions and things to follow up. You can read them in Obsidian, and write in them to leave Lin a note.</string>
+  <string name="setup_notes_detail">Optional. Choose a folder in your Obsidian vault, and Yoru can find, read and add to your notes. Yoru can open only that folder, and never deletes or rewrites your text.</string>
+  <string name="notes_to_self">Yoru writes notes to herself</string>
+  <string name="notes_to_self_detail">Yoru keeps a notebook of her own, one note per topic, in a \"Yoru notes\" folder inside the folder you chose: projects, plans, decisions and things to follow up. You can read them in Obsidian, and write in them to leave Yoru a note.</string>
   <string name="error_server_unreachable">Can\'t reach your server</string>
   <string name="error_server_busy">Your server is slow to answer</string>
   <string name="error_server_refused">Your server turned the request away</string>
   <string name="error_model_too_big">That doesn\'t fit on this phone</string>
-  <string name="error_model_stuck">Lin got stuck</string>
+  <string name="error_model_stuck">Yoru got stuck</string>
   <string name="error_no_model">No model to answer with yet</string>
   <string name="error_other">Something went wrong</string>
   <string name="error_retry">Try again</string>
@@ -839,14 +839,14 @@
   <string name="error_details">Details</string>
   <string name="error_hide_details">Hide details</string>
   <string name="error_dismiss">Dismiss</string>
-  <string name="about_heading">About Lin</string>
-  <string name="about_version">Lin %1$s</string>
+  <string name="about_heading">About Yoru</string>
+  <string name="about_version">Yoru %1$s</string>
   <string name="about_made_by">Built by AstridC42 with Claude Code. Open source.</string>
   <string name="about_copy_debug">Copy debug info</string>
   <string name="about_source">Source code</string>
   <string name="about_copied">Debug info copied</string>
   <string name="about_debug_note">If something goes wrong, paste this into your report. It holds versions, your device, and what is switched on, and never keys, tokens, messages or your server\'s address.</string>
-  <string name="working_description">Lin is working on it</string>
+  <string name="working_description">Yoru is working on it</string>
   <string name="working_a_while">Still working on it…</string>
   <string name="working_long">This is taking a while. A long question or a big model will do that.</string>
   <string name="switch_title">Answer with</string>
@@ -864,7 +864,7 @@
   <string name="summary_server_no_model">no model chosen</string>
   <string name="summary_on_server">Answering on your server</string>
   <string name="summary_on_phone">Answering on this phone</string>
-  <string name="summary_voice_own">Lin\'s own voice: %1$s</string>
+  <string name="summary_voice_own">Yoru\'s own voice: %1$s</string>
   <string name="summary_voice_phone">The phone\'s voice</string>
   <string name="summary_notes_none">No folder chosen</string>
   <plurals name="summary_routines">
@@ -873,13 +873,13 @@
   </plurals>
   <string name="summary_brain_server">Your server · %1$s</string>
   <string name="summary_brain_phone">This phone · %1$s</string>
-  <string name="summary_persona_default">Lin\'s own defaults</string>
+  <string name="summary_persona_default">Yoru\'s own defaults</string>
   <string name="summary_persona_answered">%1$d of %2$d questions answered</string>
   <string name="summary_phone">Calls, messages, calendar, music, photos</string>
   <string name="summary_tools">%1$d of %2$d tools on</string>
   <string name="summary_data">Memory, documents, notes folder, backup</string>
 
-    <!-- The dial: what Lin is doing, in a word. -->
+    <!-- The dial: what Yoru is doing, in a word. -->
     <string name="dial_ready">Ready</string>
     <string name="dial_listening">Listening</string>
     <string name="dial_thinking">Thinking</string>
@@ -908,7 +908,7 @@
     <string name="gauge_server">srv</string>
     <string name="gauge_phone">phone</string>
 
-    <!-- Lin's Android Auto screen: one microphone and four tiles, and nothing else. -->
+    <!-- Yoru's Android Auto screen: one microphone and four tiles, and nothing else. -->
     <string name="car_speak">Speak</string>
     <string name="car_speak_stop">Stop</string>
     <string name="car_now">Now</string>
@@ -919,9 +919,9 @@
     <string name="car_edit_empty">Empty</string>
     <string name="car_edit_clear">Clear this tile</string>
     <string name="car_edit_pick">Pick what this tile asks</string>
-    <string name="car_asked">Asked Lin. The answer will be read out.</string>
+    <string name="car_asked">Asked Yoru. The answer will be read out.</string>
     <string name="car_shortcut_failed">That could not be asked right now.</string>
-    <!-- The four tiles a phone starts with: a label for the tile, and what Lin is asked. -->
+    <!-- The four tiles a phone starts with: a label for the tile, and what Yoru is asked. -->
     <string-array name="car_default_labels">
         <item>Today</item>
         <item>Messages</item>
@@ -948,15 +948,15 @@
         <item>Make a note of this</item>
     </string-array>
     <string name="settings_car_shortcuts">Car shortcuts</string>
-    <string name="settings_car_shortcuts_detail">Four tiles on Lin\'s Android Auto screen, beside the microphone. Each one asks Lin exactly what you write here. Change them while you are parked.</string>
+    <string name="settings_car_shortcuts_detail">Four tiles on Yoru\'s Android Auto screen, beside the microphone. Each one asks Yoru exactly what you write here. Change them while you are parked.</string>
     <string name="settings_car_shortcut_label">Tile %1$d</string>
-    <string name="settings_car_shortcut_say">What it asks Lin</string>
-    <string name="car_needs_notifications">Lin needs notifications to answer in the car. Allow them on the phone.</string>
+    <string name="settings_car_shortcut_say">What it asks Yoru</string>
+    <string name="car_needs_notifications">Yoru needs notifications to answer in the car. Allow them on the phone.</string>
     <string name="working_loading">Loading %1$s. This takes a minute the first time.</string>
     <string name="settings_timing">Timing</string>
-    <string name="settings_timing_detail">Puts a line under each answer: how long the model took to load, how long before the first word, and words per second. Loading happens once; the wait before the first word is Lin reading the prompt and the list of tools; the rate is the model itself. If two models of different sizes show the same numbers, the time is not going into the model.</string>
+    <string name="settings_timing_detail">Puts a line under each answer: how long the model took to load, how long before the first word, and words per second. Loading happens once; the wait before the first word is Yoru reading the prompt and the list of tools; the rate is the model itself. If two models of different sizes show the same numbers, the time is not going into the model.</string>
     <string name="settings_knowledge">Knowledge base</string>
-    <string name="settings_knowledge_detail">Lin can read a page, a document or a whole site and keep it in a Qdrant database of your own, then search it to answer questions later. The reading is done by Firecrawl, set up under Web search; the passages are embedded on this phone and nothing is sent anywhere else.</string>
+    <string name="settings_knowledge_detail">Yoru can read a page, a document or a whole site and keep it in a Qdrant database of your own, then search it to answer questions later. The reading is done by Firecrawl, set up under Web search; the passages are embedded on this phone and nothing is sent anywhere else.</string>
     <string name="settings_knowledge_url">Qdrant address</string>
     <string name="settings_knowledge_key">API key (only if yours needs one)</string>
     <string name="settings_knowledge_collection">Collection</string>
@@ -971,8 +971,8 @@
     <string name="answered_on_phone">this phone</string>
     <string name="answered_on_server">your server</string>
     <string name="setup_extra">Extra</string>
-    <string name="setup_start_using">Start using Lin</string>
-    <string name="setup_more_heading">What else Lin can do</string>
+    <string name="setup_start_using">Start using Yoru</string>
+    <string name="setup_more_heading">What else Yoru can do</string>
     <string name="setup_more_detail">None of these is needed. Turn one on now, or any time from Settings.</string>
     <string name="settings_find">Find a setting</string>
     <string name="settings_find_clear">Clear</string>
@@ -987,19 +987,19 @@
     <string name="settings_mcp_preset_detail">Fills in the address for you. Change the host to match yours, and paste a long-lived access token after “Bearer ”.</string>
     <string name="settings_mcp_preset_home_assistant">Home Assistant</string>
     <string name="settings_style">Write like me</string>
-    <string name="settings_style_detail">A model drafting a text writes like a model, and the draft has to be rewritten — which is most of the work it was meant to save. With this on, Lin shows the model two or three of your own past messages so a draft sounds like you. It only affects things written to send as you, not Lin\'s own replies. Off by default because it sends a little more of your own writing to whichever model is answering.</string>
+    <string name="settings_style_detail">A model drafting a text writes like a model, and the draft has to be rewritten — which is most of the work it was meant to save. With this on, Yoru shows the model two or three of your own past messages so a draft sounds like you. It only affects things written to send as you, not Yoru\'s own replies. Off by default because it sends a little more of your own writing to whichever model is answering.</string>
 
     <string name="mcp_call_waiting">Not sent</string>
     <string name="mcp_call_on">On %1$s</string>
-    <string name="mcp_call_why">Lin will not run this by itself: it %1$s.</string>
+    <string name="mcp_call_why">Yoru will not run this by itself: it %1$s.</string>
     <string name="mcp_call_send">Send it</string>
     <string name="mcp_call_discard">Discard</string>
     <string name="mcp_call_sent">Done — the server took it.</string>
     <string name="mcp_call_failed">It did not go: %1$s</string>
 
     <string name="settings_hindsight">Hindsight memory bank</string>
-    <string name="settings_hindsight_detail">A memory bank of your own that Lin can keep things in and look things up from. Give it the address of your bank and whatever headers it needs in front — through a portal, that is the portal\'s address, and the portal holds the key so none is stored here.</string>
+    <string name="settings_hindsight_detail">A memory bank of your own that Yoru can keep things in and look things up from. Give it the address of your bank and whatever headers it needs in front — through a portal, that is the portal\'s address, and the portal holds the key so none is stored here.</string>
     <string name="settings_hindsight_url">Bank address</string>
     <string name="settings_hindsight_save">Connect</string>
-    <string name="settings_hindsight_not_yet">Once it answers, Lin can use its tools. What Lin already remembers on this phone is not moved there yet, and nothing here deletes it.</string>
+    <string name="settings_hindsight_not_yet">Once it answers, Yoru can use its tools. What Yoru already remembers on this phone is not moved there yet, and nothing here deletes it.</string>
 </resources>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -254,7 +254,7 @@ class McpWireTest {
   fun `an ordinary json-rpc error does not mean the server is modern`() {
     // The decision this function exists for. A legacy server answering a modern request
     // returns a plain "invalid request" or "method not found", and reading that as modern
-    // would have Lin retry forever instead of sending initialize.
+    // would have Yoru retry forever instead of sending initialize.
     assertFalse(looksLikeModernError("""{"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid Request"}}"""))
     assertFalse(looksLikeModernError("""{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}"""))
   }

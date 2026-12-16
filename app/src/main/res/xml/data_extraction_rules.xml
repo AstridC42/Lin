@@ -2,8 +2,8 @@
 <!--
   Nothing leaves this phone automatically. android:allowBackup="false" already stops Google's
   cloud backup, but on Android 12 and later device-to-device transfer is a separate channel and
-  is allowed by default - so a new phone set up from this one would carry Lin's memories, the
-  server address and any API key across without the user ever choosing to. Lin has its own
+  is allowed by default - so a new phone set up from this one would carry Yoru's memories, the
+  server address and any API key across without the user ever choosing to. Yoru has its own
   Backup screen for that, which the user drives and which says plainly what it contains. Both
   automatic channels are therefore excluded in full.
 -->

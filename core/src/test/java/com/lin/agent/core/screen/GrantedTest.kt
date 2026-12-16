@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ class GrantedTest {
   fun `the relative form is recognised`() {
     // What the phone actually writes when the service is in a sub-package. A plain contains()
     // on the full class name reports "not enabled" on a phone where it is, and the symptom is
-    // Lin refusing to do the thing it can do.
+    // Yoru refusing to do the thing it can do.
     assertTrue(isEnabledService("com.lin.agent/.screen.LinAccessibility", pkg, cls))
   }
 

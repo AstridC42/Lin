@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
- * A Tile with one big button: swipe to it from the watch face, tap, and Lin is already
+ * A Tile with one big button: swipe to it from the watch face, tap, and Yoru is already
  * listening. The quickest way to ask anything from the wrist.
  */
 class AskTileService : TileService() {

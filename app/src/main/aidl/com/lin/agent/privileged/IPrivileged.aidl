@@ -1,4 +1,4 @@
-// Copyright 2026 The Lin Authors
+// Copyright 2026 The Yoru Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,14 +15,14 @@
 package com.lin.agent.privileged;
 
 /**
- * Lin's own code, running in a process that has the ADB shell's privileges.
+ * Yoru's own code, running in a process that has the ADB shell's privileges.
  *
  * Shizuku starts this service for us under the `shell` user and hands back a Binder. Nothing
  * here is a system interface: it is this app's class, loaded from this app's APK, simply
  * running as somebody who is allowed to turn Wi-Fi off.
  *
  * Deliberately one method. A wider interface in a privileged process is a wider thing to get
- * wrong, and everything Lin needs is "run this and tell me what happened".
+ * wrong, and everything Yoru needs is "run this and tell me what happened".
  */
 interface IPrivileged {
 

@@ -1,4 +1,4 @@
-# How Lin works
+# How Yoru works
 
 A map of the code for people who want to change it. For why things are the way they are, the
 comments in the code say it at the point it matters, and [the development log](history/BUILD-LOG.md)
@@ -23,7 +23,7 @@ Package names follow the modules: `com.lin.agent.core.*`, `com.lin.agent.engine.
    camera") and the tool runs at once, with no model.
 2. **The small model.** If MobileActions 270M is downloaded, `model/QuickActions` asks it, but only
    when the words point at one of its actions (`core/tools/MobileActions`). Its pick is translated
-   into a Lin tool or discarded.
+   into a Yoru tool or discarded.
 3. **The main model.** `core/route/answererFor` decides which of the three answers this turn -
    commands, phone or server - from whether a command matched, whether the on-device model is
    already loaded and whether the conversation is mid-flow; one function, tested, rather than
@@ -35,7 +35,7 @@ Package names follow the modules: `com.lin.agent.core.*`, `com.lin.agent.engine.
 4. The conversation is saved into the history (`history/ChatHistory`, a JSON file in app storage).
 
 The system prompt is built per turn (`ConversationViewModel.promptForToday`, which calls
-`core/persona/linPrompt`): who Lin is, today's date, the person's quiz answers (`core/persona`),
+`core/persona/linPrompt`): who Yoru is, today's date, the person's quiz answers (`core/persona`),
 and a description generated from the tools actually on offer (`engine/capabilityPrompt`), so the
 prompt cannot promise a tool that is not there.
 
@@ -44,7 +44,7 @@ prompt cannot promise a tool that is not there.
 Each tool is an `AgentTool` (engine): a name, a description and parameters for the model,
 `guidance` (a sentence of prompt about how to use it), and `run()`. The app's tools are in
 `app/.../model/` and are collected in `model/Tools.kt`, together with tools from connected MCP
-servers. People can switch any tool off in Settings → What Lin can do.
+servers. People can switch any tool off in Settings → What Yoru can do.
 
 A tool with nothing behind it - notes with no folder chosen, the knowledge base with no Qdrant
 address - is withheld from the model entirely (`core/tools/ToolsInReach`, `outOfReach`) rather
@@ -76,7 +76,7 @@ Conventions every tool follows:
 | --- | --- |
 | Model downloads (resumable, foreground) | `core/models/ModelDownloadWorker` |
 | Learning from finished conversations | `model/DigestWorker` |
-| Routines ("Things Lin does on its own") | `model/StandingWorker` |
+| Routines ("Things Yoru does on its own") | `model/StandingWorker` |
 | Photo index for search by meaning | `model/PhotoIndexWorker` |
 | Answering a reply from Android Auto | `car/CarChatWorker` |
 | Reminders | `remind/ReminderBook` (AlarmManager) |
@@ -93,7 +93,7 @@ All in the app's private storage; nothing is uploaded.
 | Downloaded models | `files/models/` |
 | The compiled on-device engine | `noBackupFilesDir/engine/` - *not* `cacheDir`, which Android empties when storage runs low, costing a minute of recompilation on the next question |
 | Knowledge base passages and vectors | your own Qdrant, at the address you give (`core/knowledge`, `app/web/QdrantClient`) - the one thing here that is not on the phone |
-| Documents Lin writes | `files/` (see `core/documents`) |
+| Documents Yoru writes | `files/` (see `core/documents`) |
 
 ## Photo cut-out
 
@@ -106,7 +106,7 @@ is turned into soft edges, cropped, blurred and blended by plain functions in
 ## Layout
 
 Two whole-app layouts (`core/layout/AppLayout`): **Instrument**, the default, where a brass dial
-(`ui/Dial`) is home and shows what Lin is doing, and **Foundry**, where the conversation is home.
+(`ui/Dial`) is home and shows what Yoru is doing, and **Foundry**, where the conversation is home.
 The dial's six states come from `core/layout/dialState`, and it animates only while something is
 actually happening.
 
@@ -117,10 +117,10 @@ beside the conversation, about a third of the width, or exactly at the hinge whe
 half open like a book (`ui/Fold.rememberHingeLeftDp`). Tabletop posture keeps its own split:
 conversation above the crease, composer below.
 
-## Lin's own voice and hearing
+## Yoru's own voice and hearing
 
 `voice/LinVoice` (text to speech) and `voice/LinEars` (speech to text) run sherpa-onnx models on
-the phone. `Speaker` and `Dictation` use them whenever **Lin's own voice and hearing** is on and
+the phone. `Speaker` and `Dictation` use them whenever **Yoru's own voice and hearing** is on and
 the packs are downloaded, and fall back to the phone's engines otherwise.
 
 - Packs are catalog models (`ModelCatalog.voices`, `.hearings`, `SILERO_VAD`) downloaded from
@@ -134,7 +134,7 @@ the packs are downloaded, and fall back to the phone's engines otherwise.
 
 ## Widgets and background voice
 
-`widget/` holds two Jetpack Glance widgets. **Ask Lin** opens the app, the listening panel
+`widget/` holds two Jetpack Glance widgets. **Ask Yoru** opens the app, the listening panel
 (`ListenActivity`), or asks a question straight away through `AssistActivity` with
 `WakeService.EXTRA_SAID`. **Last answer** reads the newest conversation from `ChatHistory`, which
 refreshes it after every save.
@@ -147,7 +147,7 @@ or when Stop is tapped on its notification.
 ## The watch
 
 `wear/` is a separate, small app (same `applicationId` and signing key as the phone app, which is
-what lets Wear OS connect them). It cannot run Lin's models, so it is a remote:
+what lets Wear OS connect them). It cannot run Yoru's models, so it is a remote:
 
 1. The watch takes a question by voice (`RecognizerIntent`) or the watch's input picker
    (`RemoteInputIntentHelper`), finds the phone advertising the `lin_phone` capability, and sends
@@ -163,7 +163,7 @@ The message format is `core/wear/WearProtocol`, compiled into both apps so they 
 ## Android integrations
 
 - **Assistant role**: `AssistActivity` and the `ASSIST` intent; `voice/` has dictation, speech and
-  the optional "Hey Lin" wake word service.
+  the optional "Hey Yoru" wake word service.
 - **Notifications**: `notifications/` reads notifications (with permission) and sends staged replies.
 - **Screen**: `screen/LinAccessibility` reads the screen and types into other apps when allowed.
 - **Shizuku**: `privileged/` sets switches Android keeps from ordinary apps.

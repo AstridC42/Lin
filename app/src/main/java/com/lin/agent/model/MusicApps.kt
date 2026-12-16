@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,13 +27,13 @@ import com.lin.agent.core.media.KNOWN_MUSIC_APPS
  *
  * Asked two ways, because an app may answer either and plenty answer only one. A media browser
  * service is what a car or a watch looks for and almost every streaming app publishes one; the
- * play-from-search intent is what Lin asks with, and some apps declare that without a browser.
- * The union is offered, and anything Lin knows the name of is listed first - a list with
+ * play-from-search intent is what Yoru asks with, and some apps declare that without a browser.
+ * The union is offered, and anything Yoru knows the name of is listed first - a list with
  * Tidal and Spotify at the top and six system sound players under them is easier to pick from
  * than one in package order.
  *
- * Lin itself is dropped. It holds a media session of its own while speaking, and offering
- * "play music in Lin" would be a loop.
+ * Yoru itself is dropped. It holds a media session of its own while speaking, and offering
+ * "play music in Yoru" would be a loop.
  */
 fun installedMusicApps(context: Context): List<InstalledApp> {
   val manager = context.packageManager

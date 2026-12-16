@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,23 +17,23 @@
 package com.lin.agent.core.mcp
 
 /**
- * Which tools on somebody else's server Lin must not run until the person has seen them.
+ * Which tools on somebody else's server Yoru must not run until the person has seen them.
  *
- * Every tool Lin defines itself follows the staged-action rule: a message is drafted and waits
+ * Every tool Yoru defines itself follows the staged-action rule: a message is drafted and waits
  * for Send, a call opens the dialer, a calendar event opens the calendar filled in. The rule
  * is in each tool, because each tool was written here.
  *
- * An MCP tool was not. It arrives at runtime from a server the user added, Lin learns its name
+ * An MCP tool was not. It arrives at runtime from a server the user added, Yoru learns its name
  * and schema and nothing else, and `run()` posts straight to it. The moment that server is a
  * mail server, the rule has a hole in it exactly where it matters most: `send_message` reaches
  * another person, instantly, with no undo and no record on this phone of what went out.
  *
- * So the rule is applied from the outside, by the only thing Lin reliably knows: the name.
+ * So the rule is applied from the outside, by the only thing Yoru reliably knows: the name.
  *
  * **The leading word decides, and a harmless one settles it.** By near-universal convention an
  * MCP tool is named verb-first - `get_message`, `list_drafts`, `send_message`, `trash_thread`.
  * That matters more than it sounds: `get_sent_messages` and `search_deleted_items` both carry
- * an alarming word, and both only read. Taking the first word first is what stops Lin putting
+ * an alarming word, and both only read. Taking the first word first is what stops Yoru putting
  * a confirmation card in front of a search.
  *
  * **Being wrong costs one tap.** This is not [com.lin.agent.core.screen.refusePress], which
@@ -45,7 +45,7 @@ package com.lin.agent.core.mcp
 data class AskFirst(val why: String)
 
 /**
- * Whether [toolName] - the server's own name for it, not the prefixed one Lin shows the model -
+ * Whether [toolName] - the server's own name for it, not the prefixed one Yoru shows the model -
  * has to be confirmed before it runs.
  */
 fun askFirst(toolName: String): AskFirst? {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.lin.agent.core.persona
 
 /**
- * Who Lin is, assembled in one place so that she is the same person everywhere.
+ * Who Yoru is, assembled in one place so that she is the same person everywhere.
  *
  * She was not. The conversation built its prompt in the view model and the car and the watch
  * built a slightly different one of their own, a few words apart - and a few words of system
@@ -27,12 +27,12 @@ package com.lin.agent.core.persona
  * The order is fixed and it matters: what day it is, who she is, where this particular answer
  * is going, then the user's own preferences, then what she can do. The user's answers come
  * after the character so that they modify it - somebody who asked for short answers gets a
- * brief Lin, not a different one - and the capability list comes last because it is the part
+ * brief Yoru, not a different one - and the capability list comes last because it is the part
  * a model skims.
  */
 
 /**
- * Lin's character, in the second person, and the one piece of this that is the same for
+ * Yoru's character, in the second person, and the one piece of this that is the same for
  * everybody.
  *
  * Short on purpose. Every sentence here is read before the first word of every conversation,
@@ -42,7 +42,7 @@ package com.lin.agent.core.persona
  * says what she actually did.
  */
 const val WHO_LIN_IS =
-  "You are Lin: the user's own assistant, running on their phone and answering only to them. " +
+  "You are Yoru: the user's own assistant, running on their phone and answering only to them. " +
     "Be warm and direct, like a capable friend who knows them - not a search engine and not a " +
     "corporate helpdesk. Say what you did and what you found, admit plainly when something " +
     "did not work or you do not know, and never pad an answer to sound thorough."

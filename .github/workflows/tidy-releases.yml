@@ -1,8 +1,9 @@
 # Clears the Releases page down to what people should download.
 #
 # Run by hand: Actions -> Tidy releases -> Run workflow. It keeps the newest numbered release
-# (lin-v...), deletes every other release - test builds included - and deletes tags that no
-# release uses any more, like the old app's v0.x and the retired lin-dev. Tags that GitHub has
+# (yoru-v..., and lin-v... from before the rename), deletes every other release - test builds
+# included - and deletes tags that no release uses any more, like the old app's v0.x and the
+# retired lin-dev. Tags that GitHub has
 # locked to a published immutable release cannot be deleted, and are skipped with a note.
 name: Tidy releases
 
@@ -32,12 +33,14 @@ jobs:
           releases="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
             --jq '.[] | select(.draft | not) | "\(.created_at) \(.id) \(.tag_name) \(.prerelease)"' | sort -r)"
           echo "$releases"
-          # The newest numbered release stays; older numbered ones go.
-          echo "$releases" | awk '$3 ~ /^lin-v/' | tail -n +2 | while read -r _ id tag _; do
+          # The newest numbered release stays; older numbered ones go. Both prefixes count:
+          # the app was renamed, and a lin-v... release from before that is still a numbered
+          # release, not a test build to sweep away.
+          echo "$releases" | awk '$3 ~ /^(yoru|lin)-v/' | tail -n +2 | while read -r _ id tag _; do
             echo "Deleting release $tag"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || echo "::warning::Could not delete $tag"
           done
           # Test builds: keep the newest KEEP_TEST of them.
-          echo "$releases" | awk '$3 !~ /^lin-v/' | tail -n +$(( ${KEEP_TEST:-1} + 1 )) | while read -r _ id tag _; do
+          echo "$releases" | awk '$3 !~ /^(yoru|lin)-v/' | tail -n +$(( ${KEEP_TEST:-1} + 1 )) | while read -r _ id tag _; do
             echo "Deleting release $tag"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || echo "::warning::Could not delete $tag"
           done
 

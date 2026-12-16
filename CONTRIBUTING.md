@@ -1,12 +1,12 @@
-# Contributing to Lin
+# Contributing to Yoru
 
 Thanks for helping. Bug reports, ideas, docs and code are all welcome.
 
 ## Reporting a bug or asking for a feature
 
-Open an [issue](../../issues/new/choose). For a bug, say which Lin version (Android Settings → Apps → Lin shows it),
+Open an [issue](../../issues/new/choose). For a bug, say which Yoru version (Android Settings → Apps → Yoru shows it),
 the phone and Android version, which model answered (on the phone or your server, and which),
-and what you said to Lin. A screenshot helps a lot.
+and what you said to Yoru. A screenshot helps a lot.
 
 Security problems: please do not open a public issue; see [SECURITY.md](SECURITY.md).
 
@@ -29,7 +29,7 @@ Keep pull requests focused: one fix or feature each is far easier to review.
 
 ## Principles
 
-These are what make Lin Lin; changes that work against them will be asked to change.
+These are what make Yoru Yoru; changes that work against them will be asked to change.
 
 - **Private by default.** No analytics, no accounts, no new network destinations the person did
   not choose. Keys stay on the phone.
@@ -44,7 +44,7 @@ These are what make Lin Lin; changes that work against them will be asked to cha
 
 Kotlin with 2-space indentation (see `.editorconfig`), Jetpack Compose for UI, Hilt for
 injection. Comments explain why, not what. New files start with the Apache 2.0 header used in
-the existing ones, with `Copyright 2026 The Lin Authors`.
+the existing ones, with `Copyright 2026 The Yoru Authors`.
 
 By contributing, you agree that your contributions are licensed under the
 [Apache License 2.0](LICENSE).

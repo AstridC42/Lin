@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ package com.lin.agent.engine
  *
  * The whole point of delegation is the *difference* between two models: a small one on the
  * phone that holds the conversation, and a bigger one on a server that does the heavy piece.
- * When the server model is already the one answering, that difference is zero - Lin would
+ * When the server model is already the one answering, that difference is zero - Yoru would
  * open a second connection to the same server, send the same model a restatement of the
  * question it is in the middle of, wait for it, and then repeat the answer. Slower than not
  * delegating, and the tool card on screen says a tool ran for nothing.

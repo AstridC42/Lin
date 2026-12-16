@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,7 +36,7 @@ import com.lin.agent.notifications.LinNotificationListener
  * intent did not throw.
  *
  * Null, not empty, when notification access is off. The two are different answers - "nothing
- * is playing" and "Lin cannot see" - and collapsing them is how an assistant comes to state
+ * is playing" and "Yoru cannot see" - and collapsing them is how an assistant comes to state
  * the first when the second is true.
  */
 fun activeControllers(context: Context): List<MediaController>? =

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.lin.agent.core.knowledge
 
 /**
- * Lin's knowledge base: things worth keeping that are too big to remember.
+ * Yoru's knowledge base: things worth keeping that are too big to remember.
  *
  * Separate from [com.lin.agent.core.memory], and the difference is the point. A memory is one
  * sentence about the user, written down because they said to, and there are tens of them. This

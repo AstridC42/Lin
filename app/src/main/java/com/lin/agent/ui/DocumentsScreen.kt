@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,17 +59,17 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * What Lin can read, and what it has written.
+ * What Yoru can read, and what it has written.
  *
  * The list is the access model made visible. There is no browsing anywhere in this app: each row
  * is one file whose owner handed it over, and removing a row releases the permission as well as
- * the row - so this screen is a complete and truthful answer to "what can Lin open".
+ * the row - so this screen is a complete and truthful answer to "what can Yoru open".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DocumentsScreen(
   onBack: () -> Unit,
-  /** A document shared to Lin from another app, to be taken on when this screen opens. */
+  /** A document shared to Yoru from another app, to be taken on when this screen opens. */
   incoming: Uri? = null,
   viewModel: DocumentsViewModel = hiltViewModel(),
 ) {
@@ -80,7 +80,7 @@ fun DocumentsScreen(
   // share in the same session is not mistaken for the first.
   LaunchedEffect(incoming) { incoming?.let { viewModel.add(it, context) } }
 
-  // Lin writes documents from a tool, in the background, so the list can change while this
+  // Yoru writes documents from a tool, in the background, so the list can change while this
   // screen is open.
   val lifecycleOwner = LocalLifecycleOwner.current
   DisposableEffect(lifecycleOwner) {
@@ -168,7 +168,7 @@ fun DocumentsScreen(
                   )
                 }
               }
-              // Only for what Lin wrote. This is the step that takes a document out of Lin's
+              // Only for what Yoru wrote. This is the step that takes a document out of Yoru's
               // private storage and puts it among the user's own files - and it is theirs to
               // take, which is why no tool can reach it.
               if (document.written) {

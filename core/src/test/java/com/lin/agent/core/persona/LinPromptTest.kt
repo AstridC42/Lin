@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ class LinPromptTest {
   private val tools = "You have these tools: open_app."
 
   @Test
-  fun `the same Lin on every surface, differing only by the situation`() {
+  fun `the same Yoru on every surface, differing only by the situation`() {
     val chat = linPrompt(today, persona, tools)
     val car = linPrompt(today, persona, tools, situation = "The person is driving.")
     assertEquals(chat, car.replace("The person is driving. ", ""))

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -54,7 +54,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Looking something up.
  *
- * The largest single thing Lin could not do. An assistant with a calendar, a torch and no way
+ * The largest single thing Yoru could not do. An assistant with a calendar, a torch and no way
  * to find out anything it was not trained on is a toy, and the model behind this one was
  * trained small and a while ago.
  *
@@ -62,7 +62,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * results out of it, and it was tried: the two most-suggested endpoints both answered a plain
  * request with a block page rather than results. Shipping that would mean a feature that
  * works until it quietly does not, for reasons nobody holding the phone could diagnose. So
- * Lin talks to an interface somebody publishes on purpose - the user's own SearXNG, or
+ * Yoru talks to an interface somebody publishes on purpose - the user's own SearXNG, or
  * Brave's documented API - and says plainly when neither is set up.
  */
 class SearchWebTool(private val settings: SettingsRepository, private val web: Web) : AgentTool {
@@ -224,7 +224,7 @@ class SearchWebTool(private val settings: SettingsRepository, private val web: W
   /**
    * The results, with the top pages actually read.
    *
-   * The complaint that led here: asked for the Orin Nano's specifications, Lin found NVIDIA's
+   * The complaint that led here: asked for the Orin Nano's specifications, Yoru found NVIDIA's
    * own product page and answered from its title. The search engine's snippet is a sentence
    * chosen to make somebody click, not the answer, and a model that only sees titles and
    * snippets can only ever paraphrase a results page. So the top few are fetched, reduced to
@@ -308,7 +308,7 @@ class SearchWebTool(private val settings: SettingsRepository, private val web: W
   private fun notSetUp(provider: SearchProvider) =
     when (provider) {
       SearchProvider.NONE ->
-        "Lin has no search service set up, so it cannot look anything up. Tell the user it is " +
+        "Yoru has no search service set up, so it cannot look anything up. Tell the user it is " +
           "in settings under Tools. Then answer from what you know and say you could not check."
       // Unreachable: neither needs anything filled in, so their requests are never null. Here
       // because the compiler is right to insist, and a silent `else` would hide the day a new
@@ -477,14 +477,14 @@ class ReadPageTool(
     // describe the mojibake as though it were the page.
     if (page.contentType.isNotEmpty() && TEXTUAL.none { page.contentType.startsWith(it) }) {
       return Plain.Unreadable(
-        "$url is ${page.contentType.substringBefore(';')}, which Lin cannot read as text. Say so."
+        "$url is ${page.contentType.substringBefore(';')}, which Yoru cannot read as text. Say so."
       )
     }
     val text = readableText(page.body)
     if (text.isBlank()) {
       return Plain.Unreadable(
         "$url has no readable text - it may be a page that builds itself with JavaScript, " +
-          "which Lin does not run. Say so."
+          "which Yoru does not run. Say so."
       )
     }
     return Plain.Text(text)

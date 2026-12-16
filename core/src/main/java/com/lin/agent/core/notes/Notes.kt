@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * One Markdown note in the folder the user gave Lin, as an Obsidian vault holds them.
+ * One Markdown note in the folder the user gave Yoru, as an Obsidian vault holds them.
  *
  * [id] is whatever the store needs to find the file again; [path] is where it sits below the
  * chosen folder ("Trips/Lisbon.md"), which is what people and the model refer to.
@@ -147,9 +147,9 @@ class Notes(private val store: NoteStore, private val clock: () -> LocalDateTime
   }
 
   /**
-   * Lin's own notebook: a note per topic, in the "Lin notes" folder of the user's vault. Each
+   * Yoru's own notebook: a note per topic, in the "Yoru notes" folder of the user's vault. Each
    * entry goes on the end with its date and time, so a topic reads as a log the user can follow
-   * in Obsidian - and edit, which Lin reads back: it is a way to leave Lin a note, too.
+   * in Obsidian - and edit, which Yoru reads back: it is a way to leave Yoru a note, too.
    */
   suspend fun writeToSelf(topic: String, text: String): NoteResult<NoteInfo> {
     if (topic.isBlank()) return NoteResult.Failed("Say what the note is about.")
@@ -165,22 +165,22 @@ class Notes(private val store: NoteStore, private val clock: () -> LocalDateTime
     return NoteResult.Ok(made)
   }
 
-  /** Lin's own notes, newest first. */
+  /** Yoru's own notes, newest first. */
   suspend fun ownNotes(): NoteResult<List<NoteInfo>> {
     store.problem()?.let { return NoteResult.Failed(it) }
     val own = store.listIn(OWN_FOLDER) ?: return unreachable()
     return NoteResult.Ok(own.sortedByDescending { it.modified })
   }
 
-  /** One of Lin's own notes, by topic. */
+  /** One of Yoru's own notes, by topic. */
   suspend fun readOwn(topic: String): NoteResult<Pair<NoteInfo, String>> {
     store.problem()?.let { return NoteResult.Failed(it) }
     val own = store.listIn(OWN_FOLDER) ?: return unreachable()
     val note =
       when (val found = findNote(own, topic)) {
         is Found.One -> found.note
-        is Found.Several -> return NoteResult.Failed("More than one of Lin's notes fits \"$topic\": " + found.notes.take(6).joinToString(", ") { "\"${it.title}\"" } + ".")
-        Found.None -> return NoteResult.Failed("There is no note of Lin's about \"$topic\". Read the list of topics first.")
+        is Found.Several -> return NoteResult.Failed("More than one of Yoru's notes fits \"$topic\": " + found.notes.take(6).joinToString(", ") { "\"${it.title}\"" } + ".")
+        Found.None -> return NoteResult.Failed("There is no note of Yoru's about \"$topic\". Read the list of topics first.")
       }
     val text = store.read(note) ?: return NoteResult.Failed("\"${note.title}\" could not be read.")
     return NoteResult.Ok(note to cutForReading(text))
@@ -218,8 +218,8 @@ class Notes(private val store: NoteStore, private val clock: () -> LocalDateTime
   }
 
   companion object {
-    /** The folder, inside the one the user chose, where Lin keeps the notes she writes herself. */
-    const val OWN_FOLDER = "Lin notes"
+    /** The folder, inside the one the user chose, where Yoru keeps the notes she writes herself. */
+    const val OWN_FOLDER = "Yoru notes"
 
     private const val RECENT = 25
     private const val HITS = 8
@@ -284,7 +284,7 @@ fun fileNameForTitle(title: String): String {
 private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
 /**
- * One entry in one of Lin's notes: a dated bullet. A multi-line entry keeps its later lines
+ * One entry in one of Yoru's notes: a dated bullet. A multi-line entry keeps its later lines
  * under the bullet, so it stays one item in Obsidian.
  */
 fun selfEntry(now: LocalDateTime, text: String): String {
@@ -293,7 +293,7 @@ fun selfEntry(now: LocalDateTime, text: String): String {
     lines.drop(1).joinToString("") { "\n  ${it.trimEnd()}" }
 }
 
-/** The start of a new note of Lin's: Obsidian properties (a tag to filter them by), a title, the first entry. */
+/** The start of a new note of Yoru's: Obsidian properties (a tag to filter them by), a title, the first entry. */
 fun selfNoteStart(topic: String, firstEntry: String): String =
   "---\ntags: [lin]\n---\n# $topic\n\n$firstEntry\n"
 
@@ -325,7 +325,7 @@ fun cutForReading(text: String, limit: Int = READ_LIMIT): String =
 
 /**
  * The folder as a person reads it, from the document id of a chosen folder:
- * "primary:Documents/MyVault/Lin" is "Documents/MyVault/Lin".
+ * "primary:Documents/MyVault/Yoru" is "Documents/MyVault/Yoru".
  */
 fun folderLabel(treeDocumentId: String): String =
   treeDocumentId.substringAfter(':', treeDocumentId).ifEmpty { "Internal storage" }

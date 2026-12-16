@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,7 +50,7 @@ internal val settingsIndex: List<SettingEntry> =
     SettingEntry(SettingsTab.PERSONA, R.string.settings_standing_heading, "standing instructions always"),
     SettingEntry(SettingsTab.PERSONA, R.string.settings_style, "writing style drafts sound like me tone"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_voice_heading, "speech tts speak aloud piper kokoro language"),
-    SettingEntry(SettingsTab.VOICE, R.string.settings_wake_heading, "hey lin wake word listening microphone"),
+    SettingEntry(SettingsTab.VOICE, R.string.settings_wake_heading, "hey yoru wake word listening microphone"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_car_heading, "android auto driving"),
     SettingEntry(SettingsTab.VOICE, R.string.settings_car_shortcuts, "android auto tiles driving"),
     SettingEntry(SettingsTab.PHONE, R.string.settings_phone_heading, "calls dialling contacts"),
@@ -64,7 +64,7 @@ internal val settingsIndex: List<SettingEntry> =
     SettingEntry(SettingsTab.PHONE, R.string.settings_screen_heading, "read screen accessibility"),
     SettingEntry(SettingsTab.PHONE, R.string.settings_shell_heading, "shizuku adb privileged"),
     SettingEntry(SettingsTab.ROUTINES, R.string.settings_tab_routines, "automation triggers schedule charging bluetooth"),
-    SettingEntry(SettingsTab.TOOLS, R.string.settings_tools_heading, "what lin can do switch off"),
+    SettingEntry(SettingsTab.TOOLS, R.string.settings_tools_heading, "what yoru can do switch off"),
     SettingEntry(SettingsTab.TOOLS, R.string.settings_search_heading, "web search tavily firecrawl wikipedia provider key"),
     SettingEntry(SettingsTab.TOOLS, R.string.settings_knowledge, "qdrant vector database rag collection embeddings"),
     SettingEntry(SettingsTab.TOOLS, R.string.settings_kitesurf_heading, "cloudflare browser screenshot page"),

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ constructor(
             override fun onAvailable(network: android.net.Network) {
               decidedAt = 0
               // A new network is the event that actually changes the answer, so the backing off
-              // starts again: coming home must not leave Lin waiting six minutes to notice a
+              // starts again: coming home must not leave Yoru waiting six minutes to notice a
               // server that is three feet away.
               missedChecks = 0
             }

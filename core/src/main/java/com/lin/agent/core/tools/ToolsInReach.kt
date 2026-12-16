@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ package com.lin.agent.core.tools
 data class ToolsInReach(
   /** A notes folder has been chosen and is still readable. */
   val notes: Boolean = true,
-  /** Somewhere to keep what Lin reads: the knowledge database. */
+  /** Somewhere to keep what Yoru reads: the knowledge database. */
   val knowledge: Boolean = true,
   /** Something that can fetch a page properly: Firecrawl. */
   val fetching: Boolean = true,

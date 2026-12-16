@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ class QuickCommandTest {
       "set a timer for 10 minutes",
       "timer for 10 minutes",
       "start a timer for 10 mins",
-      "Hey Lin, set a timer for ten minutes please",
+      "Hey Yoru, set a timer for ten minutes please",
     )) assertTool(said, "set_timer_or_alarm", "minutes" to 10)
   }
 

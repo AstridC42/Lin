@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import org.junit.Assert.assertTrue
 class SendPolicyTest {
 
   @Test
-  fun `nothing chosen means Lin does not press send`() {
+  fun `nothing chosen means Yoru does not press send`() {
     assertEquals(TapPolicy.NEVER, tapPolicyNamed(null))
     assertEquals(TapPolicy.NEVER, tapPolicyNamed(""))
     assertEquals(TapPolicy.NEVER, tapPolicyNamed("   "))

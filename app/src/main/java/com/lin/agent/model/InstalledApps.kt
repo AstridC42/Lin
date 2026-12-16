@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,11 +21,11 @@ import android.content.Intent
 import com.lin.agent.core.apps.InstalledApp
 
 /**
- * Every app with an icon, which is the only list of apps Lin ever asks for.
+ * Every app with an icon, which is the only list of apps Yoru ever asks for.
  *
  * Read through the `<queries>` declaration for launchable activities rather than with
  * QUERY_ALL_PACKAGES: that permission is for app stores and antivirus, and this question -
- * which apps could the person have opened themselves - is exactly what Lin needs and nothing
+ * which apps could the person have opened themselves - is exactly what Yoru needs and nothing
  * more.
  *
  * Shared because two tools need it and they must agree. "Open WhatsApp" and "message Dad on

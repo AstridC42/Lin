@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -89,7 +89,7 @@ fun CutOutScreen(
   photo: Uri,
   onClose: () -> Unit,
   onAsk: (Attachment.Picture) -> Unit,
-  /** Select the subject in the middle of the photo straight away, when Lin opened this. */
+  /** Select the subject in the middle of the photo straight away, when Yoru opened this. */
   pickSubject: Boolean = false,
   viewModel: CutOutViewModel = hiltViewModel(key = photo.toString()),
 ) {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ import org.json.JSONObject
  * Firecrawl: a service that fetches a page and gives back the markdown a reader would see,
  * hosted by Firecrawl or self-hosted by the user.
  *
- * Lin already reads pages itself, and that is still what it tries first - a plain fetch costs
+ * Yoru already reads pages itself, and that is still what it tries first - a plain fetch costs
  * nothing and works for most of the web. This is for the rest: a page built entirely in
  * JavaScript, a site that refuses anything that is not a browser, and the two things plain
  * fetching cannot do at all - listing what is on a site, and walking it.
@@ -72,7 +72,7 @@ object Firecrawl {
   /** Where a started crawl is collected from. */
   fun crawlStatusUrl(base: String, id: String): String = "${baseOf(base)}/v2/crawl/${id.trim()}"
 
-  /** Markdown only: Lin feeds this to a model, and HTML would be most of the tokens and none of the meaning. */
+  /** Markdown only: Yoru feeds this to a model, and HTML would be most of the tokens and none of the meaning. */
   fun scrapeBody(url: String): String =
     JSONObject()
       .put("url", url.trim())

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import org.junit.Test
  * Finding the document somebody meant.
  *
  * The query is a name said out loud and relayed by a model, so it is never the file name. The
- * cost of getting this wrong is Lin reading out the wrong contract, which is why the ordering
+ * cost of getting this wrong is Yoru reading out the wrong contract, which is why the ordering
  * is pinned rather than left to whatever the list happens to be sorted by.
  */
 class DocumentLibraryTest {

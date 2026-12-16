@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -134,7 +134,7 @@ internal fun termsOf(query: String): List<String> =
 private fun cut(text: String, budget: Int): String =
   if (text.length <= budget) text else text.take(budget).substringBeforeLast(' ') + "…"
 
-/** One search result, and what Lin managed to read of it - empty if it was not read. */
+/** One search result, and what Yoru managed to read of it - empty if it was not read. */
 data class ReadHit(val hit: SearchHit, val read: String)
 
 /**
@@ -186,7 +186,7 @@ fun searchBriefing(query: String, hits: List<ReadHit>, source: String = ""): Str
  *
  * In a loop, and the loop is the whole function. This used to be one `read(buffer, 0, limit)`,
  * which reads as "up to the limit" and means "whatever is buffered right now" - on a network
- * stream, the first few kilobytes. So every page Lin read was its first chunk: for Wikipedia
+ * stream, the first few kilobytes. So every page Yoru read was its first chunk: for Wikipedia
  * that is the `<head>`, which arrived on screen as "Tegra - Wikipedia" followed by half a
  * `<link` tag, and for a SearXNG with results it was the first part of a JSON document, which
  * fails to parse and came out as "no results". The only answers that survived intact were the
@@ -207,7 +207,7 @@ fun readAtMost(reader: java.io.Reader, limit: Int): String {
 /**
  * Whether a search came back with nothing it had not already returned.
  *
- * The loop this ends: asked for specifications, Lin searched six times in a row -
+ * The loop this ends: asked for specifications, Yoru searched six times in a row -
  * "specifications", "technical specifications", "specifications table", "official specs
  * datasheet" - and got the same three pages every time, because the words changed and the
  * index did not. A small model does not notice it is going round; the result has to say so.

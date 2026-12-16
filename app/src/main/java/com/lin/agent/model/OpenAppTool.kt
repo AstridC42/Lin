@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ import com.lin.agent.engine.ToolResult
  * is not installed is said rather than approximated.
  *
  * Which apps exist is read through a `<queries>` declaration for launchable apps rather than
- * QUERY_ALL_PACKAGES. It is the narrower grant and it is also the right one: Lin only ever
+ * QUERY_ALL_PACKAGES. It is the narrower grant and it is also the right one: Yoru only ever
  * wants apps a person could have opened from their home screen.
  */
 class OpenAppTool(private val context: Context, private val guard: LaunchGuard) : AgentTool {
@@ -88,11 +88,11 @@ class OpenAppTool(private val context: Context, private val guard: LaunchGuard) 
     appRoleFor(said)?.let { role -> openRole(role, said)?.let { return it } }
     appNamed(said, installed)?.let { return launch(it) }
 
-    // Said with what Lin can actually see, so a failure can be acted on - and so a phone where
-    // Lin can see almost nothing shows up as that, instead of as "there is no such app".
+    // Said with what Yoru can actually see, so a failure can be acted on - and so a phone where
+    // Yoru can see almost nothing shows up as that, instead of as "there is no such app".
     val nearest = closestApps(said, installed)
     return ToolResult.Failed(
-      "There is no app called '$said' that Lin can find. Lin can see ${installed.size} apps on " +
+      "There is no app called '$said' that Yoru can find. Yoru can see ${installed.size} apps on " +
         "this phone" +
         (if (nearest.isNotEmpty()) "; the closest names are ${nearest.joinToString(", ")}" else "") +
         ". Tell the user which ones are closest rather than opening something else."

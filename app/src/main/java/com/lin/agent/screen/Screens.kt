@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import android.provider.Settings
 import com.lin.agent.core.screen.isEnabledService
 
 /**
- * Whether the user has turned Lin's accessibility service on.
+ * Whether the user has turned Yoru's accessibility service on.
  *
  * Read from the phone's own list rather than from [LinAccessibility.live], and the difference
  * matters: the static reference is null for the moment between the permission being granted

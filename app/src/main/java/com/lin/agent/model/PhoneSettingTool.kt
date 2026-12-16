@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * The switches on the phone: the torch, the radios, Do Not Disturb.
  *
  * What makes this worth having as one tool rather than four is that the answer to "can you?"
- * is different for each and changes with the Android version. The torch is Lin's to set. Wi-Fi
+ * is different for each and changes with the Android version. The torch is Yoru's to set. Wi-Fi
  * was taken from apps in Android 10 and Bluetooth in Android 13; NFC never had an API; aeroplane
  * mode never will. For those, the best an app can honestly do is put the system's own panel in
  * front of the user, which is one tap and shows them exactly what is being changed - so the
@@ -63,7 +63,7 @@ class PhoneSettingTool(
   private val context: Context,
   private val guard: LaunchGuard,
   /**
-   * The ADB shell's privileges, if the user has lent them to Lin through Shizuku.
+   * The ADB shell's privileges, if the user has lent them to Yoru through Shizuku.
    *
    * This is what turns three of the four "open the panel" answers into "done". What Android
    * took away from apps it never took away from the shell: `svc wifi disable` works now and
@@ -98,7 +98,7 @@ class PhoneSettingTool(
 
   override val guidance =
       "phone_setting sets the flashlight and Do Not Disturb outright. Wi-fi, bluetooth, NFC " +
-      "and airplane mode it can only set directly when the user has lent Lin the shell's " +
+      "and airplane mode it can only set directly when the user has lent Yoru the shell's " +
       "privileges through Shizuku; otherwise it opens the phone's own panel for them to tap. " +
       "Read the result - it says which of the two happened, and you must never say a setting " +
       "was changed when a panel was merely opened."
@@ -108,7 +108,7 @@ class PhoneSettingTool(
     val switch =
       switchNamed(saidSetting)
         ?: return ToolResult.Failed(
-          "Lin cannot reach '$saidSetting'. It can do the flashlight, wi-fi, bluetooth, nfc, " +
+          "Yoru cannot reach '$saidSetting'. It can do the flashlight, wi-fi, bluetooth, nfc, " +
             "do not disturb and airplane mode, and nothing else on the phone. Say so plainly."
         )
 
@@ -129,13 +129,13 @@ class PhoneSettingTool(
         when (torchIsOn()) {
           true -> ToolResult.Ok("The flashlight is on.")
           false -> ToolResult.Ok("The flashlight is off.")
-          null -> ToolResult.Failed("Lin could not tell whether the flashlight is on.")
+          null -> ToolResult.Failed("Yoru could not tell whether the flashlight is on.")
         }
       Switch.DO_NOT_DISTURB -> {
         val manager = context.getSystemService(NotificationManager::class.java)
         val filter = manager?.currentInterruptionFilter
         when {
-          filter == null -> ToolResult.Failed("Lin could not read Do Not Disturb.")
+          filter == null -> ToolResult.Failed("Yoru could not read Do Not Disturb.")
           filter == NotificationManager.INTERRUPTION_FILTER_ALL ->
             ToolResult.Ok("Do Not Disturb is off.")
           else -> ToolResult.Ok("Do Not Disturb is on.")
@@ -145,7 +145,7 @@ class PhoneSettingTool(
       // invites the model to offer. Opening the panel shows the state and the switch at once.
       else ->
         ToolResult.Ok(
-          "Lin cannot read that one. Say that the phone's own panel shows it, and offer to " +
+          "Yoru cannot read that one. Say that the phone's own panel shows it, and offer to " +
             "open it."
         )
     }
@@ -170,7 +170,7 @@ class PhoneSettingTool(
     val outcome = privileged.runFirstThatWorks(commandsFor(switch, on))
     if (outcome != null && shellWorked(outcome.exitCode, outcome.output)) {
       return ToolResult.Ok(
-        "Done - ${label(switch)} is ${if (on) "on" else "off"}. Lin set it directly."
+        "Done - ${label(switch)} is ${if (on) "on" else "off"}. Yoru set it directly."
       )
     }
     Log.w(TAG, "The shell could not set ${switch.name}: ${outcome?.exitCode} ${outcome?.output?.take(160)}")
@@ -215,18 +215,18 @@ class PhoneSettingTool(
     val opened = launch(AndroidSettings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, "dnd-access")
     return if (opened) {
       ToolResult.Ok(
-        "Done - the Do Not Disturb permission screen is open. Lin has not been given that " +
+        "Done - the Do Not Disturb permission screen is open. Yoru has not been given that " +
           "access yet, so say it is waiting for them to allow it, not that it is set."
       )
     } else {
-      ToolResult.Failed("Lin needs Do Not Disturb access, and could not open the screen for it.")
+      ToolResult.Failed("Yoru needs Do Not Disturb access, and could not open the screen for it.")
     }
   }
 
   /**
    * The system's own panel, which is as far as Android lets an app go for these.
    *
-   * The result leads with "Done" because the thing Lin was able to do is done - the previous
+   * The result leads with "Done" because the thing Yoru was able to do is done - the previous
    * wording made the model read an honest "not changed yet" as a failure and call the tool
    * again, which is the loop LaunchGuard exists for.
    */
@@ -242,7 +242,7 @@ class PhoneSettingTool(
           nextStep()
       )
     } else {
-      ToolResult.Failed("Lin could not open the ${label(switch)} panel on this phone.")
+      ToolResult.Failed("Yoru could not open the ${label(switch)} panel on this phone.")
     }
   }
 
@@ -313,7 +313,7 @@ class PhoneSettingTool(
    * Whether the torch is on, asked of the camera service rather than remembered.
    *
    * Remembering would be wrong within a minute: the quick settings tile, the lock screen and
-   * any other app can change it, and a cached answer would have Lin saying the light is off
+   * any other app can change it, and a cached answer would have Yoru saying the light is off
    * while it is shining. The callback fires immediately with the current state on
    * registration, so this registers, takes the first answer and leaves.
    */

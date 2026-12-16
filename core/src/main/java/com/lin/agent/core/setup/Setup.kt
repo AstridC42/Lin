@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.lin.agent.core.setup
 
 /**
- * The first-run setup's steps, in order. [essential] ones are what Lin cannot work without;
+ * The first-run setup's steps, in order. [essential] ones are what Yoru cannot work without;
  * the rest each switch on a feature and can be skipped.
  */
 enum class SetupStep(val essential: Boolean) {
@@ -46,19 +46,19 @@ val checkedSteps: List<SetupStep> = SetupStep.entries.filter { it != SetupStep.W
 /** How many of the checked steps are done, out of how many. */
 fun progress(done: Set<SetupStep>): Pair<Int, Int> = checkedSteps.count { it in done } to checkedSteps.size
 
-/** Essential steps still missing; Lin can be used once this is empty. */
+/** Essential steps still missing; Yoru can be used once this is empty. */
 fun missingEssentials(done: Set<SetupStep>): List<SetupStep> = checkedSteps.filter { it.essential && it !in done }
 
 /**
  * The steps the first run actually walks somebody through.
  *
- * The welcome, the things Lin cannot work without, and the end. Three screens on most phones.
+ * The welcome, the things Yoru cannot work without, and the end. Three screens on most phones.
  *
  * It used to be all seventeen. Every one of them was skippable, and that is not the same as
  * not being in the way: a wall of screens between installing something and using it is read
  * as "this is going to be a project", and the thing people do with a project is put it down.
  * Everything that was cut is still offered - see [laterSteps] - at the point where somebody
- * has seen Lin work and has a reason to want it.
+ * has seen Yoru work and has a reason to want it.
  */
 val guidedSteps: List<SetupStep> =
   listOf(SetupStep.WELCOME) + checkedSteps.filter { it.essential } + listOf(SetupStep.DONE)

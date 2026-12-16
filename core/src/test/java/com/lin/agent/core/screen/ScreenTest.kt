@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -125,7 +125,7 @@ class ScreenTest {
   @Test
   fun `an id that merely contains a dangerous word as a fragment is still pressable`() {
     // "dynamic" contains "mic"; "sticker_gallery" contains "ticker". A substring match on the
-    // danger list would refuse perfectly good send buttons, and the symptom - Lin types the
+    // danger list would refuse perfectly good send buttons, and the symptom - Yoru types the
     // message and then cannot find the button - would read as the app having changed.
     val nodes = listOf(button(id = "com.example.chat:id/dynamic_send", description = "Send"))
     assertEquals("com.example.chat:id/dynamic_send", sendButton(nodes, unknown)?.id)

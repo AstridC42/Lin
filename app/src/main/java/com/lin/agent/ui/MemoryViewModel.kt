@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,14 +34,14 @@ data class MemoryState(
   val loading: Boolean = true,
   /** Set while the user is being asked to confirm forgetting everything. */
   val confirmingForgetAll: Boolean = false,
-  /** Whether Lin learns from conversations on its own - the digest switch. */
+  /** Whether Yoru learns from conversations on its own - the digest switch. */
   val learning: Boolean = false,
   /** What the last digest did, in one line. Empty before the first one. */
   val lastDigest: String = "",
 )
 
 /**
- * Everything Lin has kept, and the means to take any of it back.
+ * Everything Yoru has kept, and the means to take any of it back.
  *
  * Built before anything writes to memory unprompted, which is the order that matters. A digest
  * that files away what it thinks is worth keeping is only acceptable if the user can see what it
@@ -82,7 +82,7 @@ constructor(
    */
   /**
    * The same switch as in settings, here as well because this is where somebody looks when
-   * Lin has not remembered anything - and the first question is whether it was ever allowed to.
+   * Yoru has not remembered anything - and the first question is whether it was ever allowed to.
    */
   fun setLearning(on: Boolean) {
     _state.update { it.copy(learning = on) }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ package com.lin.agent.engine
  *
  * Every field is nullable and null means **do not send it**, which is the whole shape of this
  * type. A server owner has configured their model; a default invented here and sent on every
- * request would quietly override that configuration with a number nobody chose. So Lin sends
+ * request would quietly override that configuration with a number nobody chose. So Yoru sends
  * only what the person actually set.
  *
  * It belongs to a server rather than to a turn, which is why [ServerBackend] takes one in its
@@ -34,7 +34,7 @@ data class Sampling(
   val topP: Double? = null,
   /** Ollama only. OpenAI has no such field and a faithful server rejects the request. */
   val topK: Int? = null,
-  /** `num_ctx`. Also what Lin trims the conversation to, when it is set. */
+  /** `num_ctx`. Also what Yoru trims the conversation to, when it is set. */
   val contextTokens: Int? = null,
   val maxOutputTokens: Int? = null,
 ) {
@@ -80,7 +80,7 @@ val GREEDY = Sampling(temperature = 0.0, topK = 1)
  * What to actually send, given what the turn needs and what the user chose.
  *
  * The one rule worth stating: **a reply that must satisfy a schema is always generated
- * greedily, whatever the sliders say.** That is not Lin overriding the user for its own
+ * greedily, whatever the sliders say.** That is not Yoru overriding the user for its own
  * convenience - a schema-constrained decode sampled at temperature produces output that fails
  * the schema, so the setting could only make that request worse, and the person asking for a
  * creative conversation is not asking for creative JSON.
@@ -138,7 +138,7 @@ internal fun openAiSampling(body: org.json.JSONObject, sampling: Sampling) {
  *
  * Anything unparseable reads as not set rather than throwing. These are read on the way to
  * answering a question, and a settings value mangled by a restored backup must not be able
- * to stop Lin replying.
+ * to stop Yoru replying.
  */
 fun samplingFrom(
   temperature: String? = null,

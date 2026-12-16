@@ -1,10 +1,10 @@
-# Releasing Lin
+# Releasing Yoru
 
 All builds are made by GitHub Actions; nothing is built by hand.
 
 | | Rolling build | Numbered release |
 | --- | --- | --- |
-| Tag | `lin-0.1.0-dev.<run>`, one per build | `lin-v0.2.0`, permanent |
+| Tag | `yoru-0.1.0-dev.<run>`, one per build | `yoru-v0.2.0`, permanent |
 | When | every push to `main` that changes the app | when you run the workflow with a version |
 | Version name | `0.1.0-dev.<run>` | what you typed |
 
@@ -18,7 +18,7 @@ with notes listing the recent commits and the signing certificate's fingerprint.
 
 ## Cutting a numbered release
 
-**Actions → Release Lin → Run workflow**, type the version (for example `1.0`) and, if you like, a title (for example `Lin_V1.0`), run. About
+**Actions → Release Yoru → Run workflow**, type the version (for example `1.0`) and, if you like, a title (for example `Lin_V1.0`), run. About
 15–25 minutes.
 
 ## Versions

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,10 +33,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * The folder the user chose for Lin's notes, reached through Android's folder access.
+ * The folder the user chose for Yoru's notes, reached through Android's folder access.
  *
- * Lin holds no storage permission. The user picked one folder in Android's own picker, and the
- * permission Android keeps for that folder and everything under it is all Lin has: it cannot
+ * Yoru holds no storage permission. The user picked one folder in Android's own picker, and the
+ * permission Android keeps for that folder and everything under it is all Yoru has: it cannot
  * see the rest of the phone, and nothing here walks up out of the folder. Only Markdown files
  * are listed, folders whose names start with a dot (Obsidian's own `.obsidian` and `.trash`) are
  * skipped, and nothing is ever deleted - the one delete is of a note that was just made and
@@ -60,7 +60,7 @@ constructor(
   override suspend fun problem(): String? {
     val tree = tree() ?: return "No notes folder is chosen. The user picks one in Settings, under Data."
     if (!hasAccess(context, tree)) {
-      return "Lin no longer has access to the notes folder (it was moved, or settings came from another phone). " +
+      return "Yoru no longer has access to the notes folder (it was moved, or settings came from another phone). " +
         "The user chooses it again in Settings, under Data."
     }
     return null
@@ -228,14 +228,14 @@ constructor(
     private const val MOST_DEPTH = 6
     private const val MOST_BYTES = 1_000_000
 
-    /** Whether Android still lets Lin read and write [tree]. */
+    /** Whether Android still lets Yoru read and write [tree]. */
     fun hasAccess(context: Context, tree: Uri): Boolean =
       runCatching {
           context.contentResolver.persistedUriPermissions.any { it.uri == tree && it.isReadPermission && it.isWritePermission }
         }
         .getOrDefault(false)
 
-    /** The folder as a person reads it: "Documents/MyVault/Lin". */
+    /** The folder as a person reads it: "Documents/MyVault/Yoru". */
     fun label(tree: Uri): String =
       runCatching { com.lin.agent.core.notes.folderLabel(DocumentsContract.getTreeDocumentId(tree)) }.getOrDefault(tree.toString())
 
@@ -250,7 +250,7 @@ constructor(
         }
         .getOrDefault(false)
 
-    /** Lets go of a folder Lin no longer uses. */
+    /** Lets go of a folder Yoru no longer uses. */
     fun release(context: Context, tree: Uri) {
       runCatching {
         context.contentResolver.releasePersistableUriPermission(

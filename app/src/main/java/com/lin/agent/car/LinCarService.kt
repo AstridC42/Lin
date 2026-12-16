@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,10 +24,10 @@ import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
 
 /**
- * Lin, as an icon on the car's screen.
+ * Yoru, as an icon on the car's screen.
  *
  * The car cannot show the app. Android Auto draws its own screens from templates an app hands
- * it, so this is not Lin's interface shrunk - it is a different interface with two things on
+ * it, so this is not Yoru's interface shrunk - it is a different interface with two things on
  * it, which is all a screen read at 70mph should have: a button that opens the microphone, and
  * the few things worth knowing while driving.
  *
@@ -38,7 +38,7 @@ import androidx.car.app.validation.HostValidator
  *
  * One caveat worth writing down rather than discovering in a car park: Google's own testing
  * guide says the "unknown sources" developer setting **does not** apply to apps built with the
- * Car App Library. A side-loaded Lin may therefore not appear on a real head unit at all, even
+ * Car App Library. A side-loaded Yoru may therefore not appear on a real head unit at all, even
  * with developer mode on, and the documented path for that is the desktop head unit or a Play
  * internal track. Nothing in this file can change that; it is a distribution rule.
  */
@@ -52,7 +52,7 @@ class LinCarService : CarAppService() {
     } else {
       // Lint flags this array as private to androidx.car.app, and it is. The alternative is
       // copying Google's host signing digests into this app, where they would freeze and a
-      // rotated certificate would lock Lin out of every real head unit. Referencing the
+      // rotated certificate would lock Yoru out of every real head unit. Referencing the
       // library's own copy tracks it instead, so the warning is the lesser cost.
       HostValidator.Builder(applicationContext)
         .addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)
@@ -62,7 +62,7 @@ class LinCarService : CarAppService() {
   override fun onCreateSession(): Session = LinCarSession()
 }
 
-/** One connection to a car. Lin has a single screen, so this has nothing else to do. */
+/** One connection to a car. Yoru has a single screen, so this has nothing else to do. */
 class LinCarSession : Session() {
   override fun onCreateScreen(intent: Intent): Screen = LinCarScreen(carContext)
 }

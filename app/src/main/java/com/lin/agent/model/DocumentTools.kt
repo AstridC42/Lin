@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,12 +32,12 @@ import com.lin.agent.engine.ParamType
 import com.lin.agent.engine.ToolParameter
 import com.lin.agent.engine.ToolResult
 
-/** Lists what Lin may read, so it answers "what documents do I have" from fact. */
+/** Lists what Yoru may read, so it answers "what documents do I have" from fact. */
 class ListDocumentsTool(private val library: DocumentLibrary) : AgentTool {
 
   override val name = "list_documents"
 
-  override val description = "List the documents the user has given Lin access to."
+  override val description = "List the documents the user has given Yoru access to."
 
   override val parameters = emptyList<ToolParameter>()
 
@@ -48,12 +48,12 @@ class ListDocumentsTool(private val library: DocumentLibrary) : AgentTool {
     if (documents.isEmpty()) {
       return ToolResult.Ok(
         "There are no documents yet. The user adds one with the Documents button in settings, " +
-          "or by sharing a file to Lin from any app. Lin cannot browse their storage."
+          "or by sharing a file to Yoru from any app. Yoru cannot browse their storage."
       )
     }
     return ToolResult.Ok(
       buildString {
-        append("Documents Lin can read:")
+        append("Documents Yoru can read:")
         documents.forEach { append("\n- ").append(it.name) }
       }
     )
@@ -97,7 +97,7 @@ class ReadDocumentTool(
       library.find(asked)
         ?: return ToolResult.Failed(
           "There is no document called '$asked'. Use list_documents to see what there is, " +
-            "and tell the user they can add one in settings or by sharing a file to Lin."
+            "and tell the user they can add one in settings or by sharing a file to Yoru."
         )
 
     return when (val read = documents.read(Uri.parse(found.uri))) {
@@ -109,12 +109,12 @@ class ReadDocumentTool(
 }
 
 /**
- * Writes a document, into Lin's own storage and nowhere else.
+ * Writes a document, into Yoru's own storage and nowhere else.
  *
- * This is the staged-action rule applied to files. Lin holds no storage permission for
+ * This is the staged-action rule applied to files. Yoru holds no storage permission for
  * documents: it can read the few a person handed it and it writes only inside its own private
  * directory. A new document appears on the Documents screen with a button to save or send it
- * where the user wants - so the file exists the moment Lin says it does, and the step that puts
+ * where the user wants - so the file exists the moment Yoru says it does, and the step that puts
  * it among somebody's own files is theirs.
  *
  * Revising works the same way and never writes over the original. The model is given the
@@ -131,7 +131,7 @@ class WriteDocumentTool(
   override val name = "write_document"
 
   override val description =
-    "Write a new document. It is saved in Lin's own files and shown to the user, who can then " +
+    "Write a new document. It is saved in Yoru's own files and shown to the user, who can then " +
       "save or send it. This never changes a document the user already had."
 
   override val parameters =
@@ -177,7 +177,7 @@ class WriteDocumentTool(
         )
       )
       ToolResult.Ok(
-        "Written as '${target.name}'. It is in Lin's documents, not saved among the user's " +
+        "Written as '${target.name}'. It is in Yoru's documents, not saved among the user's " +
           "own files yet - tell them it is on the Documents screen with a button to save or " +
           "send it."
       )

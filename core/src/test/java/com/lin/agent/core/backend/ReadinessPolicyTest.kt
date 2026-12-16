@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -51,7 +51,7 @@ class ReadinessPolicyTest {
     assertEquals(STAND_IN_MS, standInExpiry(0))
     assertEquals(STAND_IN_MS * 2, standInExpiry(1))
     assertEquals(STAND_IN_MS * 4, standInExpiry(2))
-    // Held at the cap rather than growing until Lin never looks again.
+    // Held at the cap rather than growing until Yoru never looks again.
     assertEquals(STAND_IN_MAX_MS, standInExpiry(9))
     assertEquals(STAND_IN_MAX_MS, standInExpiry(500))
   }

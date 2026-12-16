@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 
 /**
- * The things Lin does without being asked that morning.
+ * The things Yoru does without being asked that morning.
  *
  * A question somebody asks every day is a question they should only have to ask once. This
  * runs those: a real turn, with the real tools, and the answer arrives as a notification.

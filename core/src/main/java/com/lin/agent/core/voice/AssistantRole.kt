@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,10 @@ package com.lin.agent.core.voice
 /**
  * Getting to the screen where a phone's assistant is chosen.
  *
- * Lin cannot make itself the assistant. The role is exclusive, it is not one an app may ask
+ * Yoru cannot make itself the assistant. The role is exclusive, it is not one an app may ask
  * for, and the request intent for it is the worst of both worlds - on the phones where it is
  * refused it is refused silently, so a button using it would appear to do nothing. The user
- * sets it themselves, and all Lin can honestly do is take them to the right screen and say
+ * sets it themselves, and all Yoru can honestly do is take them to the right screen and say
  * plainly whether it worked.
  *
  * Which screen that is varies by manufacturer and by version, so this is a list in order of

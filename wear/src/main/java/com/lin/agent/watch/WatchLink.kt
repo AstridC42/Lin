@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,10 +45,10 @@ import kotlinx.coroutines.tasks.await
 enum class Status {
   IDLE,
   SENDING,
-  /** The phone has it and Lin is answering. */
+  /** The phone has it and Yoru is answering. */
   WORKING,
   DONE,
-  /** No phone with Lin on it is connected. */
+  /** No phone with Yoru on it is connected. */
   NO_PHONE,
   /** The phone did not answer in time. */
   NO_ANSWER,
