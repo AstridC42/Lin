@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,8 +52,17 @@ android {
   compileSdk { this.version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    // A new id, not a replacement for the archived fork's com.lin.assistant, so
-    // both install side by side while this one is still a skeleton.
+    // Stays `com.lin.agent` although the app is now called Yoru, and the rename must not
+    // touch it. Android has no notion of an app being renamed: the id *is* the identity, so
+    // changing it does not rename the installed app, it describes a different one. The new
+    // id would install beside the old app rather than over it, and everything the old one
+    // holds - remembered things, the server address, MCP servers, the persona answers - lives
+    // in that app's own private storage, which nothing with a different id can read. The
+    // cost of keeping it is a package name nobody sees; the cost of changing it is the
+    // user's memories stranded in an app the launcher no longer shows.
+    //
+    // It is also not a replacement for the archived fork's com.lin.assistant, which is why
+    // both can install side by side.
     applicationId = "com.lin.agent"
     minSdk = 31
     targetSdk = 37
@@ -85,7 +94,7 @@ android {
   // One APK per ABI, plus a universal fallback. The LiteRT native libraries dominate the download
   // - the universal APK is around 87 MB and a device-matched one is closer to 40 - and on a phone
   // connection that difference is worth the extra build time.
-  // Lin's APKs are arm64, armeabi-v7a and x86_64 (below). The speech library also carries
+  // Yoru's APKs are arm64, armeabi-v7a and x86_64 (below). The speech library also carries
   // 32-bit x86, which no split wants and which would add 37 MB to the universal APK.
   // Compressed inside the APK: a much smaller download, unpacked once at install.
   packaging { jniLibs { excludes += "lib/x86/**"; useLegacyPackaging = true } }
@@ -110,7 +119,7 @@ android {
   }
   buildFeatures {
     compose = true
-    // Off by default since AGP 8, and Lin has one interface: the privileged service Shizuku
+    // Off by default since AGP 8, and Yoru has one interface: the privileged service Shizuku
     // starts for us. Without this the .aidl is not compiled and IPrivileged does not exist.
     aidl = true
   }
@@ -141,7 +150,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.play.services)
   // Home screen widgets. See widget/.
   implementation(libs.glance.appwidget)
-  // Lin's own voice and hearing, on the phone. See voice/LinVoice and voice/LinEars.
+  // Yoru's own voice and hearing, on the phone. See voice/LinVoice and voice/LinEars.
   implementation(libs.sherpa.onnx)
   implementation(libs.glance.material3)
 

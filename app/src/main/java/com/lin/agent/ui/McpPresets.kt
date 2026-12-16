@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,14 +23,14 @@ import com.lin.agent.R
  * Servers worth offering by name, so nobody has to find the address themselves.
  *
  * The hard part of adding an MCP server is knowing its exact URL, and getting it wrong looks
- * exactly like the server being down: Lin posts, nothing useful comes back, and there is no
+ * exactly like the server being down: Yoru posts, nothing useful comes back, and there is no
  * way from the outside to tell a typo from a firewall.
  *
  * Home Assistant is the case that makes this worth shipping rather than a convenience. Its own
- * documentation points at `/mcp_server/sse`, which its source calls the older transport. Lin
+ * documentation points at `/mcp_server/sse`, which its source calls the older transport. Yoru
  * speaks the newer one - it POSTs JSON-RPC - and that lives at `/api/mcp`. Somebody following
  * the official instructions would have added a server that never answers, and concluded that
- * Lin does not support Home Assistant.
+ * Yoru does not support Home Assistant.
  *
  * A preset only fills the boxes in. Everything stays editable, because the host is theirs and
  * the token is theirs, and neither can be guessed from here.

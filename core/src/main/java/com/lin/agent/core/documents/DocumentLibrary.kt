@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,18 +22,18 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A document Lin has been given, or has written. */
+/** A document Yoru has been given, or has written. */
 data class KnownDoc(
   /** The content URI, as a string, so this stays a plain record. */
   val uri: String,
   val name: String,
   val addedAt: Long,
-  /** True when Lin wrote it, which is what makes it safe to replace. */
+  /** True when Yoru wrote it, which is what makes it safe to replace. */
   val written: Boolean = false,
 )
 
 /**
- * The documents Lin may read, and nothing else on the phone.
+ * The documents Yoru may read, and nothing else on the phone.
  *
  * An allowlist by construction rather than by policy. The app holds no storage permission for
  * documents at all: it can read a file because its owner handed over that one file through the
@@ -76,7 +76,7 @@ class DocumentLibrary(context: Context) {
   private fun save(documents: List<KnownDoc>) {
     runCatching {
         val array = JSONArray()
-        // Newest first and capped: this is what Lin can reach, not an archive of everything
+        // Newest first and capped: this is what Yoru can reach, not an archive of everything
         // ever opened, and an unbounded list is one more thing to go wrong on a full disk.
         documents.sortedByDescending { it.addedAt }.take(KEEP).forEach { document ->
           array.put(

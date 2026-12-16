@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -88,7 +88,7 @@ class NotesTest {
 
   @Test
   fun foldersReadAsPaths() {
-    assertEquals("Documents/MyVault/Lin", folderLabel("primary:Documents/MyVault/Lin"))
+    assertEquals("Documents/MyVault/Yoru", folderLabel("primary:Documents/MyVault/Yoru"))
     assertEquals("Internal storage", folderLabel("primary:"))
     assertEquals(listOf("trip", "lisbon"), wordsOf("Trip, Lisbon! a"))
   }
@@ -195,29 +195,29 @@ class NotesTest {
   fun linWritesAnOwnNoteAndAddsToItLater() = runTest {
     val (notes, store) = notes("Groceries.md" to "milk")
     val made = notes.writeToSelf("Trip planning", "Flights booked for March").ok()
-    assertEquals("Lin notes/Trip planning.md", made.path)
+    assertEquals("Yoru notes/Trip planning.md", made.path)
     assertEquals(
       "---\ntags: [lin]\n---\n# Trip planning\n\n- 2026-11-29 09:30 - Flights booked for March\n",
-      store.files["Lin notes/Trip planning.md"],
+      store.files["Yoru notes/Trip planning.md"],
     )
     // The same topic, any capitals: added to, not made again.
     notes.writeToSelf("trip PLANNING", "Hotel still to choose")
-    assertEquals(1, store.files.keys.count { it.startsWith("Lin notes/") })
-    assertTrue(store.files.getValue("Lin notes/Trip planning.md").endsWith("- 2026-11-29 09:30 - Hotel still to choose\n"))
-    // The user's own notes are untouched, and a note of theirs with the same name is not Lin's.
+    assertEquals(1, store.files.keys.count { it.startsWith("Yoru notes/") })
+    assertTrue(store.files.getValue("Yoru notes/Trip planning.md").endsWith("- 2026-11-29 09:30 - Hotel still to choose\n"))
+    // The user's own notes are untouched, and a note of theirs with the same name is not Yoru's.
     assertEquals("milk", store.files["Groceries.md"])
     notes.writeToSelf("Groceries", "Out of oat milk")
     assertEquals("milk", store.files["Groceries.md"])
-    assertTrue(store.files.containsKey("Lin notes/Groceries.md"))
+    assertTrue(store.files.containsKey("Yoru notes/Groceries.md"))
   }
 
   @Test
   fun linReadsHerOwnNotesBack() = runTest {
-    val (notes, store) = notes("Mine.md" to "x", "Lin notes/Old.md" to "old", "Lin notes/Trip.md" to "trip")
-    store.modified["Lin notes/Trip.md"] = 9000
-    assertEquals(listOf("Lin notes/Trip.md", "Lin notes/Old.md"), notes.ownNotes().ok().map { it.path })
+    val (notes, store) = notes("Mine.md" to "x", "Yoru notes/Old.md" to "old", "Yoru notes/Trip.md" to "trip")
+    store.modified["Yoru notes/Trip.md"] = 9000
+    assertEquals(listOf("Yoru notes/Trip.md", "Yoru notes/Old.md"), notes.ownNotes().ok().map { it.path })
     assertEquals("trip", notes.readOwn("trip").ok().second)
-    assertTrue(notes.readOwn("Mine").why().contains("no note of Lin's"))
+    assertTrue(notes.readOwn("Mine").why().contains("no note of Yoru's"))
     assertTrue(notes.writeToSelf("", "x").why().isNotEmpty())
     assertTrue(notes.writeToSelf("Topic", " ").why().isNotEmpty())
   }

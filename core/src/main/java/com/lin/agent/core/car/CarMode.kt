@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.lin.agent.core.car
 
 /**
- * When Lin may ring somebody without the user pressing the call button.
+ * When Yoru may ring somebody without the user pressing the call button.
  *
  * Three states rather than a switch, because the honest answer differs by where you are. At a
  * desk, staging the call in the dialer costs one tap and protects against a misheard name. At
@@ -54,7 +54,7 @@ fun mayDialDirectly(policy: DialPolicy, inCar: Boolean): Boolean =
     DialPolicy.ALWAYS -> true
   }
 
-/** One line of information on Lin's car screen: a label, and the thing worth knowing. */
+/** One line of information on Yoru's car screen: a label, and the thing worth knowing. */
 data class CarLine(val title: String, val detail: String = "")
 
 /**
@@ -63,13 +63,13 @@ data class CarLine(val title: String, val detail: String = "")
  * Declared here rather than decided where the screen is built, because the order *is* the
  * feature. A car screen is read in the half second somebody is not looking at the road, and
  * the host decides how many rows fit - so what gets dropped when there is room for two is not
- * a layout detail, it is which two things Lin tells a driver.
+ * a layout detail, it is which two things Yoru tells a driver.
  */
 enum class CarInfo {
   /** Something is wrong that makes everything else pointless - no model, no permission. */
   TROUBLE,
 
-  /** Whether Lin is listening, which is the one thing the button's state cannot show. */
+  /** Whether Yoru is listening, which is the one thing the button's state cannot show. */
   LISTENING,
 
   /** The next reminder, which is the only line with a deadline attached. */

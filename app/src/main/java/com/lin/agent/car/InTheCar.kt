@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ import android.content.res.Configuration
  * whether somebody is driving is a poor trade.
  *
  * The limits are worth being plain about. This is true while Android Auto is running and false
- * in a car connected only by Bluetooth, which is the case Lin actually works best in - so
+ * in a car connected only by Bluetooth, which is the case Yoru actually works best in - so
  * nothing here may *depend* on it being right. It decides whether to speak an answer and
  * whether a call goes straight out, both of which are safe to get wrong in the conservative
  * direction, and nothing else.

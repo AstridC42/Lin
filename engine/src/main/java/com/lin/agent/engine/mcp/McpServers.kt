@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,7 +64,7 @@ internal fun headerLine(line: String): Pair<String, String>? {
  *
  * Anything unreadable reads as no servers rather than throwing: this is on the path of
  * building the tool list for a turn, and a settings value corrupted by a half-finished write
- * must not be able to stop Lin answering.
+ * must not be able to stop Yoru answering.
  */
 fun serversFrom(stored: String?): List<McpServer> {
   val text = stored.orEmpty().trim()

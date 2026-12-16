@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The questions that make Lin somebody's rather than anybody's.
+ * The questions that make Yoru somebody's rather than anybody's.
  *
  * A system prompt written by hand is a system prompt that is wrong about the person using it
  * - it cannot know what to call them, which language to answer in, or whether they want a
@@ -29,9 +29,9 @@ import org.json.JSONObject
  * labelled "system prompt", which most people would leave empty and the rest would fill with
  * something that fights the capability half.
  *
- * What is **not** here matters as much. Nothing asks the person to describe Lin's abilities:
+ * What is **not** here matters as much. Nothing asks the person to describe Yoru's abilities:
  * that half of the prompt is built from the tools actually switched on - see
- * [com.lin.agent.engine.capabilityPrompt] - so it cannot claim something Lin cannot do or
+ * [com.lin.agent.engine.capabilityPrompt] - so it cannot claim something Yoru cannot do or
  * miss something it can. A prompt somebody typed in January describing the tools of January
  * is the drift this design exists to prevent.
  *
@@ -43,7 +43,7 @@ enum class Answers(val id: String, val kind: Kind, val options: List<String> = e
   NAME("name", Kind.TEXT),
 
   /**
-   * How Lin should sound.
+   * How Yoru should sound.
    *
    * More than one, because the answers are not alternatives: "warm" and "playful" describe the
    * same voice, and so do "plain" and "precise". Forcing a single pick threw away half of what
@@ -51,7 +51,7 @@ enum class Answers(val id: String, val kind: Kind, val options: List<String> = e
    */
   TONE("tone", Kind.ANY_OF, listOf("plain", "warm", "precise", "playful")),
 
-  /** How much Lin should say when it has a choice. */
+  /** How much Yoru should say when it has a choice. */
   LENGTH("length", Kind.ONE_OF, listOf("short", "medium", "full")),
 
   /** Which language to answer in. Empty means whichever the person used. */
@@ -63,14 +63,14 @@ enum class Answers(val id: String, val kind: Kind, val options: List<String> = e
   /** Metric or imperial. */
   UNITS("units", Kind.ONE_OF, listOf("metric", "imperial")),
 
-  /** What they mostly use Lin for, so it reaches for the right thing first. */
+  /** What they mostly use Yoru for, so it reaches for the right thing first. */
   USES(
     "uses",
     Kind.ANY_OF,
     listOf("messages", "calendar", "music", "lookups", "memory", "phone", "writing"),
   ),
 
-  /** What Lin must always ask about first, whatever a setting says. */
+  /** What Yoru must always ask about first, whatever a setting says. */
   ASK_FIRST("ask_first", Kind.ANY_OF, listOf("send", "call", "settings", "play", "open")),
 
   /** What to do when it does not know. */
@@ -238,7 +238,7 @@ private fun all(persona: Persona, question: Answers): List<String> =
  * The answers as stored, which is one JSON object in the settings.
  *
  * Unreadable reads as unanswered rather than throwing: this is on the path of building the
- * prompt for every turn, and a value damaged by a half-finished write must not stop Lin
+ * prompt for every turn, and a value damaged by a half-finished write must not stop Yoru
  * answering - it should only make it a little less personal until the quiz is taken again.
  */
 fun personaFrom(stored: String?): Persona {
@@ -276,9 +276,9 @@ fun storedPersona(persona: Persona): String {
 fun answeredCount(persona: Persona): Int = Answers.entries.count { persona[it.id]?.any { a -> a.isNotBlank() } == true }
 
 /**
- * The answers Lin ships with, for somebody who has not taken the quiz.
+ * The answers Yoru ships with, for somebody who has not taken the quiz.
  *
- * How Lin should behave, and nothing about who the person is: no name, no place, no interests.
+ * How Yoru should behave, and nothing about who the person is: no name, no place, no interests.
  * Those come only from the person's own answers - a default that named somebody or put them in
  * a city would be a stranger's details in everyone's prompt.
  *
@@ -301,7 +301,7 @@ val DEFAULT_PERSONA: Persona =
   )
 
 /**
- * The answers to build the prompt from: somebody's own, or the ones Lin ships with.
+ * The answers to build the prompt from: somebody's own, or the ones Yoru ships with.
  *
  * All or nothing, and the one answered question is the switch. Merging the two - taking a name
  * from one and a city from the other - would give somebody who answered "call me Sam" a prompt

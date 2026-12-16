@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,7 +36,7 @@ object Summon {
    *
    * [saved] is what this screen was already working on before it was recreated, and it wins:
    * holding on to it is the entire point. [fromIntent] is a token minted by whatever summoned
-   * Lin - the wake word service does this, so that two separate wakes are two separate summons
+   * Yoru - the wake word service does this, so that two separate wakes are two separate summons
    * even when the same words were said. [fresh] is for a summon that brought none, which is the
    * ordinary case: the system's assistant intent carries nothing of ours.
    *

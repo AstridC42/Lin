@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ package com.lin.agent.engine
  * Ollama accepts `think` only for models whose template declares it, and answers anything else
  * with 400 and `"… does not support thinking"`. A GGUF pulled from Hugging Face can reason
  * perfectly well and still not declare it - the reasoning just arrives inline in the reply,
- * which is how OpenWebUI shows thinking for exactly the model that refused Lin. So this is not
+ * which is how OpenWebUI shows thinking for exactly the model that refused Yoru. So this is not
  * a failure to report but a request to make again without the field.
  */
 fun thinkingRefused(status: Int, body: String): Boolean =

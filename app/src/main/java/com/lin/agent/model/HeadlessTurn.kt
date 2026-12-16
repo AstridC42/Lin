@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 
 /**
- * One answer from Lin with nobody looking at the phone: for a reply from the car, or a question
+ * One answer from Yoru with nobody looking at the phone: for a reply from the car, or a question
  * from the watch. The same tools, persona and date as the app, plus a sentence about where the
  * answer will be read or heard.
  */
@@ -82,7 +82,7 @@ class HeadlessTurn(
     val withheld = disabledFrom(settings.disabledTools.first()) + DelegateTool.NAME
     val offered = registry.forRole(AgentRole.ORCHESTRATOR).filterNot { it.name in withheld }
     val who = personaPrompt(personaOrDefault(personaFrom(settings.persona.first())))
-    // The same Lin as the phone's chat, in the same order, differing only by [situation].
+    // The same Yoru as the phone's chat, in the same order, differing only by [situation].
     val prompt =
       com.lin.agent.core.persona.linPrompt(
         today = todayLine(System.currentTimeMillis()),

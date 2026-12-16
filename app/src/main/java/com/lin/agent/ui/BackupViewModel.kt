@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -150,7 +150,7 @@ constructor(
           it.copy(
             busy = false,
             said =
-              "That is not a Lin backup this version can read. A backup made by a newer " +
+              "That is not a Yoru backup this version can read. A backup made by a newer " +
                 "version cannot be read by an older one.",
           )
         }

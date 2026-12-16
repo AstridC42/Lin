@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -76,7 +76,7 @@ fun kindOf(name: String, mimeType: String? = null): DocKind {
  *  - `<w:instrText>`, which holds field codes such as a page-reference formula. It is
  *    instructions to Word, not prose, and reads as gibberish in the middle of a sentence.
  *  - `<w:delText>`, which is text someone deleted with tracked changes on. It is still in the
- *    file, and including it would have Lin answer from a draft the author rejected.
+ *    file, and including it would have Yoru answer from a draft the author rejected.
  *  - everything in `<w:tbl>` cell borders and style definitions, which carry no text anyway.
  */
 fun textFromDocxXml(xml: String): String {

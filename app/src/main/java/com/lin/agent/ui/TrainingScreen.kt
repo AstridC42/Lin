@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,10 +59,10 @@ import com.lin.agent.R
 import com.lin.agent.core.training.TrainingData
 
 /**
- * The corpus Lin is collecting, and how to take it away.
+ * The corpus Yoru is collecting, and how to take it away.
  *
  * Says plainly what is being kept, because a screen that only showed a count would be hiding
- * the part that matters: this is everything said to Lin, in readable text, including whatever a
+ * the part that matters: this is everything said to Yoru, in readable text, including whatever a
  * tool returned on the way to an answer.
  */
 @OptIn(ExperimentalMaterial3Api::class)

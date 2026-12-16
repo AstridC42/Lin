@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -180,20 +180,20 @@ import kotlinx.coroutines.launch
  * The conversation, full screen.
  *
  * The look is the one chosen in October 2026 out of four drawn side by side: cards on a dark
- * ground, with everything Lin did shown as a thing you can act on rather than as grey text.
+ * ground, with everything Yoru did shown as a thing you can act on rather than as grey text.
  * What survived the redesign unchanged is the rule the whole app is built on - every screen
  * says what is actually true. Which model answered is in the header, a tool that only opened
- * something says so on the card, and a message Lin wrote is marked NOT SENT YET until the
+ * something says so on the card, and a message Yoru wrote is marked NOT SENT YET until the
  * person sends it.
  *
  * The chrome is all that is here. Everything below it is [ConversationBody], shared with the
- * panel Lin wears when it is summoned - see [AssistPanel].
+ * panel Yoru wears when it is summoned - see [AssistPanel].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationScreen(
   launch: Launch = Launch.NORMAL,
-  /** Words already said - what followed "Hey Lin". Asked instead of opening the microphone. */
+  /** Words already said - what followed "Hey Yoru". Asked instead of opening the microphone. */
   spoken: String = "",
   /** Which summon this is, so it is acted on once. See [com.lin.agent.core.voice.Summon]. */
   token: String = "",
@@ -305,7 +305,7 @@ private fun ConversationFrame(
           Spacer(modifier = Modifier.width(12.dp))
         }
         if (instrument && started) {
-          // Over a transcript, the dial in small: what Lin is doing, at a glance, in a word.
+          // Over a transcript, the dial in small: what Yoru is doing, at a glance, in a word.
           Spacer(modifier = Modifier.weight(1f))
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Dial(state = dialOf(state), size = 52.dp)
@@ -372,7 +372,7 @@ private fun ConversationFrame(
 }
 
 /**
- * Lin as a panel over whatever you were doing, which is what being summoned should look like.
+ * Yoru as a panel over whatever you were doing, which is what being summoned should look like.
  *
  * The full screen is the wrong shape for a ten-second question: it replaces what somebody was
  * reading, and coming back out of it is a second deliberate act. This sits at the bottom of the
@@ -654,7 +654,7 @@ private fun ColumnScope.ConversationBody(
       item { Thinking(state.thinking, inProgress = state.inProgress) }
     }
 
-    // What Lin did, in one line, before the answer. See Steps.
+    // What Yoru did, in one line, before the answer. See Steps.
     if (state.toolRuns.isNotEmpty()) {
       item { if (instrument) StepsRail(state.toolRuns) else Steps(state.toolRuns) }
     }
@@ -975,7 +975,7 @@ private fun ColumnScope.ConversationBody(
 /**
  * The empty conversation.
  *
- * Four things Lin can actually do, which is the point: a suggestion that produces "I cannot do
+ * Four things Yoru can actually do, which is the point: a suggestion that produces "I cannot do
  * that" would be worse than a blank screen. Tapping one sends it as if it had been typed, so
  * nothing here is a special path that could work when the real one does not.
  */
@@ -1064,11 +1064,11 @@ private class AnswerActions(
   val onRetry: (() -> Unit)?,
 )
 
-/** One turn. The person gets a bubble; Lin's answer sits on the page beside its mark. */
+/** One turn. The person gets a bubble; Yoru's answer sits on the page beside its mark. */
 @Composable
 private fun Said(message: Message, actions: AnswerActions? = null, plate: Boolean = false) {
   val fromUser = message.role == Message.Role.USER
-  // Hebrew or Arabic: Lin's answer is laid out right to left, so it sits on the right with
+  // Hebrew or Arabic: Yoru's answer is laid out right to left, so it sits on the right with
   // its mark beside it. The person's own bubble stays on the right whatever the language;
   // only the text inside it turns.
   val rtl = remember(message.text) { com.lin.agent.core.text.isRightToLeft(message.text) }
@@ -1396,7 +1396,7 @@ private fun ColumnScope.Composer(
   var cutting by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
   val cutPicker =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> cutting = uri }
-  // Opened by Lin ("remove the background"), with the subject picked for a start.
+  // Opened by Yoru ("remove the background"), with the subject picked for a start.
   var autoCut by rememberSaveable { mutableStateOf(false) }
   LaunchedEffect(viewModel) {
     viewModel.cutOutRequests.collect { picture ->
@@ -1611,7 +1611,7 @@ private fun Thumbnail(uri: String) {
       val bytes =
         when {
           fromWeb -> webImageBytes(uri)
-          // A page picture Lin took itself, kept in its own cache.
+          // A page picture Yoru took itself, kept in its own cache.
           uri.startsWith("file://") -> runCatching { java.io.File(java.net.URI(uri)).readBytes() }.getOrNull()
           else -> PhotoLibrary(context).bytesFor(uri)
         }
@@ -1834,7 +1834,7 @@ private suspend fun webImageBytes(url: String): ByteArray? =
           connectTimeout = 8_000
           readTimeout = 8_000
           instanceFollowRedirects = true
-          setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 16) Lin")
+          setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 16) Yoru")
         }
         try {
           if (connection.responseCode !in 200..299) return@runCatching null
@@ -1971,7 +1971,7 @@ private fun ErrorCard(
   }
 }
 
-/** Lin's mark and three dots that pulse while she works, with a line once it has been a while. */
+/** Yoru's mark and three dots that pulse while she works, with a line once it has been a while. */
 @Composable
 private fun Working(preparing: Preparing = Preparing.NONE, loadingModel: String = "") {
   var seconds by remember { mutableIntStateOf(0) }
@@ -2033,7 +2033,7 @@ private fun Working(preparing: Preparing = Preparing.NONE, loadingModel: String 
   }
 }
 
-/** The two places Lin can answer from, as a sheet: tap one to switch, and the chip follows. */
+/** The two places Yoru can answer from, as a sheet: tap one to switch, and the chip follows. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AnswerSwitcher(viewModel: ConversationViewModel, onDismiss: () -> Unit, onSettings: () -> Unit) {
@@ -2176,7 +2176,7 @@ private fun BrassMic(size: Dp, state: ConversationState, onTalk: () -> Unit, onS
 }
 
 /**
- * The instrument layout's home: a big dial with the microphone at its centre, what Lin is,
+ * The instrument layout's home: a big dial with the microphone at its centre, what Yoru is,
  * and four things she can actually do.
  */
 @Composable
@@ -2302,7 +2302,7 @@ private fun BarButton(icon: Int, label: Int, onClick: () -> Unit) {
 }
 
 /**
- * What Lin did, drawn as a rail: a lamp for each step, joined by a line, with the word for what
+ * What Yoru did, drawn as a rail: a lamp for each step, joined by a line, with the word for what
  * became of it. Always open, because in this layout the work is part of the answer; tapping a
  * step shows what the tool itself said.
  */

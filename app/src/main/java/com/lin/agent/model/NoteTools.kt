@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,10 +27,10 @@ import com.lin.agent.notes.NotesFolder
 import kotlinx.coroutines.flow.first
 
 /*
- * The user's notes: Markdown files in the one folder they gave Lin, usually inside an Obsidian
+ * The user's notes: Markdown files in the one folder they gave Yoru, usually inside an Obsidian
  * vault. Reading, searching, making new notes and adding to the end of one. Nothing here
  * deletes a note or rewrites what is already in one - see [Notes] - which is what makes it fine
- * to do without asking first: whatever Lin writes is new text the user can read and remove.
+ * to do without asking first: whatever Yoru writes is new text the user can read and remove.
  */
 
 private fun <T> NoteResult<T>.asTool(done: (T) -> String): ToolResult =
@@ -146,7 +146,7 @@ class AddToDailyNoteTool(private val notes: NotesFolder) : AgentTool {
     }
 }
 
-/** Lin's own notebook: notes she writes to herself, in a "Lin notes" folder of the user's vault. */
+/** Yoru's own notebook: notes she writes to herself, in a "Yoru notes" folder of the user's vault. */
 class WriteNoteToSelfTool(
   private val notes: NotesFolder,
   private val settings: com.lin.agent.core.settings.SettingsRepository,

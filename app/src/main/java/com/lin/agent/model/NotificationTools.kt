@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ class UnreadTool(private val relay: NotificationRelay) : AgentTool {
  * only the Send button can.
  *
  * Worth being exact about why the confirmation is the screen's rather than the model's. The
- * obvious design is for Lin to read the wording back and send when the user agrees, and that
+ * obvious design is for Yoru to read the wording back and send when the user agrees, and that
  * puts the model in charge of deciding what agreement sounds like - on an action that cannot
  * be taken back, with a 2B model that has already been observed saying it did things it had
  * not. The button is ground truth; "yes" is an interpretation.

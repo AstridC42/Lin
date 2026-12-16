@@ -1,6 +1,6 @@
-# Installing Lin
+# Installing Yoru
 
-No computer needed: everything below works from a phone. Lin needs **Android 12 or newer**.
+No computer needed: everything below works from a phone. Yoru needs **Android 12 or newer**.
 
 ## Get the APK
 
@@ -9,13 +9,13 @@ APK for your phone:
 
 | File | For |
 | --- | --- |
-| `lin-…-arm64-v8a.apk` | **Take this one.** Nearly every phone made since 2018. |
-| `lin-…-universal.apk` | Works on anything, larger download. |
-| `lin-…-armeabi-v7a.apk` | Older 32-bit phones. |
-| `lin-…-x86_64.apk` | Emulators and x86 tablets. |
+| `yoru-…-arm64-v8a.apk` | **Take this one.** Nearly every phone made since 2018. |
+| `yoru-…-universal.apk` | Works on anything, larger download. |
+| `yoru-…-armeabi-v7a.apk` | Older 32-bit phones. |
+| `yoru-…-x86_64.apk` | Emulators and x86 tablets. |
 
-Every change to `main` publishes a new build (`lin-0.1.0-dev.…`), and that is the one with the
-current work in it. Numbered releases (`lin-v…`) are cut by hand when a version is worth
+Every change to `main` publishes a new build (`yoru-0.1.0-dev.…`), and that is the one with the
+current work in it. Numbered releases (`yoru-v…`) are cut by hand when a version is worth
 naming, and are usually older.
 
 Go by the version number rather than by the word "latest". GitHub's `releases/latest` means
@@ -76,7 +76,7 @@ Two ways past:
   Uninstall the old one and try again — note that uninstalling deletes the downloaded models.
   Every test build carries its signing key's fingerprint in the release notes, and a build whose
   key has changed says so at the top.
-- Lin installs as `com.lin.agent`, so it sits alongside any other assistant app.
+- Yoru installs as `com.lin.agent`, so it sits alongside any other assistant app.
 - **A message about a *harmful* app, with no way to continue**, is a hard block rather than a
   warning. Google offers no override for that classification and neither does Samsung's, so
   tapping is not the answer — the switch above is.
@@ -85,58 +85,58 @@ Two ways past:
 
 ## First run
 
-1. **Give Lin a model.** Either:
+1. **Give Yoru a model.** Either:
    - **On the phone:** tap **Get a model** and download Gemma 4 E2B (about 2.6 GB; use Wi-Fi).
      E4B is better and larger, for phones with 12 GB of RAM or more.
    - **Your own server:** Settings → Model server. Choose Ollama, vLLM or Unsloth (for another
      OpenAI-compatible server, choose vLLM and give its address), enter
-     the address (for example `http://192.168.1.50:11434`) and pick a model. Lin falls back to the
+     the address (for example `http://192.168.1.50:11434`) and pick a model. Yoru falls back to the
      phone's model when the server cannot be reached.
 2. **Make it your assistant** (optional): Android Settings → Apps → Default apps → Digital
-   assistant app → **Lin**. The assist gesture or holding the power button then opens Lin.
-3. **Tell it about you** (optional): Settings → Who Lin is talking to. A short quiz for your name, tone,
+   assistant app → **Yoru**. The assist gesture or holding the power button then opens Yoru.
+3. **Tell it about you** (optional): Settings → Who Yoru is talking to. A short quiz for your name, tone,
    answer length, units and city. Nothing is set until you answer.
 4. **Web search** works straight away through DuckDuckGo. Settings → Looking things up lets you use your
    own SearXNG, or Brave, Firecrawl or Tavily with your key.
    **Notes:** Settings → Data → Notes (Obsidian) → *Choose the folder* opens Android's folder picker; pick a
-   folder inside your vault (the vault must be in Obsidian's device storage, e.g. under Documents). Lin
-   then has the notes tools for that folder only, and nothing else on the phone. Lin writes notes to herself
-   in a `Lin notes` folder inside it; the switch under the folder in Settings turns that off.
+   folder inside your vault (the vault must be in Obsidian's device storage, e.g. under Documents). Yoru
+   then has the notes tools for that folder only, and nothing else on the phone. Yoru writes notes to herself
+   in a `Yoru notes` folder inside it; the switch under the folder in Settings turns that off.
    Also optional: a Cloudflare account id and a "Browser Run - Edit" API token (Settings → Tools →
-   Cloudflare browser) let Lin read JavaScript-only pages and screenshot a page through Kitesurf.
+   Cloudflare browser) let Yoru read JavaScript-only pages and screenshot a page through Kitesurf.
 
 ## Optional extras
 
 - **Long-term memory:** download EmbeddingGemma in Settings → Models on this phone, and turn on **Learn from
-  conversations** on the Memory screen if you want Lin to keep facts from finished chats.
+  conversations** on the Memory screen if you want Yoru to keep facts from finished chats.
 - **Instant small tasks (MobileActions 270M):** Google gates this model. Accept its licence at
   [huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions](https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions),
   create a Read token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens),
   paste it in Settings → Models on this phone, then download **MobileActions 270M**.
-- **Android Auto:** Lin is not from the Play Store, so first enable Android Auto's developer mode
+- **Android Auto:** Yoru is not from the Play Store, so first enable Android Auto's developer mode
   (Android Auto settings → tap **Version** ten times → ⋮ → Developer settings → **Unknown
-  sources**). Then add Lin to the car launcher, and/or turn on Settings → In the car → **Chat with
-  Lin in Android Auto** to talk to it through the car's messaging ("Hey Google, read my
+  sources**). Then add Yoru to the car launcher, and/or turn on Settings → In the car → **Chat with
+  Yoru in Android Auto** to talk to it through the car's messaging ("Hey Google, read my
   messages", then reply).
-- **Photo cut-out:** + → **Cut out from a photo**. The first time, Lin downloads Google's Magic
+- **Photo cut-out:** + → **Cut out from a photo**. The first time, Yoru downloads Google's Magic
   Touch model (30 MB). Tap the object; switch to **Remove** to take parts away. Saved cut-outs go
-  to Pictures/Lin.
-- **Lin's own voice and hearing:** Settings → Voice → **Lin's own voice and hearing**. Download a
+  to Pictures/Yoru.
+- **Yoru's own voice and hearing:** Settings → Voice → **Yoru's own voice and hearing**. Download a
   voice (Piper Amy, 67 MB, or Kokoro, 103 MB) and a hearing model (Moonshine Tiny, 108 MB, English;
   or Whisper Base, 208 MB, many languages). Until then the phone's own speech services are used.
-- **Widgets:** long-press the home screen → Widgets → Lin. **Ask Lin** is a bar to type or talk
+- **Widgets:** long-press the home screen → Widgets → Yoru. **Ask Yoru** is a bar to type or talk
   (make it taller for one-tap questions); **Last answer** shows your latest question and answer.
 - **Talk in the background:** Settings → Voice → **Keep talking in the background**. A voice
   conversation then carries on with the screen off or in another app; a notification shows the
   microphone is in use, with Stop.
 - **On your watch** (Wear OS 3 or newer: Galaxy Watch 4 and later, Pixel Watch): a watch cannot
-  install an APK from a browser, so `lin-…-wear.apk` goes on through the watch's debugging:
+  install an APK from a browser, so `yoru-…-wear.apk` goes on through the watch's debugging:
   1. On the watch: Settings → About watch → Software information → tap **Software version** five
      times. Then Settings → Developer options → turn on **ADB debugging** and **Wireless debugging**.
   2. From the phone, an installer app such as *Wear Installer 2* or *Bugjaeger* pairs with the
      watch over Wi-Fi and installs the APK. From a computer:
-     `adb pair <watch-ip>:<pair-port>`, `adb connect <watch-ip>:<port>`, `adb install lin-…-wear.apk`.
-  3. Open Lin on the watch, or add the **Ask Lin** Tile. Tap **Speak** or **Type**; Lin on the phone
-     answers. The phone needs the same version of Lin (or newer).
-- **More switches with Shizuku:** with [Shizuku](https://shizuku.rikka.app/) running, Lin can set
+     `adb pair <watch-ip>:<pair-port>`, `adb connect <watch-ip>:<port>`, `adb install yoru-…-wear.apk`.
+  3. Open Yoru on the watch, or add the **Ask Yoru** Tile. Tap **Speak** or **Type**; Yoru on the phone
+     answers. The phone needs the same version of Yoru (or newer).
+- **More switches with Shizuku:** with [Shizuku](https://shizuku.rikka.app/) running, Yoru can set
   Wi-Fi, Bluetooth, NFC and airplane mode directly instead of opening their panels.

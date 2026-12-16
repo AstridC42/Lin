@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -130,11 +130,11 @@ data class SettingsState(
   val serverModelTyped: Boolean = false,
   val answerOnServer: Boolean = false,
   val allowDirectCalls: Boolean = false,
-  /** Where Lin may ring somebody without a tap: nowhere, in the car, or anywhere. */
+  /** Where Yoru may ring somebody without a tap: nowhere, in the car, or anywhere. */
   val dialPolicy: DialPolicy = DialPolicy.NEVER,
-  /** Whether Lin may press send in another app. See [com.lin.agent.core.screen.TapPolicy]. */
+  /** Whether Yoru may press send in another app. See [com.lin.agent.core.screen.TapPolicy]. */
   val tapSend: TapPolicy = TapPolicy.NEVER,
-  /** Where Lin searches the web, and what that provider needs. */
+  /** Where Yoru searches the web, and what that provider needs. */
   val searchProvider: SearchProvider = SearchProvider.NONE,
   val searchUrl: String = "",
   val searchKey: String = "",
@@ -143,19 +143,19 @@ data class SettingsState(
   val tavilyKey: String = "",
   /** Hugging Face access token for model downloads. Empty for none. */
   val hfToken: String = "",
-  /** The chosen notes folder's address, empty if none, and how it reads: "Documents/MyVault/Lin". */
+  /** The chosen notes folder's address, empty if none, and how it reads: "Documents/MyVault/Yoru". */
   val notesFolder: String = "",
   val notesLabel: String = "",
   /** How many notes are in it, or null while counting or if it cannot be opened. */
   val notesCount: Int? = null,
-  /** False when a folder is chosen but Android no longer lets Lin use it. */
+  /** False when a folder is chosen but Android no longer lets Yoru use it. */
   val notesAccess: Boolean = true,
   val notesMessage: String = "",
-  /** Whether Lin may write notes of her own into the folder. */
+  /** Whether Yoru may write notes of her own into the folder. */
   val notesToSelf: Boolean = true,
   /** The layout id: "instrument" or "foundry". See [com.lin.agent.core.layout.AppLayout]. */
   val layout: String = "",
-  /** The four tiles on Lin's car screen. Always four; an empty one is a slot nobody filled. */
+  /** The four tiles on Yoru's car screen. Always four; an empty one is a slot nobody filled. */
   val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
   /** Whether each answer carries how long it took. */
   val showTiming: Boolean = false,
@@ -176,15 +176,15 @@ data class SettingsState(
   /** What a trial search actually got back, for a screen that must say facts rather than verdicts. */
   val searchTrial: String = "",
   val searchTrying: Boolean = false,
-  /** Things Lin does on a schedule. See [com.lin.agent.core.standing.StandingTask]. */
+  /** Things Yoru does on a schedule. See [com.lin.agent.core.standing.StandingTask]. */
   val standing: List<StandingTask> = emptyList(),
-  /** Reminders Lin will send, soonest first. */
+  /** Reminders Yoru will send, soonest first. */
   val reminders: List<com.lin.agent.core.remind.Reminder> = emptyList(),
-  /** Whether Lin may set an alarm for the exact minute, or only for roughly then. */
+  /** Whether Yoru may set an alarm for the exact minute, or only for roughly then. */
   val exactAlarms: Boolean = true,
   /** What the user answered about themselves. See [com.lin.agent.core.persona.Persona]. */
   val persona: Persona = emptyMap(),
-  /** Every tool Lin has, for the screen that switches them off. */
+  /** Every tool Yoru has, for the screen that switches them off. */
   val toolListing: List<ToolListing> = emptyList(),
   /** The ones switched off. See [com.lin.agent.core.tools.disabledFrom]. */
   val disabledTools: Set<String> = emptySet(),
@@ -194,7 +194,7 @@ data class SettingsState(
   /** Whether the panel may appear over the lock screen, which a car needs. */
   val answerWhenLocked: Boolean = false,
   val spokenReplies: Boolean = true,
-  /** When Lin reads a reply out loud: never, when spoken to, or always. */
+  /** When Yoru reads a reply out loud: never, when spoken to, or always. */
   val speakWhen: SpeakWhen = SpeakWhen.WHEN_SPOKEN_TO,
   /** The voices this phone can speak with, best first. Empty until the engine is up. */
   val voices: List<VoiceOption> = emptyList(),
@@ -202,14 +202,14 @@ data class SettingsState(
   val voiceName: String = "",
   val speechRate: Float = 1.0f,
   val speechPitch: Float = 1.0f,
-  /** Whether the microphone reopens after Lin has finished speaking. */
+  /** Whether the microphone reopens after Yoru has finished speaking. */
   val voiceChat: Boolean = false,
   val backgroundVoice: Boolean = false,
   val ownVoice: Boolean = true,
   val linVoice: String = "Piper Amy",
   val linHearing: String = "Moonshine Tiny",
   val kokoroSpeaker: String = "af_sarah",
-  /** Whether Lin is listening for its name. Off by default; it holds the microphone. */
+  /** Whether Yoru is listening for its name. Off by default; it holds the microphone. */
   val wakeWord: Boolean = false,
   /** The downloaded chat model the user picked, or empty to let the phone decide. */
   val chatModel: String = "",
@@ -218,11 +218,11 @@ data class SettingsState(
   val reasoning: Reasoning = Reasoning.OFF,
   /** Which kind of server the address points at, which decides the dialect spoken to it. */
   val serverKind: ServerKind = ServerKind.OLLAMA,
-  /** Whether Lin may read the calendar. Asked for here; there is no write permission at all. */
+  /** Whether Yoru may read the calendar. Asked for here; there is no write permission at all. */
   val calendarPermitted: Boolean = false,
   /** Apps on this phone that can play music, for the one the user picks. */
   val musicApps: List<MusicAppLine> = emptyList(),
-  /** The chosen music app's package, or empty: Lin will not guess which service to open. */
+  /** The chosen music app's package, or empty: Yoru will not guess which service to open. */
   val musicApp: String = "",
   val photoIndex: IndexState = IndexState.Idle,
   val photosIndexed: Int = 0,
@@ -353,8 +353,8 @@ constructor(
                   ModelRole.EMBED -> "embedding"
                   ModelRole.ACTIONS -> "quick actions · needs a Hugging Face token"
                   ModelRole.SEGMENT -> "photo cut-out"
-                  ModelRole.VOICE -> "Lin's voice"
-                  ModelRole.HEARING -> "Lin's hearing"
+                  ModelRole.VOICE -> "Yoru's voice"
+                  ModelRole.HEARING -> "Yoru's hearing"
                   ModelRole.SPEECH_DETECTOR -> "hears when you stop talking"
                 }
               val fit =
@@ -548,7 +548,7 @@ constructor(
    * [granted] is whether the phone permission is actually held - the switch asks for it as it
    * goes on, and a refusal has to leave this off rather than quietly storing an intent that
    * cannot be acted on. The policy needs both anyway; storing a true that the permission does
-   * not back would only make the setting lie about what Lin can do.
+   * not back would only make the setting lie about what Yoru can do.
    */
   /**
    * Starts or continues indexing. [granted] is whether photo access was actually given.
@@ -594,7 +594,7 @@ constructor(
    * Re-reads calendar access after the system dialog closes.
    *
    * Read from the system rather than stored. A remembered "yes" that the permission no longer
-   * backs would have this screen say Lin can see the calendar while every lookup fails.
+   * backs would have this screen say Yoru can see the calendar while every lookup fails.
    */
   fun refreshCalendarAccess(@Suppress("UNUSED_PARAMETER") granted: Boolean) {
     _state.update { it.copy(calendarPermitted = calendars.permitted()) }
@@ -609,7 +609,7 @@ constructor(
    * Turns listening on or off, and starts or stops the service with it.
    *
    * A refusal of the microphone leaves it off rather than stored as a yes the permission does
-   * not back - the same rule as direct calling. A switch that says Lin is listening while it
+   * not back - the same rule as direct calling. A switch that says Yoru is listening while it
    * cannot is worse than one that is plainly off.
    */
   /**
@@ -633,7 +633,7 @@ constructor(
    * Which app plays music, or none.
    *
    * Tapping the chosen one again clears it, like the model picker above - and clearing is a
-   * real choice here rather than a reset to a default: with no app chosen, Lin says it has
+   * real choice here rather than a reset to a default: with no app chosen, Yoru says it has
    * not been told which service to use instead of opening whichever it finds first.
    */
   fun useMusicApp(packageName: String) {
@@ -662,10 +662,10 @@ constructor(
   var wantedDialPolicy: DialPolicy = DialPolicy.NEVER
 
   /**
-   * Sets where Lin may dial straight out.
+   * Sets where Yoru may dial straight out.
    *
    * A refusal lands on NEVER rather than on what was tapped: a stored choice the permission
-   * does not back would have this screen claiming Lin can place calls it cannot, and the call
+   * does not back would have this screen claiming Yoru can place calls it cannot, and the call
    * policy would stage them anyway. Better that the screen says what will happen.
    */
   /**
@@ -784,7 +784,7 @@ constructor(
       _state.update { it.copy(notesMessage = appContext.getString(R.string.notes_keep_failed)) }
       return
     }
-    // Let go of the old one, so Android's list of what Lin can reach holds only the current folder.
+    // Let go of the old one, so Android's list of what Yoru can reach holds only the current folder.
     _state.value.notesFolder.takeIf { it.isNotBlank() && it != tree.toString() }?.let {
       com.lin.agent.notes.NotesFolder.release(appContext, android.net.Uri.parse(it))
     }
@@ -878,7 +878,7 @@ constructor(
     fun on(value: Boolean) = if (value) "yes" else "no"
     val lastProblem = runCatching { com.lin.agent.core.diag.CrashReport.read(appContext) }.getOrNull().orEmpty().trim().take(1200)
     return com.lin.agent.core.diag.debugReport(
-      "Lin debug info",
+      "Yoru debug info",
       listOf(
         "Version" to "${info?.versionName ?: "?"} (${info?.longVersionCode ?: "?"})",
         "Android" to "${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})",
@@ -1185,7 +1185,7 @@ constructor(
     if (!store.isPresent(ModelCatalog.SILERO_VAD)) downloads.start(ModelCatalog.SILERO_VAD)
   }
 
-  /** Says a sample in one of Lin's own voices. */
+  /** Says a sample in one of Yoru's own voices. */
   fun tryOwnVoice(model: CatalogModel, sample: String) {
     viewModelScope.launch { speaker.previewOwn(model, _state.value.kokoroSpeaker.takeIf { model == ModelCatalog.KOKORO }, sample) }
   }

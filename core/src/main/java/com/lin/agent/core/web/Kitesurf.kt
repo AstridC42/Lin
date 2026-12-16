@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,9 +20,9 @@ import org.json.JSONObject
 
 /**
  * Cloudflare's Kitesurf: a light browser that runs on Cloudflare's network and reads or captures
- * a page for Lin, through the Browser Run "Quick Actions" REST API.
+ * a page for Yoru, through the Browser Run "Quick Actions" REST API.
  *
- * Lin reads pages itself first. This is the second try for what plain fetching cannot read
+ * Yoru reads pages itself first. This is the second try for what plain fetching cannot read
  * (pages built with JavaScript, pages that refuse a phone-shaped client) and the way to see what
  * a page looks like. Everything that has to be right about the wire format lives here, pure, so
  * it is tested without a network.

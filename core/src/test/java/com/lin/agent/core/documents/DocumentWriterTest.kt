@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -106,7 +106,7 @@ class DocumentWriterTest {
   /**
    * The name comes from a model, so it can be a path.
    *
-   * Written as given, "../../shared_prefs/x" would leave Lin's own directory. Every separator
+   * Written as given, "../../shared_prefs/x" would leave Yoru's own directory. Every separator
    * goes rather than being escaped.
    */
   @Test

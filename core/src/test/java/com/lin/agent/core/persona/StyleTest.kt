@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ class StyleTest {
   }
 
   @Test
-  fun `instructions to Lin are not examples of writing to a person`() {
+  fun `instructions to Yoru are not examples of writing to a person`() {
     // A model shown three of these writes messages to people in the imperative, which is
     // exactly the failure this is meant to prevent.
     val said = listOf("turn the flashlight on please", "what is the weather like today", "set a timer for ten mins")
@@ -64,7 +64,7 @@ class StyleTest {
     val note = styleNote(listOf("cant make it tonight, sorry", "running abt 10 late!!"))
     assertTrue(note.contains("\"cant make it tonight, sorry\""))
     assertTrue(note.contains("\"running abt 10 late!!\""))
-    // The distinction that stops Lin answering the user in their own voice.
+    // The distinction that stops Yoru answering the user in their own voice.
     assertTrue(note.contains("answer the user in your own voice as usual"))
   }
 

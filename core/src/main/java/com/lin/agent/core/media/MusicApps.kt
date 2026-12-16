@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -51,7 +51,7 @@ fun searchUrlFor(packageName: String, query: String): String? {
  * Apps worth offering as the one to play music in, by package.
  *
  * Used only to sort and name what is actually installed - anything on the phone that can play
- * music is offered, whether it is in this list or not. Being here just means Lin knows its
+ * music is offered, whether it is in this list or not. Being here just means Yoru knows its
  * name without asking, and knows a search link for it.
  */
 val KNOWN_MUSIC_APPS: Map<String, String> =

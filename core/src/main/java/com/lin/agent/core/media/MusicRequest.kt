@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ data class MusicRequest(val query: String, val title: String = "", val artist: S
  * worth trusting: "Stan by Eminem" is a title and an artist, while "Eminem" alone is just a
  * query and guessing which half is which would be worse than not splitting at all.
  *
- * The leading verb comes off because it is addressed to Lin rather than to the music app -
+ * The leading verb comes off because it is addressed to Yoru rather than to the music app -
  * searching Tidal for "play Stan" finds a song called "Play" more often than it finds Stan.
  * Trailing noise like "on tidal" or "in youtube music" goes too: which app to use is a
  * different question, answered by the setting, and leaving it in the query searches for it.

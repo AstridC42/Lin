@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-// Lin on the watch: a remote for the Lin on the phone. Same applicationId and signing key as the
+// Yoru on the watch: a remote for the Yoru on the phone. Same applicationId and signing key as the
 // phone app, which is what lets Wear OS's Data Layer connect the two.
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget

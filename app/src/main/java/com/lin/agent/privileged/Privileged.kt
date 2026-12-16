@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,11 +40,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
 /**
- * Lin's borrowed privileges, and everything that can go wrong getting them.
+ * Yoru's borrowed privileges, and everything that can go wrong getting them.
  *
  * Shizuku is how an app on an unrooted phone does what only the ADB shell may do. The user
  * installs it, pairs it once over Wireless debugging, and allows apps one at a time; a service
- * then runs under the `shell` user and lends that identity out over a Binder. Lin uses it for
+ * then runs under the `shell` user and lends that identity out over a Binder. Yoru uses it for
  * exactly one thing: actually setting the switches Android took away from apps - Wi-Fi in
  * Android 10, Bluetooth in 13, NFC never having had an API at all - instead of opening the
  * panel and asking the person to tap.
@@ -79,7 +79,7 @@ constructor(@ApplicationContext private val context: Context) {
   fun isReady() = state() == ShizukuState.READY
 
   /**
-   * Asks Shizuku to allow Lin. Shizuku shows its own prompt; this only starts it.
+   * Asks Shizuku to allow Yoru. Shizuku shows its own prompt; this only starts it.
    *
    * Returns whether the request got as far as being shown, which is not whether it was
    * allowed - the answer arrives later, in Shizuku's own dialog, and the caller has to say so
@@ -146,7 +146,7 @@ constructor(@ApplicationContext private val context: Context) {
    * Kept once bound, because starting a process under the shell user takes long enough to feel
    * - a second or so - and this is on the path of somebody saying "turn the wi-fi off".
    *
-   * Not a daemon. A daemon service survives Lin being closed, which means a process with the
+   * Not a daemon. A daemon service survives Yoru being closed, which means a process with the
    * shell's privileges sitting there after the app that asked for it has gone; the cost of not
    * being one is that first command after a launch.
    */

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,12 +20,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Something Lin does without being asked that morning.
+ * Something Yoru does without being asked that morning.
  *
  * The thing an assistant has to be able to do before "agentic" means anything: a question
  * somebody asks every day is a question they should only have to ask once. "What have I got
  * on today", "what did I miss overnight", "what is the weather for the commute" - all of
- * them are a turn Lin can run on its own and put in a notification.
+ * them are a turn Yoru can run on its own and put in a notification.
  *
  * [days] uses Java's day numbering (Monday is 1, Sunday is 7) and empty means every day.
  * Empty rather than all seven, so a task created before this app knew about weekends keeps
@@ -33,7 +33,7 @@ import org.json.JSONObject
  */
 data class StandingTask(
   val id: String,
-  /** What to ask Lin, in the user's own words. */
+  /** What to ask Yoru, in the user's own words. */
   val ask: String,
   val hour: Int,
   val minute: Int,
@@ -60,7 +60,7 @@ data class StandingTask(
    * The difference between an assistant that checks on things and a notification somebody
    * turns off. A routine that says "nothing in your calendar today" every morning at seven is
    * noise within a week, and the thing people do with noise is mute it - taking the useful
-   * mornings with it. With this on, Lin is told to answer with nothing at all when there is
+   * mornings with it. With this on, Yoru is told to answer with nothing at all when there is
    * nothing worth saying, and a routine that produces nothing stays silent.
    */
   val onlyIfNeeded: Boolean = false,

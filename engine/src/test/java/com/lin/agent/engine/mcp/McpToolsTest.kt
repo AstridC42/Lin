@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ class McpToolsTest {
 
   @Test
   fun `the schema is kept as the server wrote it`() {
-    // Not flattened into Lin's own parameter list and rebuilt: that would lose nesting,
+    // Not flattened into Yoru's own parameter list and rebuilt: that would lose nesting,
     // enums and defaults the server meant the model to see.
     val schema = JSONObject(toolsFrom(listResult(weather)).first().inputSchema)
     assertEquals("object", schema.getString("type"))

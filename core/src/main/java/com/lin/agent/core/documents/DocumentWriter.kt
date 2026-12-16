@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,7 +58,7 @@ fun formatFor(requested: String?, name: String = ""): DocFormat {
  *
  * The name comes from a model, which means it can contain a path, a newline, or three hundred
  * characters. Separators are the part that matters: "../../shared_prefs/x" written as given
- * would leave Lin's own directory, so every separator goes rather than being escaped.
+ * would leave Yoru's own directory, so every separator goes rather than being escaped.
  */
 fun fileNameFor(requested: String, format: DocFormat): String {
   val base =
@@ -184,7 +184,7 @@ private const val RELATIONSHIPS =
 /**
  * [name] in [directory], or the next free "name (2)" if it is taken.
  *
- * Never overwrites, not even something Lin wrote itself. Asking twice for a letter should leave
+ * Never overwrites, not even something Yoru wrote itself. Asking twice for a letter should leave
  * two letters to choose between rather than silently replacing the first - the model has no way
  * to know which one the user kept.
  */

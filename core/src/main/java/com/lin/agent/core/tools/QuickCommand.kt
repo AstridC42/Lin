@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ fun quickCommand(said: String): QuickCommand? {
   if (text.isEmpty() || text.length > 60) return null
   if (';' in text) return null
   text = text.replace(Regex("\\s+"), " ")
-  // trimStart on the punctuation too: people say "Hey Lin, set a timer", and the comma left
+  // trimStart on the punctuation too: people say "Hey Yoru, set a timer", and the comma left
   // behind by the wake phrase would otherwise fail every matcher below.
   for (filler in LEADING) text = text.removePrefix(filler).trimStart(',', ':', ' ').trim()
   for (filler in TRAILING) text = text.removeSuffix(filler).trim()
@@ -202,7 +202,15 @@ private val ALARM = Regex("^(?:set|put on)?\\s*(?:an|a)?\\s*alarm\\s*(?:for|at)\
 private val WAKE_AT = Regex("^wake me(?: up)?\\s*(?:at|for)\\s*(.+)$")
 private val WAKE = Regex("^wake me\\b")
 
-private val LEADING = listOf("hey lin", "ok lin", "lin", "please", "can you", "could you", "would you")
+// The Hebrew wake forms are here as well as the English ones: the user says the phrase in
+// whichever language he is already speaking, and a command that follows a Hebrew "hey Yoru"
+// is still an English command the matchers below can read.
+private val LEADING =
+  listOf(
+    "hey yoru", "ok yoru", "okay yoru", "yoru",
+    "\u05d4\u05d9\u05d9 \u05d9\u05d5\u05e8\u05d5", "\u05d4\u05d9 \u05d9\u05d5\u05e8\u05d5", "\u05d9\u05d5\u05e8\u05d5",
+    "please", "can you", "could you", "would you",
+  )
 private val TRAILING = listOf("please", "for me", "now")
 private val CLAUSES = setOf("and", "then", "also", "after", "before", "if", "when", "in", "at", "until")
 private val OPEN_WORDS = listOf("open", "launch", "start", "run", "go to")
@@ -231,7 +239,7 @@ private val SWITCH_WORDS =
 /**
  * What to say after a quick command, from what the tool reported.
  *
- * A tool's report is written for a model - "Done - wi-fi is on. Lin set it directly." - so the
+ * A tool's report is written for a model - "Done - wi-fi is on. Yoru set it directly." - so the
  * first sentence is the part for a person, and the rest is advice to a model that is not there.
  */
 fun quickReply(report: String): String {

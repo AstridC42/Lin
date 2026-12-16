@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ class OllamaThinkTest {
 
   @Test
   fun `the three levels are three different requests`() {
-    // The bug: Lin sent `think: true` whatever was chosen, so picking the cheaper level
+    // The bug: Yoru sent `think: true` whatever was chosen, so picking the cheaper level
     // changed nothing on a server and somebody who asked for a little thinking got as much
     // as the model felt like.
     val off = body(Reasoning.OFF).get("think")

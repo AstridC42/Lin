@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -133,7 +133,7 @@ object Digest {
       "we talked",
       "the conversation",
       "this conversation",
-      "lin ",
+      "yoru ",
       "the assistant",
       "i helped",
       "i told",
@@ -164,7 +164,7 @@ private fun flattened(text: String): String =
   text.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
 /**
- * One line saying what the last digest did, for the screen that lists what Lin remembers.
+ * One line saying what the last digest did, for the screen that lists what Yoru remembers.
  *
  * Every way the digest could end used to end the same way: nothing saved, nothing said. That is
  * how it stopped working without anybody being able to tell - so now each run leaves a line.

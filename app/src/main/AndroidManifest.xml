@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2026 The Lin Authors
+  Copyright 2026 The Yoru Authors
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- To notice when the network changes, so Lin looks again at whether the server is there. -->
+    <!-- To notice when the network changes, so Yoru looks again at whether the server is there. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!--
       A model is gigabytes, so the download has to survive the app being backgrounded: that means
@@ -56,9 +56,9 @@
     <!--
       Appearing over whatever is on screen when the wake word hears its name.
 
-      This is not about drawing an overlay: Lin never does. It is the only exemption that lets
+      This is not about drawing an overlay: Yoru never does. It is the only exemption that lets
       an app in the background open a window at all. A foreground service is not one - the
-      system drops the launch silently rather than refusing it - so without this, "Hey Lin"
+      system drops the launch silently rather than refusing it - so without this, "Hey Yoru"
       would hear the question, have nowhere to put it, and look broken. Granted by hand in the
       phone's own settings, like notification access, and optional: without it the wake word
       puts the question in a notification to tap instead, which is the one background start
@@ -76,7 +76,7 @@
     <!--
       Reading the calendar, to answer "what is on today".
 
-      Read only. There is deliberately no WRITE_CALENDAR: an event Lin creates goes through the
+      Read only. There is deliberately no WRITE_CALENDAR: an event Yoru creates goes through the
       calendar app's own editor with the fields filled in, so a model that misreads a date
       cannot put anything in somebody's week - the worst it can do is open an editor showing
       the wrong day, which is visible before it is saved.
@@ -85,7 +85,7 @@
       Where to look the weather up, and nothing else.
 
       Coarse rather than fine: a forecast is the same across a town, and the coordinates are
-      rounded to about a kilometre again before they leave the phone. Lin asks for this only
+      rounded to about a kilometre again before they leave the phone. Yoru asks for this only
       when somebody asks about the weather, and the only thing it is ever used for is that
       lookup - there is no background location, no history kept, and no other request this
       permission reaches.
@@ -98,7 +98,7 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
     <!--
-      Lin's own reminders, which are not the clock app's alarms.
+      Yoru's own reminders, which are not the clock app's alarms.
 
       SCHEDULE_EXACT_ALARM rather than USE_EXACT_ALARM: the first is asked for and can be
       refused, the second is granted at install and cannot. A reminder is worth asking for and
@@ -110,16 +110,16 @@
       without it every reminder set before a reboot would be listed as pending and never arrive.
     -->
     <!--
-      Do Not Disturb access. Without this declared, Lin never appears on the system's access
+      Do Not Disturb access. Without this declared, Yoru never appears on the system's access
       list, so silent mode and the Do Not Disturb switch could never be granted.
     -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Nearby devices: to see a Bluetooth device connect, for routines like "when I get in the car". -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Lets setup ask to exempt Lin from battery optimisation, so routines and the wake word are not killed. -->
+    <!-- Lets setup ask to exempt Yoru from battery optimisation, so routines and the wake word are not killed. -->
     <!--
       The car's speed, asked of Android Auto and nothing else. Used for one decision: whether
-      Lin's four car tiles may be changed on the car's own screen, which is allowed only while
+      Yoru's four car tiles may be changed on the car's own screen, which is allowed only while
       the car is standing still. A host that does not grant it simply never says "parked", and
       the tiles are then edited on the phone. See Parked.kt.
     -->
@@ -130,7 +130,7 @@
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
-    <!-- Calling is optional: a tablet or Chromebook without a telephone can still install Lin. -->
+    <!-- Calling is optional: a tablet or Chromebook without a telephone can still install Yoru. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!--
@@ -139,8 +139,8 @@
 
       Not a system permission: Shizuku is a separate app the user installs and pairs once over
       Wireless debugging, and it lends its shell identity to apps the user allows one at a
-      time. Declaring this only means Lin may ask; Shizuku's own prompt decides. Everything
-      Lin does with it is in core/privileged, and all of it is a shell command a person could
+      time. Declaring this only means Yoru may ask; Shizuku's own prompt decides. Everything
+      Yoru does with it is in core/privileged, and all of it is a shell command a person could
       type themselves - svc wifi disable and the like - rather than a hidden system interface.
 
       Without Shizuku installed nothing here changes: the switches fall back to opening the
@@ -181,7 +181,7 @@
           Every app with an icon, which is what "open Instagram" needs and all it needs.
 
           Deliberately not QUERY_ALL_PACKAGES. That permission exists for app stores and
-          antivirus; this one asks exactly the question Lin has - which apps could the user
+          antivirus; this one asks exactly the question Yoru has - which apps could the user
           have opened themselves - and answers nothing else.
         -->
         <intent>
@@ -191,7 +191,7 @@
         <!--
           Apps that can play music, for the setting that picks one. Two ways of declaring it,
           because an app may answer either: a media browser service is what a car and a watch
-          look for, and the play-from-search intent is what Lin asks with.
+          look for, and the play-from-search intent is what Yoru asks with.
         -->
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
@@ -209,12 +209,12 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.Lin">
+        android:theme="@style/Theme.Yoru">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.Lin"
+            android:theme="@style/Theme.Yoru"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden">
             <intent-filter>
@@ -222,11 +222,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!--
-              Sharing a document to Lin, which is the natural way to hand one over - from a
+              Sharing a document to Yoru, which is the natural way to hand one over - from a
               mail attachment, a browser download, a file manager.
 
               Narrow on purpose. Only the three kinds this app can actually read are listed, so
-              Lin does not appear in the share sheet for a photo or a video and then say it
+              Yoru does not appear in the share sheet for a photo or a video and then say it
               cannot read it. A share grants access to that one file and nothing around it.
             -->
             <intent-filter>
@@ -239,7 +239,7 @@
         </activity>
 
         <!--
-          How a document Lin wrote gets out of Lin's own storage.
+          How a document Yoru wrote gets out of Yoru's own storage.
 
           Scoped to the single directory it writes into - see documents_paths.xml. A provider
           rooted at "." would let anything holding a granted URI read the memory database and
@@ -290,7 +290,7 @@
           requested; the settings screen links there.
         -->
         <!--
-          Lin as a panel over whatever you were doing, which is what being summoned should
+          Yoru as a panel over whatever you were doing, which is what being summoned should
           look like. A full-screen launch loses somebody's place and makes a ten-second
           question feel like leaving the app they were in.
 
@@ -303,13 +303,13 @@
         <activity
             android:name=".AssistActivity"
             android:exported="true"
-            android:theme="@style/Theme.Lin.Assist"
+            android:theme="@style/Theme.Yoru.Assist"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden">
             <!--
-              What makes Lin selectable as the phone's digital assistant, and so what the power
+              What makes Yoru selectable as the phone's digital assistant, and so what the power
               button and the assistant gesture summon. This is the whole point of the project
               stated in one intent filter.
 
@@ -350,13 +350,13 @@
         </activity>
 
         <!--
-          A second icon that opens Lin already listening.
+          A second icon that opens Yoru already listening.
 
           This is the Galaxy integration that actually exists. Samsung's Modes and Routines
           cannot send an intent to an app and has no third-party trigger API, but one of the
           actions it does have is "open app" - and Routines+ adds double-press and long-press
           of the volume and side keys as triggers. An app with a second launcher entry is
-          therefore reachable from a hardware button without Lin being the assistant at all,
+          therefore reachable from a hardware button without Yoru being the assistant at all,
           which is the thing the assistant role kept failing to deliver.
 
           It is also what the home screen, a folder, an edge panel's app shortcuts and a
@@ -382,7 +382,7 @@
         <!--
           How Shizuku finds this app.
 
-          Required by Shizuku rather than by Lin: its server looks this provider up to work out
+          Required by Shizuku rather than by Yoru: its server looks this provider up to work out
           which app is asking and to hand back the binder. It is protected by
           INTERACT_ACROSS_USERS_FULL, which no ordinary app holds, so nothing but the system
           and Shizuku itself can reach it.
@@ -396,16 +396,16 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!--
-          Lin's hands, and its eyes for what is on screen.
+          Yoru's hands, and its eyes for what is on screen.
 
           This is the heaviest privilege on Android and the manifest should say so plainly: a
           bound accessibility service can read the contents of every screen the person looks
-          at and act on their behalf. It is what lets Lin write a message in WhatsApp's own
+          at and act on their behalf. It is what lets Yoru write a message in WhatsApp's own
           composer - which no public API allows at all - and read out what is on the screen
           behind the panel.
 
           It is granted by hand, behind the system's own warning screen, and revocable in two
-          taps. Lin asks for the narrowest form of it: window content, view ids, and nothing
+          taps. Yoru asks for the narrowest form of it: window content, view ids, and nothing
           else. See res/xml/accessibility_service.xml for what is and is not requested, and
           LinAccessibility for why its event handler is deliberately empty.
         -->
@@ -423,7 +423,7 @@
         </service>
 
         <!--
-          Lin on the car's screen.
+          Yoru on the car's screen.
 
           Exported because the Android Auto host - a different app - binds it; LinCarService
           checks who is calling, and in a release build accepts only the hosts the Car App
@@ -432,7 +432,7 @@
           The category is IOT, which needs explaining. Android Auto only shows templated apps
           in the categories it supports - navigation, points of interest, internet of things
           and weather - and an assistant is none of them. IOT is the closest true description:
-          Lin's car screen is one control surface for things on the phone. Anything else here
+          Yoru's car screen is one control surface for things on the phone. Anything else here
           would be a claim the app cannot back up.
         -->
         <service
@@ -447,15 +447,15 @@
         </service>
 
         <!--
-          What makes Android Auto list Lin at all. The car host looks for this entry before it
-          looks for the service above; without it the service is never bound and Lin does not
+          What makes Android Auto list Yoru at all. The car host looks for this entry before it
+          looks for the service above; without it the service is never bound and Yoru does not
           appear on the car's screen.
         -->
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
-        <!-- A reply spoken in Android Auto, arriving as text. Only Lin's own notification can send it. -->
+        <!-- A reply spoken in Android Auto, arriving as text. Only Yoru's own notification can send it. -->
         <receiver
             android:name=".car.CarChatReceiver"
             android:exported="false" />
@@ -476,10 +476,10 @@
         </receiver>
 
         <!--
-          Lin on the watch: Wear OS wakes this when the watch app sends a question. Exported
-          because Google Play services delivers the message; it only accepts Lin's own path.
+          Yoru on the watch: Wear OS wakes this when the watch app sends a question. Exported
+          because Google Play services delivers the message; it only accepts Yoru's own path.
         -->
-        <!-- Home screen widgets: "Ask Lin", and Lin's latest answer. -->
+        <!-- Home screen widgets: "Ask Yoru", and Yoru's latest answer. -->
         <receiver
             android:name=".widget.AskWidgetReceiver"
             android:exported="true"
@@ -499,7 +499,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_answer" />
         </receiver>
 
-        <!-- A voice conversation carrying on after Lin leaves the screen. See VoiceSession. -->
+        <!-- A voice conversation carrying on after Yoru leaves the screen. See VoiceSession. -->
         <service
             android:name=".voice.VoiceSessionService"
             android:exported="false"
@@ -514,7 +514,7 @@
             </intent-filter>
         </service>
 
-        <!-- The oldest car host Lin can talk to. Level 6 is what the IOT category needs. -->
+        <!-- The oldest car host Yoru can talk to. Level 6 is what the IOT category needs. -->
         <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="6" />
 
         <!--
@@ -542,7 +542,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Listens for "Hey Lin". Started by the setting, and stopped with it. -->
+        <!-- Listens for "Hey Yoru". Started by the setting, and stopped with it. -->
         <service
             android:name=".voice.WakeService"
             android:exported="false"

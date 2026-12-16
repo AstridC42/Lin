@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -112,10 +112,10 @@ class TrainingDataTest {
   @Test
   fun theSystemPromptIsNotTrainingContent() {
     val line =
-      TrainingData.asJsonl(listOf(TrainingTurn(Role.SYSTEM, "You are Lin."), *exchange.toTypedArray()))!!
+      TrainingData.asJsonl(listOf(TrainingTurn(Role.SYSTEM, "You are Yoru."), *exchange.toTypedArray()))!!
     val messages = JSONObject(line).getJSONArray("messages")
     assertEquals(2, messages.length())
-    assertFalse(line.contains("You are Lin."))
+    assertFalse(line.contains("You are Yoru."))
   }
 
   @Test
@@ -167,7 +167,7 @@ class TrainingDataTest {
   @Test
   fun aPackIsNamedForItsNumberAndItsDay() {
     val name = TrainingData.packName(7, 1_760_000_000_000L)
-    assertTrue(name, name.startsWith("lin-0007-"))
+    assertTrue(name, name.startsWith("yoru-0007-"))
     assertTrue(name, name.endsWith(".jsonl"))
   }
 
@@ -180,8 +180,19 @@ class TrainingDataTest {
   @Test
   fun somethingElseInTheDirectoryIsNotMistakenForAPack() {
     assertNull(TrainingData.sequenceOf("notes.txt"))
-    assertNull(TrainingData.sequenceOf("lin-7-2026-10-13.jsonl"))
-    assertNull(TrainingData.sequenceOf("lin-0007-2026-10-13.json"))
+    assertNull(TrainingData.sequenceOf("yoru-7-2026-10-13.jsonl"))
+    assertNull(TrainingData.sequenceOf("yoru-0007-2026-10-13.json"))
+  }
+
+  /**
+   * Packs written before the app was renamed still count.
+   *
+   * The number is what stops the next pack overwriting the last one, so a phone holding
+   * `lin-0007-…` has to produce `yoru-0008-…` next, not a second 0001.
+   */
+  @Test
+  fun aPackFromBeforeTheRenameStillHasItsNumberRead() {
+    assertEquals(7, TrainingData.sequenceOf("lin-0007-2026-10-13.jsonl"))
   }
 
   @Test

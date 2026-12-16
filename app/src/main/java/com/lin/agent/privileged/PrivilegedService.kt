@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,11 +21,11 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * The half of Lin that runs as the shell user.
+ * The half of Yoru that runs as the shell user.
  *
  * Shizuku starts this class in its own process, under the same identity `adb shell` has, and
  * hands the app a Binder to it. That is the whole mechanism: there is no root, no system
- * signature and no hidden API - this is Lin's own code with somebody else's privileges, and
+ * signature and no hidden API - this is Yoru's own code with somebody else's privileges, and
  * the user granted them one app at a time in Shizuku.
  *
  * It runs commands and says what happened. It does not decide which commands: that is

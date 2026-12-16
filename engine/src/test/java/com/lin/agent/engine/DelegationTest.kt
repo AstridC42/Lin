@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ class DelegationTest {
 
   @Test
   fun `the server answering must not delegate to itself`() {
-    // The bug this file was written for. Lin would open a second connection to the same
+    // The bug this file was written for. Yoru would open a second connection to the same
     // server, send the same model a restatement of the question it is in the middle of, wait
     // for it, and repeat the answer - slower than not delegating, with a tool card on screen
     // saying a tool ran for nothing.

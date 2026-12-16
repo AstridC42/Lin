@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,7 +73,7 @@ class Documents(private val context: Context) {
         // The persisted permission went away: the file was moved, or the app that shared it was
         // uninstalled. Worth distinguishing, because the fix is to add it again.
         Log.w(TAG, "No longer permitted to read $name", e)
-        DocRead.Failed("Lin can no longer open \"$name\". Add it again to read it.")
+        DocRead.Failed("Yoru can no longer open \"$name\". Add it again to read it.")
       } catch (e: Throwable) {
         Log.w(TAG, "Could not read $name", e)
         DocRead.Failed("\"$name\" could not be read. It may be damaged or password-protected.")
@@ -129,7 +129,7 @@ class Documents(private val context: Context) {
     } ?: throw IllegalStateException("No stream for $uri")
   }
 
-  /** Where Lin's own documents live: its files, not the user's. */
+  /** Where Yoru's own documents live: its files, not the user's. */
   fun writtenDirectory(): File =
     File(context.filesDir, WRITTEN).also { if (!it.exists()) it.mkdirs() }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -160,7 +160,7 @@ fun describe(forecast: Forecast, place: String, daysAhead: Int = 0): String {
   }
 }
 
-/** Which day somebody meant, as days from today. Null when they did not say one Lin knows. */
+/** Which day somebody meant, as days from today. Null when they did not say one Yoru knows. */
 fun daysAhead(said: String): Int? {
   val text = said.trim().lowercase()
   return when {

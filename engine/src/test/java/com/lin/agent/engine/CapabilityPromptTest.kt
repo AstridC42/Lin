@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ class CapabilityPromptTest {
 
   @Test
   fun `a tool that is not on offer is not described`() {
-    // The whole point. The prompt this replaced was a constant that still claimed Lin could
+    // The whole point. The prompt this replaced was a constant that still claimed Yoru could
     // not change Wi-Fi after Shizuku had made that untrue, and said nothing about six tools
     // added after it was written.
     val prompt = capabilityPrompt(listOf(tool("weather", "Use weather for the forecast.")))
@@ -78,7 +78,7 @@ class CapabilityPromptTest {
   @Test
   fun `the closing rule is always there`() {
     // Without it a model offered three tools explains how to do the fourth thing manually,
-    // which reads as Lin being able to do it.
+    // which reads as Yoru being able to do it.
     for (tools in listOf(emptyList(), listOf(tool("a", "A.")))) {
       assertTrue(capabilityPrompt(tools).contains("rather than"))
     }

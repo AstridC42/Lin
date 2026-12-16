@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * One request to a service Lin talks to, off the main thread.
+ * One request to a service Yoru talks to, off the main thread.
  *
  * Small on purpose. The clients that use it - Qdrant, Firecrawl - differ in what they send and
  * how they read the answer, not in how a request is made, and those two things are tested in

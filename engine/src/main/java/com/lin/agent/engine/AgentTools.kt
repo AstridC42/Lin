@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -110,7 +110,7 @@ interface AgentTool {
    *
    * It lives on the tool because the alternative had already failed. The system prompt was a
    * hand-written constant listing every tool and how to treat it, and by the time it was
-   * replaced it still said Lin could not change Wi-Fi - which Shizuku had made untrue - and
+   * replaced it still said Yoru could not change Wi-Fi - which Shizuku had made untrue - and
    * said nothing at all about the six tools added after it was written. A prompt assembled
    * from the tools that are switched on cannot drift from them.
    *
@@ -152,7 +152,7 @@ fun capabilityPrompt(tools: List<AgentTool>): String {
 }
 
 /**
- * How Lin goes about a request, and how she sounds doing it.
+ * How Yoru goes about a request, and how she sounds doing it.
  *
  * Fixed text, never built from the conversation: the system prompt decides which on-device
  * conversation a turn belongs to, so anything that changed between turns would throw the phone

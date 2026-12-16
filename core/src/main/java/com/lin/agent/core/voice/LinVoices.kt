@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 package com.lin.agent.core.voice
 
 /**
- * Lin's own voice and hearing: which files in a downloaded pack are which, and how a reply is cut
+ * Yoru's own voice and hearing: which files in a downloaded pack are which, and how a reply is cut
  * into pieces that can be spoken while the next is still being made.
  */
 object LinVoices {

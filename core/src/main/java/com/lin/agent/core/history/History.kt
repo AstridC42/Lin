@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ data class SavedLine(val fromUser: Boolean, val text: String)
  * One past conversation, as the history drawer keeps it.
  *
  * Every assistant people already use keeps their conversations - Gemini, ChatGPT and Claude all
- * have the same drawer - and Lin used to throw each one away the moment a new one began. A
+ * have the same drawer - and Yoru used to throw each one away the moment a new one began. A
  * conversation somebody wants to come back to is not a training example or a memory; it is
  * just the conversation, kept.
  */
@@ -54,7 +54,7 @@ fun chatTitle(lines: List<SavedLine>, longest: Int = 48): String {
  *
  * Replaces an earlier copy of the same conversation rather than adding a second, because a
  * conversation is saved after every answer. Capped so a phone used every day for a year does
- * not carry a history file larger than everything else Lin stores together.
+ * not carry a history file larger than everything else Yoru stores together.
  */
 fun withChat(chats: List<SavedChat>, chat: SavedChat, keep: Int = 200): List<SavedChat> =
   (chats.filterNot { it.id == chat.id } + chat).sortedByDescending { it.updatedAt }.take(keep)

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,7 +67,7 @@ class AssistantRoleTest {
   @Test
   fun `the short form of a component name is the same component`() {
     // How Android actually stores it. A plain string comparison says no to this one, which is
-    // how "Lin is the assistant" and "the summons opens the wrong screen" were both true.
+    // how "Yoru is the assistant" and "the summons opens the wrong screen" were both true.
     assertTrue(
       AssistantRole.pointsAt(
         "com.lin.agent/.AssistActivity",
@@ -90,7 +90,7 @@ class AssistantRoleTest {
 
   @Test
   fun `another activity of ours is not this one`() {
-    // The case this exists for: the phone was told about Lin before the panel existed, and
+    // The case this exists for: the phone was told about Yoru before the panel existed, and
     // still points at the whole app.
     assertFalse(
       AssistantRole.pointsAt(
@@ -122,7 +122,7 @@ class AssistantRoleTest {
 
   @Test
   fun `emoji are kept in writing and never read aloud`() {
-    // Lin is allowed one emoji. A speech engine handed it either reads its name out or stops
+    // Yoru is allowed one emoji. A speech engine handed it either reads its name out or stops
     // dead, and both are worse in a car than not having it.
     assertEquals("Done.", forSpeaking("Done \uD83D\uDC4D"))
     assertEquals("All set, the timer is running.", forSpeaking("All set \uD83C\uDF89, the timer is running."))

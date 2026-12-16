@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -145,10 +145,10 @@ class PersonaTest {
     assertTrue(here, here.contains("unless the user asks"))
   }
 
-  // ---- the answers Lin ships with ----
+  // ---- the answers Yoru ships with ----
 
   @Test
-  fun `the shipped answers say how Lin behaves, and nothing about who anyone is`() {
+  fun `the shipped answers say how Yoru behaves, and nothing about who anyone is`() {
     val said = personaPrompt(DEFAULT_PERSONA)
     for (expected in listOf("Celsius", "look it up")) {
       assertTrue(expected, said.contains(expected))
@@ -207,7 +207,7 @@ class PersonaTest {
   }
 
   @Test
-  fun `an untouched quiz still makes Lin personal`() {
+  fun `an untouched quiz still makes Yoru personal`() {
     assertEquals(DEFAULT_PERSONA, personaOrDefault(emptyMap()))
     assertTrue(usingDefaultPersona(emptyMap()))
     assertFalse(usingDefaultPersona(mapOf("name" to listOf("Sam"))))
@@ -237,7 +237,7 @@ class PersonaTest {
   @Test
   fun `an unreadable value is nobody answered rather than a crash`() {
     // Read while building the prompt for every turn. A value damaged by a half-finished
-    // write should make Lin a little less personal, not stop it answering.
+    // write should make Yoru a little less personal, not stop it answering.
     assertEquals(emptyMap<String, List<String>>(), personaFrom("{not json"))
     assertEquals(emptyMap<String, List<String>>(), personaFrom("[]"))
   }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,8 +50,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Lin's own voice: text to speech on the phone with a Piper or Kokoro model, through sherpa-onnx.
- * Nothing about what Lin says goes to any other app or service.
+ * Yoru's own voice: text to speech on the phone with a Piper or Kokoro model, through sherpa-onnx.
+ * Nothing about what Yoru says goes to any other app or service.
  *
  * Spoken a sentence at a time: the first sentence is made and starts playing while the next is
  * still being made, so a long answer starts in about the time one sentence takes, not the whole
@@ -75,7 +75,7 @@ constructor(
   @Volatile private var track: AudioTrack? = null
   private var focus: AudioFocusRequest? = null
 
-  /** The voice that would speak now, if Lin's own voice is on and one is downloaded. */
+  /** The voice that would speak now, if Yoru's own voice is on and one is downloaded. */
   suspend fun chosen(): CatalogModel? {
     if (!runCatching { settings.ownVoice.first() }.getOrDefault(true)) return null
     val wanted = runCatching { settings.linVoice.first() }.getOrDefault("")
@@ -84,7 +84,7 @@ constructor(
   }
 
   /**
-   * Speaks [text], then calls [whenDone]. False when there is no voice of Lin's own to speak
+   * Speaks [text], then calls [whenDone]. False when there is no voice of Yoru's own to speak
    * with, so the caller can use the phone's.
    */
   suspend fun say(text: String, whenDone: (() -> Unit)? = null, override: CatalogModel? = null, speaker: String? = null): Boolean {
@@ -194,7 +194,7 @@ constructor(
       .onFailure { Log.w(TAG, "Could not open audio output", it) }
       .getOrNull()
 
-  /** Music and podcasts dip while Lin talks, and come back after, as they do for any assistant. */
+  /** Music and podcasts dip while Yoru talks, and come back after, as they do for any assistant. */
   private fun holdFocus(on: Boolean) {
     val audio = context.getSystemService(AudioManager::class.java) ?: return
     if (on) {

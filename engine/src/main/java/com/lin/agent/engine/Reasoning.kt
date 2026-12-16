@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -90,10 +90,10 @@ private const val BRIEF_TOKENS = 256
 private const val THOROUGH_TOKENS = 1024
 
 /**
- * What Lin puts in Ollama's `think` field.
+ * What Yoru puts in Ollama's `think` field.
  *
  * Ollama takes a level - `"low"`, `"medium"`, `"high"`, `"max"` - as well as a boolean, and
- * Lin was sending `true` and nothing else. Two things were wrong with that and both were
+ * Yoru was sending `true` and nothing else. Two things were wrong with that and both were
  * reported from a phone.
  *
  * **Brief and Thorough did the same thing.** Picking the cheaper level changed nothing on a

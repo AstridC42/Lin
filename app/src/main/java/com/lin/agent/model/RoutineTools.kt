@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,13 +41,13 @@ class AddRoutineTool(private val context: Context, private val settings: Setting
   override val name = "add_routine"
 
   override val description =
-    "Create a routine: something Lin does by itself at a time, when the phone starts charging, " +
+    "Create a routine: something Yoru does by itself at a time, when the phone starts charging, " +
       "or when a Bluetooth device (car, earbuds, watch) connects or disconnects."
 
   override val parameters =
     listOf(
       ToolParameter("do", ParamType.STRING,
-        "What Lin should do, in plain words, e.g. 'silent mode and do not disturb on' or 'tell me the weather'."),
+        "What Yoru should do, in plain words, e.g. 'silent mode and do not disturb on' or 'tell me the weather'."),
       ToolParameter("when", ParamType.STRING,
         "time, charging, bluetooth connected or bluetooth disconnected."),
       ToolParameter("time", ParamType.STRING, "For a time routine: like 07:30 or 7pm.", required = false),
@@ -95,7 +95,7 @@ class AddRoutineTool(private val context: Context, private val settings: Setting
       bluetooth && context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
     val note =
       if (needsPermission)
-        " It needs the Nearby devices permission to see Bluetooth connections: tell the user to allow it in Lin's Settings, under Routines."
+        " It needs the Nearby devices permission to see Bluetooth connections: tell the user to allow it in Yoru's Settings, under Routines."
       else ""
     return ToolResult.Ok("Done - routine added: ${describeRoutine(task)}.$note")
   }

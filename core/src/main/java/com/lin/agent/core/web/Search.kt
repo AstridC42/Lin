@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Where Lin searches. */
+/** Where Yoru searches. */
 enum class SearchProvider {
   /** Nothing configured. The tool says so rather than guessing a provider. */
   NONE,
@@ -30,7 +30,7 @@ enum class SearchProvider {
    *
    * It exists because of what a fresh install used to be: a model told it could search the
    * web, a tool that answered "no search service is set up", and somebody who has to find an
-   * API key before Lin can tell them anything it was not trained on. Encyclopaedic search
+   * API key before Yoru can tell them anything it was not trained on. Encyclopaedic search
    * with no account is worth far more than no search at all.
    *
    * It is not a web search and must never be sold as one, so the results say where they came
@@ -62,8 +62,8 @@ enum class SearchProvider {
    * Firecrawl's search, hosted with a key or self-hosted at the user's own address.
    *
    * Worth having for one reason above the others: it returns each result's page already
-   * turned into text, so Lin does not fetch the pages itself - and a page Lin does not fetch is
-   * a page that cannot answer Lin with a bot check.
+   * turned into text, so Yoru does not fetch the pages itself - and a page Yoru does not fetch is
+   * a page that cannot answer Yoru with a bot check.
    */
   FIRECRAWL,
 
@@ -100,15 +100,15 @@ fun sourceNote(provider: SearchProvider): String =
   }
 
 /**
- * What Lin calls itself to a SearXNG.
+ * What Yoru calls itself to a SearXNG.
  *
- * Not a lie about being a browser - it says Lin - but shaped like a browser's, because the
+ * Not a lie about being a browser - it says Yoru - but shaped like a browser's, because the
  * bot filter matches on shape. An app that says "Dalvik/2.1.0" gets 429 from an instance with
  * the limiter on, and that is a fault nobody could diagnose from the conversation.
  */
 internal const val BROWSERISH =
   "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 " +
-    "Mobile Safari/537.36 Lin/1.0"
+    "Mobile Safari/537.36 Yoru/1.0"
 
 /** One result, reduced to what a model can use. */
 data class SearchHit(
@@ -117,7 +117,7 @@ data class SearchHit(
   val snippet: String,
   /**
    * The page itself, as text, when the search service sent it along with the result -
-   * Firecrawl and Tavily both can. Empty means Lin reads the page itself.
+   * Firecrawl and Tavily both can. Empty means Yoru reads the page itself.
    */
   val page: String = "",
 )
@@ -185,7 +185,7 @@ fun searchCall(provider: SearchProvider, query: String, baseUrl: String, apiKey:
         JSONObject()
           .put("query", asked)
           .put("max_results", RESULTS)
-          // The page text with each result, so Lin reads it without fetching it.
+          // The page text with each result, so Yoru reads it without fetching it.
           .put("include_raw_content", "text")
       SearchCall(
         "https://api.tavily.com/search",
@@ -390,7 +390,7 @@ internal fun withoutMarkup(html: String): String =
  * when markdown was asked for - `markdown`, the page itself.
  *
  * `data` as a plain array is read too. That is the v1 shape, and a self-hosted Firecrawl is
- * whatever version its owner last pulled; refusing the older shape would make Lin's search
+ * whatever version its owner last pulled; refusing the older shape would make Yoru's search
  * depend on somebody else's upgrade schedule.
  */
 private fun firecrawlHits(json: JSONObject): List<SearchHit> {
@@ -480,7 +480,7 @@ fun urlEscape(text: String): String =
 /**
  * What to say when the search service answered and there was nothing in it.
  *
- * This exists because of the one failure that matters here: with no results, Lin said *"it's
+ * This exists because of the one failure that matters here: with no results, Yoru said *"it's
  * possible there aren't any official Doctor Who Lego sets"* - a confident claim about the
  * world, built out of a search that did not work. An empty result from a web search is almost
  * never news about the world; it is news about the search. So this never reads as "nothing

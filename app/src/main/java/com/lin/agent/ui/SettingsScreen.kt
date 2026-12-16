@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -154,7 +154,7 @@ import java.time.ZoneId
  *
  * It was one page until it was fourteen sections long, at which point finding the music app
  * meant scrolling past the model downloads - so the sections are grouped behind tabs, in the
- * order somebody sets Lin up in. Nothing moved between sections and nothing was dropped; the
+ * order somebody sets Yoru up in. Nothing moved between sections and nothing was dropped; the
  * page was cut into five.
  *
  * Each group is a function below rather than a file of its own. They are one screen's worth of
@@ -586,7 +586,7 @@ private fun carShortcutsSummary(state: SettingsState): String =
   state.carShortcuts.filterNot { it.isEmpty }.joinToString(", ") { com.lin.agent.core.car.carShortcutLabel(it) }
 
 /**
- * The knowledge base: a Qdrant of the user's own, and what Lin may put in it.
+ * The knowledge base: a Qdrant of the user's own, and what Yoru may put in it.
  *
  * Address, key and collection, and a button that asks the database how much it holds - which
  * is the only honest way to show that it works. A field that looks filled in says nothing
@@ -683,7 +683,7 @@ private fun categorySummary(tab: SettingsTab, state: SettingsState): String =
  * not compile.
  *
  * The order is roughly "what answers" to "what it keeps", which is also the order somebody
- * sets Lin up in: a model first, because nothing works without one.
+ * sets Yoru up in: a model first, because nothing works without one.
  */
 internal enum class SettingsTab(@param:StringRes val title: Int) {
   BRAIN(R.string.settings_tab_brain),
@@ -1069,7 +1069,7 @@ private fun ColumnScope.BrainTab(state: SettingsState, viewModel: SettingsViewMo
 /**
  * How the server model should generate.
  *
- * Blank means Lin sends nothing for that field and the server's own configuration decides,
+ * Blank means Yoru sends nothing for that field and the server's own configuration decides,
  * which is the default and usually the right answer: somebody who runs a model has already
  * set it up. These are here because the person who owns that server asked to be able to
  * change it from the phone.
@@ -1087,7 +1087,7 @@ private fun ColumnScope.Sampling(state: SettingsState, viewModel: SettingsViewMo
     )
     // Said before the boxes, because it is the one consequence somebody cannot see coming: a
     // model sampling at temperature while emitting an exact tool-call grammar writes calls that
-    // do not parse, and the symptom is Lin saying it could not do something it can.
+    // do not parse, and the symptom is Yoru saying it could not do something it can.
     Text(
       stringResource(R.string.settings_sampling_warning),
       style = MaterialTheme.typography.bodySmall,
@@ -1173,13 +1173,13 @@ private fun NumberSetting(
  */
 @Composable
 private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewModel) {
-  // Two things the phone grants and this screen only reports: whether Lin is the assistant, and
+  // Two things the phone grants and this screen only reports: whether Yoru is the assistant, and
   // whether it may open a window from the background. Both are set in the phone's own settings,
   // so both are stale the moment somebody goes there and comes back - hence read again on every
   // return to the front rather than once.
   val systemContext = LocalContext.current
   var isAssistant by remember { mutableStateOf(linIsTheAssistant(systemContext)) }
-  // Not the same question as whether Lin holds the role: a phone told "Lin" before the panel
+  // Not the same question as whether Yoru holds the role: a phone told "Yoru" before the panel
   // existed points at the whole app by name, and the summons then goes the long way round.
   var summonsThePanel by remember { mutableStateOf(assistantSummonsThePanel(systemContext)) }
   var mayAppearOverOtherApps by remember { mutableStateOf(canAppearOverOtherApps(systemContext)) }
@@ -1322,7 +1322,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
 
     val voiceContext = LocalContext.current
     OutlinedButton(
-      // More voices are the system's to install, not Lin's: an engine like Google's or
+      // More voices are the system's to install, not Yoru's: an engine like Google's or
       // Samsung's downloads them there, and a neural one installed from elsewhere appears in
       // the list above as soon as it is the phone's engine.
       onClick = { openVoiceSettings(voiceContext) },
@@ -1337,12 +1337,12 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
     )
     val context = LocalContext.current
 
-    // Whether Lin is actually the assistant, read again every time this screen comes back to
+    // Whether Yoru is actually the assistant, read again every time this screen comes back to
     // the front - because the only way to change it is to leave for the system's settings and
     // come back, so a value read once is stale exactly when somebody is looking at it.
 
     // Said before the button rather than after it, because this is the answer to the question
-    // somebody opens this section with: the power button does nothing, is Lin even set? Three
+    // somebody opens this section with: the power button does nothing, is Yoru even set? Three
     // states and not two - null is the phone declining to say, and guessing "no" there would
     // be a made-up fact on the one screen meant to clear this up.
     var noAssistantScreen by remember { mutableStateOf(false) }
@@ -1387,7 +1387,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
 
     // The panel, from inside the app. Half a feature and half a diagnosis: it is the only way
     // to see the thing without a working summon, and whether it appears from here says which
-    // half is broken - Lin, or the phone's idea of which app it should be asking.
+    // half is broken - Yoru, or the phone's idea of which app it should be asking.
     OutlinedButton(
       onClick = {
         runCatching {
@@ -1571,7 +1571,7 @@ private fun ColumnScope.VoiceTab(state: SettingsState, viewModel: SettingsViewMo
 
 }
 
-/** What Lin may touch on the phone itself: calls, messages, the calendar, photos, music. */
+/** What Yoru may touch on the phone itself: calls, messages, the calendar, photos, music. */
 @Composable
 private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewModel) {
   Section(R.string.settings_phone_heading, open = true) {
@@ -1583,7 +1583,7 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
     // at 70mph: staging the call costs one tap, and that tap is the thing nobody should be
     // doing while driving. The permission is asked for as a dialling choice is made, and a
     // refusal leaves it on "never" - a stored yes the permission does not back would make this
-    // lie about what Lin can do.
+    // lie about what Yoru can do.
     val callPermission =
       rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         viewModel.setDialPolicy(viewModel.wantedDialPolicy, granted = granted)
@@ -1728,7 +1728,7 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
   }
 
   /*
-   * Reminders, shown here next to the rest of what Lin does with the phone rather than under
+   * Reminders, shown here next to the rest of what Yoru does with the phone rather than under
    * a tab of its own. This is the list somebody checks when they want to know whether a
    * reminder really exists, which is a question a sentence from a model cannot settle.
    */
@@ -1898,7 +1898,7 @@ private fun ColumnScope.PhoneTab(state: SettingsState, viewModel: SettingsViewMo
 }
 
 /**
- * Lin's screen access, and the one setting that decides whether it may press send.
+ * Yoru's screen access, and the one setting that decides whether it may press send.
  *
  * Read from the phone's own list on every return to the front rather than held: it is granted
  * in system settings, outside this app, so anything remembered here is stale the moment
@@ -1972,7 +1972,7 @@ private fun tapPolicyLabel(policy: TapPolicy) =
  * Shizuku: the shell's privileges, borrowed, so the radios are really set.
  *
  * Five states and a different button for each, because from the outside they all look the same
- * - a switch that did not move - and "install it", "start it", "allow Lin" and "allow Lin from
+ * - a switch that did not move - and "install it", "start it", "allow Yoru" and "allow Yoru from
  * inside Shizuku" are four different things to do. See
  * [com.lin.agent.core.privileged.shizukuState].
  */
@@ -1983,7 +1983,7 @@ private fun ColumnScope.BorrowedPrivileges(viewModel: SettingsViewModel) {
   DisposableEffect(lifecycle) {
     val observer = LifecycleEventObserver { _, event ->
       // Read again on every return, because the two likeliest ways this changes - Shizuku
-      // being started, and Lin being allowed in Shizuku's own window - both happen in
+      // being started, and Yoru being allowed in Shizuku's own window - both happen in
       // another app while this screen is in the background.
       if (event == Lifecycle.Event.ON_RESUME) state = viewModel.shizukuState()
     }
@@ -2047,7 +2047,7 @@ private fun shellStateLabel(state: ShizukuState) =
   }
 
 /**
- * Every tool Lin has, with a switch for each.
+ * Every tool Yoru has, with a switch for each.
  *
  * Worth having for two reasons that pull in the same direction. A tool the model should not
  * reach for is one it will reach for eventually - a 2B model offered twenty tools picks the
@@ -2064,7 +2064,7 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
   KnowledgeBase(state, viewModel)
 
   // Above the list of every tool, not after it. This used to be nested inside the tools
-  // section, below a switch row for each of Lin's forty-odd tools - so adding a server meant
+  // section, below a switch row for each of Yoru's forty-odd tools - so adding a server meant
   // scrolling past all of them to reach a control nobody could see was there. Reported as the
   // feature having been removed, which is what unreachable means to the person holding it.
   McpServers(viewModel)
@@ -2116,7 +2116,7 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
 }
 
 /**
- * Where Lin searches.
+ * Where Yoru searches.
  *
  * Nothing by default, and the search tool says so plainly rather than guessing: a search
  * sends what somebody asked to a third party, and which third party is a choice they make
@@ -2323,7 +2323,7 @@ private fun searchProviderDetail(provider: SearchProvider) =
  *
  * Underneath it is an MCP server like any other, and it could be added through the section
  * below by typing the address and the headers. It is here as well because a memory bank is
- * not a tool somebody adds once and forgets: it is where Lin's memory lives, it sits with
+ * not a tool somebody adds once and forgets: it is where Yoru's memory lives, it sits with
  * Memory in this tab because that is where a person goes looking for it, and finding it
  * meant knowing that a memory bank is an MCP server - which is an implementation detail
  * nobody holding the phone should have to know.
@@ -2475,7 +2475,7 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
       // Presets, because the hard part of adding a server is knowing the exact address, and
       // getting it wrong looks identical to the server being down. Home Assistant is the one
       // worth shipping: its own documentation sends people to /mcp_server/sse, which is the
-      // older transport Lin does not speak - Lin POSTs JSON-RPC, which is /api/mcp. Somebody
+      // older transport Yoru does not speak - Yoru POSTs JSON-RPC, which is /api/mcp. Somebody
       // following those docs would have got a server that never answers and no way to tell why.
       Text(
         stringResource(R.string.settings_mcp_preset),
@@ -2558,7 +2558,7 @@ private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
 
 }
 
-/** What Lin keeps: memories, documents, the training copies, and a way out of all of it. */
+/** What Yoru keeps: memories, documents, the training copies, and a way out of all of it. */
 @Composable
 private fun ColumnScope.DataTab(
   state: SettingsState,
@@ -2634,7 +2634,7 @@ private fun ColumnScope.DataTab(
 
 }
 
-/** Version, who made Lin, and a copy of the debug info for when something needs reporting. */
+/** Version, who made Yoru, and a copy of the debug info for when something needs reporting. */
 @Composable
 internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
   val context = LocalContext.current
@@ -2653,7 +2653,7 @@ internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
       OutlinedButton(
         onClick = {
           val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
-          clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Lin debug info", viewModel.debugInfo()))
+          clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Yoru debug info", viewModel.debugInfo()))
           android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_SHORT).show()
         }
       ) {
@@ -2663,7 +2663,7 @@ internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
         onClick = {
           runCatching {
             context.startActivity(
-              android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/AstridC42/Lin"))
+              android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/AstridC42/Yoru"))
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             )
           }
@@ -2681,8 +2681,8 @@ internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
 }
 
 /**
- * The notes folder: where Lin reads and writes the user's Markdown notes, usually a folder inside
- * their Obsidian vault. Chosen with Android's own folder picker, so Lin gets that folder and
+ * The notes folder: where Yoru reads and writes the user's Markdown notes, usually a folder inside
+ * their Obsidian vault. Chosen with Android's own folder picker, so Yoru gets that folder and
  * nothing else on the phone.
  */
 @Composable
@@ -2868,7 +2868,7 @@ private fun ServerModelRow(model: ServerModel, selected: Boolean, onPick: () -> 
  *
  * The One UI shape, and it is worth saying why it is worth the trouble. A settings tab is a
  * list of unrelated decisions, and as one flat column the only thing separating "which model
- * answers" from "what Lin may do to the phone" is a slightly larger line of text. Grouping
+ * answers" from "what Yoru may do to the phone" is a slightly larger line of text. Grouping
  * them into cards makes the boundary a thing you can see without reading, which is what lets
  * somebody find a setting by scrolling rather than by reading every line.
  *
@@ -3005,11 +3005,11 @@ private fun CollapsedPicker(
 }
 
 /**
- * The questions that make Lin somebody's assistant rather than anybody's.
+ * The questions that make Yoru somebody's assistant rather than anybody's.
  *
  * A free-text box labelled "system prompt" would be cheaper to build and worse in every other
  * way: most people would leave it empty, and the rest would write something that fights the
- * half of the prompt describing what Lin can actually do. A short questionnaire asks only
+ * half of the prompt describing what Yoru can actually do. A short questionnaire asks only
  * what the app genuinely cannot work out, and composes the rest.
  *
  * What is shown at the bottom is the real text, not a summary of it. Somebody handing an
@@ -3118,9 +3118,9 @@ private fun ColumnScope.PersonaTab(state: SettingsState, viewModel: SettingsView
   }
 
   Section(R.string.settings_persona_preview_heading) {
-    // Deliberately the prompt Lin will really be given, not the answers on this screen. Until
+    // Deliberately the prompt Yoru will really be given, not the answers on this screen. Until
     // somebody answers a question of their own that is the shipped set, and a preview that went
-    // blank while Lin carried on being personal would be a screen lying about the app.
+    // blank while Yoru carried on being personal would be a screen lying about the app.
     val shipped = usingDefaultPersona(state.persona)
     val composed = personaPrompt(personaOrDefault(state.persona))
     if (shipped) {
@@ -3151,13 +3151,13 @@ private fun ColumnScope.PersonaTab(state: SettingsState, viewModel: SettingsView
 }
 
 /**
- * Things Lin does on a schedule without being asked.
+ * Things Yoru does on a schedule without being asked.
  *
  * The feature that makes "assistant" mean something other than "chat window": a question
  * somebody asks every morning is a question they should have to ask once.
  *
  * Shown here rather than under Tools because it is not a capability - it is a standing
- * instruction about what Lin should do with the capabilities it has, which is the same kind
+ * instruction about what Yoru should do with the capabilities it has, which is the same kind
  * of thing as the rest of this tab.
  */
 @Composable
@@ -3684,7 +3684,7 @@ private fun openVoiceSettings(context: android.content.Context) {
 }
 
 /**
- * Lin's own voice and hearing: on or off, which voice and which hearing, each downloaded from
+ * Yoru's own voice and hearing: on or off, which voice and which hearing, each downloaded from
  * here. Until they are, the phone's own text-to-speech and recognition are used.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

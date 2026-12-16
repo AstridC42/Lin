@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ package com.lin.agent.core.screen
  * The list is one string of `package/class` pairs separated by colons, and the class may be
  * written three ways for the same service: in full, as `.Name` relative to the package, or as
  * `Name`. A naive `contains` on the full name therefore reports "not enabled" on a phone where
- * it is - which, for a feature whose whole failure mode is "Lin says it cannot do the thing it
+ * it is - which, for a feature whose whole failure mode is "Yoru says it cannot do the thing it
  * can do", is the bug worth a tested function.
  *
  * The same shape as [com.lin.agent.core.voice.pointsAt], which answers the same question about

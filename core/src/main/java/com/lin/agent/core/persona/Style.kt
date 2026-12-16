@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ private const val LONGEST = 160
 /**
  * The messages worth showing, newest first.
  *
- * [lines] is what the person has said to Lin, oldest first.
+ * [lines] is what the person has said to Yoru, oldest first.
  *
  * What is thrown away, and why each would mislead:
  *
@@ -84,7 +84,7 @@ fun styleNote(samples: List<String>): String {
 }
 
 /**
- * Whether this reads as an instruction to Lin rather than something somebody wrote.
+ * Whether this reads as an instruction to Yoru rather than something somebody wrote.
  *
  * A first word that is a bare verb aimed at a machine. Deliberately crude: the cost of
  * dropping a real message by mistake is one fewer example, and there are others.

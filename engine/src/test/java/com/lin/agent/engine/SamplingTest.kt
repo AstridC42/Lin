@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -81,7 +81,7 @@ class SamplingTest {
 
   @Test
   fun `a schema-constrained reply is always greedy`() {
-    // Not Lin overriding the user for convenience: a schema-constrained decode sampled at
+    // Not Yoru overriding the user for convenience: a schema-constrained decode sampled at
     // temperature produces output that fails the schema, so the setting could only make that
     // request worse. Nobody asking for a creative conversation is asking for creative JSON.
     val used = samplingFor(Sampling(temperature = 1.2, topK = 80), ask(schema = "{}"), structured = true)
@@ -153,7 +153,7 @@ class SamplingTest {
   @Test
   fun `a mangled value reads as unset rather than throwing`() {
     // Read on the way to answering a question. A settings value damaged by a restored backup
-    // must not be able to stop Lin replying.
+    // must not be able to stop Yoru replying.
     assertNull(samplingFrom(temperature = "warm").temperature)
     assertNull(samplingFrom(topK = "40.5.1").topK)
   }

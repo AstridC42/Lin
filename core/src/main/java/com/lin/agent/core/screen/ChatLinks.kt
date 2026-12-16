@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,10 @@ package com.lin.agent.core.screen
 /**
  * A link that opens one conversation in one app, with the message already typed.
  *
- * Worth having even though Lin can type: a link that lands on the right chat with the right
+ * Worth having even though Yoru can type: a link that lands on the right chat with the right
  * words in the box means the accessibility service has one thing left to do - press Send - and
  * the step that could go to the wrong person never happens. The three here are the documented,
- * long-stable ones. Everything else returns null, which means Lin opens the app and types,
+ * long-stable ones. Everything else returns null, which means Yoru opens the app and types,
  * and the person is told which chat it is waiting in.
  *
  * `null` is a normal answer, not a failure.

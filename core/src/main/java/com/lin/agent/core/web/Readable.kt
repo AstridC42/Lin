@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,7 +67,7 @@ fun readableText(html: String, limit: Int = LONGEST): String {
  *
  * `<article>` first, then `<main>`. Only when what is found is at least an eighth of the
  * page: a site that wraps its navigation in `<main>` and the story in a div would otherwise
- * have Lin read the menu and nothing else, which is worse than reading everything. An eighth
+ * have Yoru read the menu and nothing else, which is worse than reading everything. An eighth
  * is deliberately generous - the cost of keeping the whole page is some wasted tokens, and
  * the cost of narrowing to the wrong element is the answer not being there at all.
  */

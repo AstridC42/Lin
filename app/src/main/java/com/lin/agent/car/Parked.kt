@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import androidx.core.content.ContextCompat
 /**
  * Whether the car is standing still, asked of the car itself.
  *
- * Used for one thing: whether Lin's shortcuts may be changed on the car's own screen. Reading a
+ * Used for one thing: whether Yoru's shortcuts may be changed on the car's own screen. Reading a
  * list of settings at 70mph is exactly what a car screen must not let anybody do, so the answer
  * has to come from the vehicle rather than from a guess.
  *

@@ -1,13 +1,13 @@
 ---
 name: Bug report
-about: Something in Lin does not work as it should
+about: Something in Yoru does not work as it should
 title: ''
 labels: bug
 assignees: ''
 ---
 
 **What happened**
-What you said or tapped, and what Lin did.
+What you said or tapped, and what Yoru did.
 
 **What you expected**
 
@@ -19,7 +19,7 @@ What you said or tapped, and what Lin did.
 If you can. Remove anything private first.
 
 **Setup**
-- Lin version (Android Settings → Apps → Lin, or the APK name):
+- Yoru version (Android Settings → Apps → Yoru, or the APK name):
 - Phone and Android version:
 - Which model answered (on the phone / your server, and its name):
 - Search service, if it is about web search:

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * When Lin listens, when it speaks, and what it says out loud.
+ * When Yoru listens, when it speaks, and what it says out loud.
  *
  * The microphone rules get the most attention here. An assistant that can open the microphone
  * is one that has to be obviously predictable about when it does - "it only listens because
@@ -56,7 +56,7 @@ class VoicePolicyTest {
     assertFalse(shouldListenOnLaunch(Launch.ASSIST, microphoneGranted = false))
   }
 
-  // ---- when Lin speaks ----
+  // ---- when Yoru speaks ----
 
   @Test
   fun aSpokenQuestionGetsASpokenAnswer() {

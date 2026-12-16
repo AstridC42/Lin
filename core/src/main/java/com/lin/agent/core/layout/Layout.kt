@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ package com.lin.agent.core.layout
  * The two ways the app can be laid out. Same palette, same features; what differs is what the
  * first screen is.
  *
- *  - [INSTRUMENT]: voice first. A brass dial is home and shows what Lin is doing; the
+ *  - [INSTRUMENT]: voice first. A brass dial is home and shows what Yoru is doing; the
  *    conversation is a transcript under a small copy of it. The default.
  *  - [FOUNDRY]: chat first. The conversation is home, with a status line and a brass mic.
  */

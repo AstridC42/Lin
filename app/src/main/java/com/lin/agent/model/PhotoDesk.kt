@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /**
- * The last photo the user sent in the conversation, and requests from Lin to open it in the
+ * The last photo the user sent in the conversation, and requests from Yoru to open it in the
  * cut-out editor. The conversation screen listens and opens the editor.
  */
 @Singleton
@@ -41,13 +41,13 @@ class PhotoDesk @Inject constructor() {
   fun requestCutOut(picture: Attachment.Picture): Boolean = _cutOut.tryEmit(picture)
 }
 
-/** Removes the background of (cuts out) the photo the user sent, in Lin's own editor. */
+/** Removes the background of (cuts out) the photo the user sent, in Yoru's own editor. */
 class CutOutTool(private val desk: PhotoDesk) : AgentTool {
   override val name = "cut_out_photo"
 
   override val description =
     "Remove the background from the photo the user sent (cut out the person or object), or blur " +
-      "the background. Opens Lin's cut-out editor on the photo with the main subject selected."
+      "the background. Opens Yoru's cut-out editor on the photo with the main subject selected."
 
   override val parameters = emptyList<ToolParameter>()
 

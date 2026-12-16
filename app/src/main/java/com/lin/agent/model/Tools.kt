@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ class LastSaid @Inject constructor() {
 data class ToolListing(val name: String, val description: String, val fromServer: String = "")
 
 /**
- * Every tool Lin has, in one place that both the conversation and the settings screen read.
+ * Every tool Yoru has, in one place that both the conversation and the settings screen read.
  *
  * It used to be a `ToolRegistry` built inside the conversation's ViewModel, which was fine
  * while nothing else needed to know what tools existed. Two things changed that: a screen for
@@ -116,7 +116,7 @@ constructor(
       SendMessageTool(context, settings, launchGuard, lastSaid = { lastSaid.text }),
       ReadScreenTool(context),
       ScreenActTool(context),
-      // The web. The single largest thing Lin could not do: an assistant with a calendar, a
+      // The web. The single largest thing Yoru could not do: an assistant with a calendar, a
       // torch and no way to find out anything it was not trained on is a toy.
       SearchWebTool(settings, web),
       ReadPageTool(web, kitesurf, firecrawl),
@@ -127,8 +127,8 @@ constructor(
       OpenAppTool(context, launchGuard),
       AddToCalendarTool(context, launchGuard),
       AlarmTool(context, launchGuard),
-      // Lin's own reminders, which are not the clock app's alarms: these arrive as a
-      // notification from Lin whether or not anything is open.
+      // Yoru's own reminders, which are not the clock app's alarms: these arrive as a
+      // notification from Yoru whether or not anything is open.
       RemindTool(reminders) { java.time.ZoneId.systemDefault() },
       ListRemindersTool(reminders) { java.time.ZoneId.systemDefault() },
       CancelReminderTool(reminders) { java.time.ZoneId.systemDefault() },
@@ -169,7 +169,7 @@ constructor(
    * from what the servers currently say.
    *
    * A name that collides with a built-in tool loses. The built-in ones are what the prompt and
-   * the rest of the app are written around, and a remote `weather` silently replacing Lin's
+   * the rest of the app are written around, and a remote `weather` silently replacing Yoru's
    * own would be the kind of fault nobody could see from the outside.
    */
   fun setRemote(tools: List<AgentTool>) {

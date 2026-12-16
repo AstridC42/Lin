@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,14 +52,14 @@ sealed interface Heard {
  */
 class Dictation(
   private val context: Context,
-  /** Lin's own hearing, used instead of the phone's whenever it is on and downloaded. */
+  /** Yoru's own hearing, used instead of the phone's whenever it is on and downloaded. */
   private val ears: LinEars,
 ) {
 
   fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
   /**
-   * Lin's own hearing when it is on and downloaded; the phone's speech recognition otherwise,
+   * Yoru's own hearing when it is on and downloaded; the phone's speech recognition otherwise,
    * until it is.
    */
   fun listen(): Flow<Heard> = kotlinx.coroutines.flow.flow {
@@ -158,7 +158,7 @@ class Dictation(
     when (error) {
       SpeechRecognizer.ERROR_AUDIO -> "The microphone could not be read."
       SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
-        "Lin does not have permission to use the microphone."
+        "Yoru does not have permission to use the microphone."
       SpeechRecognizer.ERROR_NETWORK,
       SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
         "The speech recogniser needed the network and could not reach it."

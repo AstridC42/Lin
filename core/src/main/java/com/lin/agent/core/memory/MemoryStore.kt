@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * What Lin remembers, and the vectors to find it by.
+ * What Yoru remembers, and the vectors to find it by.
  *
  * SQLite rather than a vector database, and the search is a full scan scored in Kotlin. That is
  * a real ceiling and worth stating: a few thousand memories compare in a few milliseconds, a

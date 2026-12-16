@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ sealed interface CalendarRead {
  * dates, exceptions, time zones and all. `Instances` is the provider doing that expansion
  * itself, which is both correct and somebody else's problem.
  *
- * Read-only. Nothing here writes to a calendar: an event Lin creates goes through the calendar
+ * Read-only. Nothing here writes to a calendar: an event Yoru creates goes through the calendar
  * app's own editor, so the app holds no write permission to misuse.
  */
 class Calendars(private val context: Context) {

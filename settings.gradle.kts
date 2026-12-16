@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,13 +33,13 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
-    // sherpa-onnx (Lin's own voice and hearing) is published through JitPack. Limited to that
+    // sherpa-onnx (Yoru's own voice and hearing) is published through JitPack. Limited to that
     // one group, so nothing else can ever be resolved from it.
     maven("https://jitpack.io") { content { includeGroup("com.github.k2-fsa.sherpa-onnx") } }
   }
 }
 
-rootProject.name = "Lin"
+rootProject.name = "Yoru"
 
 // Three modules and no more. The one boundary worth enforcing is that nothing
 // outside :engine knows what a LiteRT-LM Engine is; everything above it talks

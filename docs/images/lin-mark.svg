@@ -1,5 +1,5 @@
 <!--
-  Lin's name in Sherman's Circular Gallifreyan, the same drawing as the launcher icon
+  Yoru's name in Sherman's Circular Gallifreyan, the same drawing as the launcher icon
   (app/src/main/res/drawable/lin_mark.xml), ported to SVG for the README. The geometry is
   copied rather than redrawn: the letter circles are tangent inside the word circle, and that
   tangency is what the shape means. The view box is the central 72dp of the icon's 108dp
@@ -10,7 +10,7 @@
   N is L's circle carrying one line instead of dots.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="128" height="128"
-     role="img" aria-label="Lin, written in Circular Gallifreyan">
+     role="img" aria-label="Yoru, written in Circular Gallifreyan">
   <rect x="18" y="18" width="72" height="72" rx="18" fill="#14110D"/>
   <g fill="none" stroke="#E8B04A" stroke-width="4.2">
     <circle cx="54" cy="54" r="32"/>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -129,7 +129,7 @@ class RememberTool(
 
     return if (vector.isEmpty()) {
       ToolResult.Ok(
-        "Saved: $fact. Tell the user it is kept and visible under what Lin remembers, but " +
+        "Saved: $fact. Tell the user it is kept and visible under what Yoru remembers, but " +
           "cannot be searched until they download EmbeddingGemma 2 in settings."
       )
     } else {

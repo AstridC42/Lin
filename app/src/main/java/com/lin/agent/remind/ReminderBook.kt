@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,9 +44,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
 /**
- * Reminders Lin can actually give.
+ * Reminders Yoru can actually give.
  *
- * Lin could already open the clock app with an alarm half filled in, which is not a reminder -
+ * Yoru could already open the clock app with an alarm half filled in, which is not a reminder -
  * it is a request that somebody else set one. This is the other thing: a moment, some words,
  * and a notification that arrives whether or not the app is running.
  *
@@ -134,7 +134,7 @@ constructor(
   }
 
   /**
-   * Whether Lin may set an alarm for the exact minute.
+   * Whether Yoru may set an alarm for the exact minute.
    *
    * Android 12 made this a permission, and refusing it is a reasonable thing for somebody to
    * do. So this is not a gate: without it a reminder is set anyway, inexactly, and the tool

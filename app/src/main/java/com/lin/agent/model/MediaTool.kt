@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,7 +43,7 @@ import com.lin.agent.engine.ToolResult
  * maximum - see [volumeAfterStep].
  *
  * Reaching the sessions at all needs notification access, which is the same grant that lets
- * Lin answer messages: the alternative, MEDIA_CONTENT_CONTROL, is for system apps. So this
+ * Yoru answer messages: the alternative, MEDIA_CONTENT_CONTROL, is for system apps. So this
  * works exactly when that is on, and says so when it is not.
  */
 class MediaTool(private val context: Context) : AgentTool {
@@ -78,7 +78,7 @@ class MediaTool(private val context: Context) : AgentTool {
     val controllers =
       activeControllers(context)
         ?: return ToolResult.Failed(
-          "Lin cannot see what is playing: that needs notification access, which the user turns " +
+          "Yoru cannot see what is playing: that needs notification access, which the user turns " +
             "on in settings. Tell them rather than guessing."
         )
 
@@ -86,7 +86,7 @@ class MediaTool(private val context: Context) : AgentTool {
     // equal only if nothing moved in between - and one of the fields is the session's last
     // position update, which moves constantly while music plays. Looking the controller back
     // up by value therefore failed exactly when something was playing, which is the only time
-    // anybody asks Lin to pause it: "whatever was playing has gone", with the music still on.
+    // anybody asks Yoru to pause it: "whatever was playing has gone", with the music still on.
     val paired = controllers.map { it to it.asSession(context) }
     val sessions = paired.map { it.second }
     if (action == "what") return ToolResult.Ok(describeNowPlaying(sessions))
@@ -143,7 +143,7 @@ class MediaTool(private val context: Context) : AgentTool {
       val wanted = volumeAfterStep(now, max, up)
       if (wanted == now) {
         val why =
-          if (up) "It is as loud as Lin will set it - the rest is by hand."
+          if (up) "It is as loud as Yoru will set it - the rest is by hand."
           else "It is already silent."
         return ToolResult.Ok(why)
       }

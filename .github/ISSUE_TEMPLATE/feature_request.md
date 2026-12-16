@@ -1,13 +1,13 @@
 ---
 name: Feature request
-about: An idea for something Lin should do
+about: An idea for something Yoru should do
 title: ''
 labels: enhancement
 assignees: ''
 ---
 
-**What would you like Lin to do?**
-Describe it from the point of view of using it, for example: "When I say ..., Lin should ...".
+**What would you like Yoru to do?**
+Describe it from the point of view of using it, for example: "When I say ..., Yoru should ...".
 
 **Why**
 What it would make easier, or what you do today instead.

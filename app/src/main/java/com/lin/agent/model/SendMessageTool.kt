@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ import kotlinx.coroutines.flow.first
  *
  * Two safeguards, and they are the reason this is not simply "type and press":
  *
- *  - **The message is typed, not sent.** Lin presses Send only when the person has chosen that
+ *  - **The message is typed, not sent.** Yoru presses Send only when the person has chosen that
  *    in settings - see [com.lin.agent.core.screen.TapPolicy] - and the middle setting asks
  *    whether *their own words* were an instruction to send, read from what they actually said
  *    rather than from the model asserting it. A 2B model asked "did they want it sent?" will
@@ -130,7 +130,7 @@ class SendMessageTool(
     val service =
       LinAccessibility.live
         ?: return ToolResult.Failed(
-          "Lin's screen access is switched on but not running yet - the phone has not bound it. " +
+          "Yoru's screen access is switched on but not running yet - the phone has not bound it. " +
             "Say that it should work in a moment."
         )
 
@@ -145,7 +145,7 @@ class SendMessageTool(
       }
     } else if (service.frontApp() != app.packageName) {
       return ToolResult.Failed(
-        "Lin cannot open a particular conversation in ${app.label} - only WhatsApp, Telegram " +
+        "Yoru cannot open a particular conversation in ${app.label} - only WhatsApp, Telegram " +
           "and Messages have a link for that, and Telegram needs an @handle. Ask the user to " +
           "open the chat in ${app.label} themselves and then say 'type it'."
       )
@@ -159,7 +159,7 @@ class SendMessageTool(
       if (field.text.trim() == text) true else service.type(field, text)
     if (!typed) {
       return ToolResult.Failed(
-        "Lin could not type into ${app.label}. Nothing was written and nothing was sent."
+        "Yoru could not type into ${app.label}. Nothing was written and nothing was sent."
       )
     }
 
@@ -172,7 +172,7 @@ class SendMessageTool(
     if (button == null || !service.press(button)) {
       Log.i(TAG, "No send button found in ${app.packageName}")
       return ToolResult.Ok(
-        "Done - the message is typed in ${app.label} but Lin could not find the send button, " +
+        "Done - the message is typed in ${app.label} but Yoru could not find the send button, " +
           "so nothing has been sent. Tell the user it is waiting for them to tap send, and " +
           "read them the wording: \"$text\""
       )
@@ -182,15 +182,15 @@ class SendMessageTool(
   }
 
   private fun staged(label: String, text: String) =
-    "Done - the message is typed into ${label}'s own message box and is NOT sent. Lin does " +
+    "Done - the message is typed into ${label}'s own message box and is NOT sent. Yoru does " +
       "not press send unless that is turned on in settings. Tell the user it is waiting for " +
       "them to tap send, and read the wording back so they know what is about to go: \"$text\""
 
   private fun noComposer(label: String) =
     ToolResult.Failed(
-      "Lin opened $label but could not find one message box to type into, so nothing was " +
+      "Yoru opened $label but could not find one message box to type into, so nothing was " +
         "written. That happens when the chat has not opened yet or when the screen has two " +
-        "boxes on it - Lin will not guess which, because typing into the search box and " +
+        "boxes on it - Yoru will not guess which, because typing into the search box and " +
         "sending goes to the wrong person."
     )
 
@@ -235,7 +235,7 @@ class SendMessageTool(
       openAccessibilitySettings(context)
     }
     return ToolResult.Failed(
-      "Lin cannot type in other apps yet. Writing a message in an app's own box needs Lin's " +
+      "Yoru cannot type in other apps yet. Writing a message in an app's own box needs Yoru's " +
         "screen access, which is granted by hand in the phone's accessibility settings - the " +
         "screen is now open. Nothing was written. Say that, and say it only has to be done once."
     )

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ class PrivilegeTest {
   fun `not installed comes before everything else`() {
     // The order is the content of this function. A phone that had Shizuku and does not any
     // more still has the permission grant recorded, so permitted can be true with nothing to
-    // be permitted by - and reporting READY there means Lin says "done" to a command that
+    // be permitted by - and reporting READY there means Yoru says "done" to a command that
     // never ran.
     assertEquals(
       ShizukuState.NOT_INSTALLED,
@@ -80,7 +80,7 @@ class PrivilegeTest {
 
   @Test
   fun `a granted permission wins over a stale do-not-ask flag`() {
-    // Shizuku's "should show rationale" flag survives the user going back and allowing Lin
+    // Shizuku's "should show rationale" flag survives the user going back and allowing Yoru
     // from inside Shizuku itself. Reading refused first would report REFUSED on a phone where
     // the privilege is working.
     assertEquals(
@@ -190,7 +190,7 @@ class PrivilegeTest {
   fun `svc printing its usage is not done even though it exits zero`() {
     // The reason this function exists at all. `svc` answers a subcommand it does not have by
     // printing help and exiting zero, so a phone whose svc has no nfc would otherwise have
-    // Lin report success at having printed a help message.
+    // Yoru report success at having printed a help message.
     val help =
       """
       Available commands:

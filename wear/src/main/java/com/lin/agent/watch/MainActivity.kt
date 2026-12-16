@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,7 +59,7 @@ import com.lin.agent.core.wear.WearProtocol
 import java.util.Locale
 
 /**
- * Lin on the watch: speak or type a question, and the Lin on the phone answers it here.
+ * Yoru on the watch: speak or type a question, and the Yoru on the phone answers it here.
  *
  * Asked by voice, the answer is also read aloud, the same rule as on the phone: a spoken
  * question wants a spoken answer, a typed one does not.

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ package com.lin.agent.core.backend
  * setting was changed, and kept sending turns at a server that had gone.
  *
  * - Standing in for the server (the phone is answering because the server was not there): look
- *   again soon, so Lin goes back to the server as soon as it is back.
+ *   again soon, so Yoru goes back to the server as soon as it is back.
  * - On the server: look again now and then, and at once when the network changes.
  * - On the phone because that was the choice: never expires.
  */
@@ -54,7 +54,7 @@ fun readinessExpired(
  * So the gap grows: soon at first, because a server that was asleep is often up a minute later,
  * then backing off to [STAND_IN_MAX_MS]. It never stops looking, and it is reset the moment the
  * phone joins a network - which is the event that actually changes the answer, and the reason
- * coming home does not leave Lin standing in for a server that is three feet away.
+ * coming home does not leave Yoru standing in for a server that is three feet away.
  */
 fun standInExpiry(missedChecks: Int): Long {
   if (missedChecks <= 0) return STAND_IN_MS
@@ -66,7 +66,7 @@ fun standInExpiry(missedChecks: Int): Long {
 /** Forty-five seconds: soon enough to feel like it noticed, rare enough to nag a dead server. */
 const val STAND_IN_MS = 45_000L
 
-/** Six minutes: the longest Lin goes without looking for a server that keeps not being there. */
+/** Six minutes: the longest Yoru goes without looking for a server that keeps not being there. */
 const val STAND_IN_MAX_MS = 6 * 60_000L
 
 /** Ten minutes. */

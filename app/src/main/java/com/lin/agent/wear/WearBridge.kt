@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,8 +23,8 @@ import com.google.android.gms.wearable.WearableListenerService
 import com.lin.agent.core.wear.WearProtocol
 
 /**
- * The phone's end of Lin on the watch. Woken by Wear OS when the watch sends a question, even
- * with the app closed; it acknowledges at once, so the watch can say Lin is working on it, and
+ * The phone's end of Yoru on the watch. Woken by Wear OS when the watch sends a question, even
+ * with the app closed; it acknowledges at once, so the watch can say Yoru is working on it, and
  * hands the answering to [WatchWorker], because a model takes longer than a service is given.
  */
 class WearBridge : WearableListenerService() {

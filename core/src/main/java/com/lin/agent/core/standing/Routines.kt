@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,7 +73,7 @@ fun markEventRun(tasks: List<StandingTask>, id: String, nowMillis: Long): List<S
   tasks.map { if (it.id == id) it.copy(lastRunAt = nowMillis) else it }
 
 /**
- * The routine as plain commands Lin can run without a model, or null when any part of it needs
+ * The routine as plain commands Yoru can run without a model, or null when any part of it needs
  * one. "Silent mode and do not disturb on" is two commands; "tell me the weather" is not one.
  * A routine that is all commands runs instantly and works with no model reachable at all.
  */
@@ -133,7 +133,7 @@ fun daysFrom(said: String?): Set<Int> {
     .toSet()
 }
 
-/** A routine in one line, for a list Lin reads back. */
+/** A routine in one line, for a list Yoru reads back. */
 fun describeRoutine(task: StandingTask): String {
   val days =
     when (task.days) {

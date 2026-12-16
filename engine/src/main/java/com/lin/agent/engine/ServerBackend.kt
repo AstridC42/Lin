@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -96,7 +96,7 @@ class ServerBackend(
       supportsAudio = false,
       // Zero means "the server's own setting", which is the default: it is configured per
       // model on the server, and inventing a number here would only be wrong. When the user
-      // has set one, that is the number Lin also trims the conversation to - otherwise the
+      // has set one, that is the number Yoru also trims the conversation to - otherwise the
       // phone would keep sending more than the window it just asked the server for.
       contextWindow = sampling.sane().contextTokens ?: UNKNOWN_CONTEXT,
     )

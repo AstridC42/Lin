@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -148,7 +148,7 @@ private fun clockIn(text: String): LocalTime? {
  * The times of day people actually say.
  *
  * These are conventions, not facts, and that is why they are here rather than guessed at by a
- * model: "evening" means the same hour every time Lin is asked, so a reminder set for "this
+ * model: "evening" means the same hour every time Yoru is asked, so a reminder set for "this
  * evening" and one set for "tonight" are not ten minutes apart for no visible reason.
  */
 private fun wordTimeIn(text: String): LocalTime? {
@@ -188,7 +188,7 @@ private val ISO_DATE = Regex("\\d{4}-\\d{2}-\\d{2}")
 private val CLOCK = Regex("(?<![\\d:])(\\d{1,2})(?::(\\d{2}))? ?(am|pm)?(?![\\d:])")
 
 /**
- * The moment, in the words Lin reads back.
+ * The moment, in the words Yoru reads back.
  *
  * Read back every single time, because this is the one part of a reminder that can be wrong in
  * a way nobody notices until it is too late to matter. "Set for tomorrow at 07:00" gives the

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ import com.lin.agent.web.FirecrawlClient
 import com.lin.agent.web.QdrantClient
 
 /**
- * Lin's knowledge base: read something once, and be able to use it for ever.
+ * Yoru's knowledge base: read something once, and be able to use it for ever.
  *
  * This is the pair of things an assistant needs to stop being a chat window. A page, a manual
  * or a whole site is read, cut into passages, embedded on the phone and written to the user's
@@ -57,7 +57,7 @@ private const val NO_FIRECRAWL =
     "they can add their own Firecrawl address in settings, under Tools."
 
 /**
- * Looks something up in what Lin has read.
+ * Looks something up in what Yoru has read.
  *
  * The one tool here that gets used every day, and the reason for the rest.
  */
@@ -69,7 +69,7 @@ class SearchKnowledgeTool(
   override val name = "search_knowledge"
 
   override val description =
-    "Search the knowledge base: documents, pages and sites the user has had Lin read and keep. " +
+    "Search the knowledge base: documents, pages and sites the user has had Yoru read and keep. " +
       "Use it for anything about their own material rather than general knowledge."
 
   override val parameters =
@@ -107,7 +107,7 @@ class SearchKnowledgeTool(
 }
 
 /**
- * Keeps a piece of text, given to Lin rather than fetched.
+ * Keeps a piece of text, given to Yoru rather than fetched.
  *
  * For what somebody dictates or pastes: a procedure, a set of door codes, the notes from a
  * meeting. [RememberTool] is for one sentence about the user; this is for a page of something.
@@ -153,7 +153,7 @@ class SaveKnowledgeTool(
 /**
  * Reads one page and keeps it.
  *
- * Firecrawl rather than Lin's own reader, and on purpose: the pages worth keeping are
+ * Firecrawl rather than Yoru's own reader, and on purpose: the pages worth keeping are
  * documentation and wikis, which are exactly the pages built in JavaScript that a plain fetch
  * comes back empty on.
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ class ChatLinksTest {
   @Test
   fun `a name is not a whatsapp link`() {
     // wa.me takes digits only. A name would open a page saying the number is invalid, which
-    // looks to the user like Lin having sent something somewhere.
+    // looks to the user like Yoru having sent something somewhere.
     assertNull(chatLink("com.whatsapp", "Dad", "on my way"))
   }
 

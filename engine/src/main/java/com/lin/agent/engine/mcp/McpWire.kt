@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,15 +29,15 @@ import org.json.JSONObject
  * sessions entirely: every request now carries its own protocol version, client identity and
  * capabilities in `params._meta`, and the server answers each one independently. Everything
  * `2025-11-25` and earlier opens with `initialize`, gets a session id back in a header, and
- * keeps it. Most servers deployed today are the older kind, so Lin speaks both and works out
+ * keeps it. Most servers deployed today are the older kind, so Yoru speaks both and works out
  * which on the first request - see [looksLikeModernError], which is the whole of that decision.
  */
 
-/** The revision Lin asks for first. */
+/** The revision Yoru asks for first. */
 const val MODERN_VERSION = "2026-07-28"
 
 /**
- * What Lin falls back to.
+ * What Yoru falls back to.
  *
  * `2025-06-18` rather than the last handshake revision: it is the one where the
  * `MCP-Protocol-Version` header was introduced and is the most widely implemented of the
@@ -45,7 +45,7 @@ const val MODERN_VERSION = "2026-07-28"
  */
 const val LEGACY_VERSION = "2025-06-18"
 
-const val CLIENT_NAME = "Lin"
+const val CLIENT_NAME = "Yoru"
 
 /** One request, ready to post. */
 data class McpRequest(val body: String, val headers: Map<String, String>)
@@ -73,7 +73,7 @@ fun modernRequest(
         "io.modelcontextprotocol/clientInfo",
         JSONObject().put("name", CLIENT_NAME).put("version", clientVersion),
       )
-      // Empty: Lin consumes tools and offers the server nothing back. Sampling, elicitation
+      // Empty: Yoru consumes tools and offers the server nothing back. Sampling, elicitation
       // and roots are all things a server would ask the phone to do, and none of them is
       // something to hand a remote server without a lot more thought than a capability flag.
       .put("io.modelcontextprotocol/clientCapabilities", JSONObject())
@@ -153,7 +153,7 @@ fun encodeHeaderValue(value: String): String {
  * The JSON-RPC envelope in a response body, however it was framed.
  *
  * A server may answer a request with one JSON object or with an SSE stream carrying
- * notifications and then the response, and a client **must** accept both. Since Lin makes one
+ * notifications and then the response, and a client **must** accept both. Since Yoru makes one
  * request at a time and waits for its answer, the stream can be read to the end and the last
  * message carrying `result` or `error` taken - progress notifications on the way have no `id`
  * and are skipped, and so are SSE comment lines, which keep-alives are made of.
@@ -219,11 +219,11 @@ fun errorIn(envelope: JSONObject): McpError? {
 /**
  * Whether a 400 came from a server that speaks the modern protocol.
  *
- * This one call decides which era Lin is talking to, and the spec is specific about it: a
+ * This one call decides which era Yoru is talking to, and the spec is specific about it: a
  * modern server answers an unsupported version, a missing capability or a header mismatch
  * with `400` *and a recognised JSON-RPC error*, so a `400` carrying one of those means "retry
  * properly", while a `400` carrying anything else - including nothing - means the server is
- * the handshake kind and Lin should send `initialize`.
+ * the handshake kind and Yoru should send `initialize`.
  *
  * Getting this backwards is not a visible failure, which is why it is a tested function: read
  * as legacy, a modern server is sent an `initialize` it does not implement; read as modern, a
@@ -236,7 +236,7 @@ fun looksLikeModernError(body: String): Boolean {
 }
 
 /**
- * The newest version in [supported] that Lin can speak with modern framing, or null.
+ * The newest version in [supported] that Yoru can speak with modern framing, or null.
  *
  * This is a correction to an obvious-looking mistake. When a server rejects a version and
  * lists what it does support, the tempting move is to take the first entry and retry - but

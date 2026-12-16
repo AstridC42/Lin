@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,7 +58,7 @@ import com.lin.agent.MainActivity
 import com.lin.agent.R
 import com.lin.agent.voice.WakeService
 
-/** Ways into Lin from a widget, shared by both of them. */
+/** Ways into Yoru from a widget, shared by both of them. */
 internal object WidgetActions {
   /** The app, to type. */
   fun open(context: Context) = Intent(context, MainActivity::class.java)
@@ -77,7 +77,7 @@ internal object WidgetActions {
 }
 
 /**
- * "Ask Lin" on the home screen: a pill like a search bar. Tap it to type, tap the microphone to
+ * "Ask Yoru" on the home screen: a pill like a search bar. Tap it to type, tap the microphone to
  * talk. Given more height, it adds a row of things to ask with one tap.
  */
 class AskWidget : GlanceAppWidget() {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import com.lin.agent.R
 import com.lin.agent.voice.WakeService
 
 /**
- * The notification that starts Lin listening, and why it has to be a notification.
+ * The notification that starts Yoru listening, and why it has to be a notification.
  *
  * A microphone foreground service may not be created from the background at all. This is not
  * the usual background-start rule, which several things exempt an app from - it is the
@@ -36,7 +36,7 @@ import com.lin.agent.voice.WakeService
  * a SecurityException at creation.
  *
  * What is allowed is a service started by somebody interacting with a notification. So this is
- * the one way Lin can begin listening in a car without the app being opened first: a
+ * the one way Yoru can begin listening in a car without the app being opened first: a
  * notification that sits there, and one tap on it before setting off.
  *
  * Deliberately low importance and ongoing: it is a button rather than news, and it should not

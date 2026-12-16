@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,7 +64,7 @@ fun toolsFrom(result: JSONObject): List<RemoteTool> {
  * Whether every `x-mcp-header` in this schema is one a client may honour.
  *
  * A client on the HTTP transport must mirror annotated parameters into `Mcp-Param-*` headers
- * and the server validates that they match the body - so an annotation Lin cannot represent
+ * and the server validates that they match the body - so an annotation Yoru cannot represent
  * is not a cosmetic problem: every call to that tool would be rejected. Excluding the tool is
  * what the specification asks for, and it is better than offering the model something that
  * cannot work.
@@ -93,7 +93,7 @@ fun headerAnnotationsAreValid(schema: JSONObject): Boolean {
 }
 
 /**
- * What a tool is called once it is in Lin's list.
+ * What a tool is called once it is in Yoru's list.
  *
  * Prefixed with the server, because tool names are only unique within one server and two
  * servers each offering `search` is the example the specification itself gives. Without this
@@ -115,7 +115,7 @@ data class McpOutcome(val text: String, val failed: Boolean)
 /**
  * A tool result flattened to the text a model can read.
  *
- * MCP content is a list of blocks of several kinds and Lin's tool results are a string, so
+ * MCP content is a list of blocks of several kinds and Yoru's tool results are a string, so
  * something has to be decided here:
  *
  *  - Text blocks are the answer and are joined.
@@ -138,7 +138,7 @@ fun outcomeFrom(result: JSONObject): McpOutcome {
       val block = content.optJSONObject(index) ?: continue
       when (block.optString("type")) {
         "text" -> block.optString("text").takeIf { it.isNotEmpty() }?.let(parts::add)
-        "image" -> parts.add("[an image the server returned, which Lin cannot show you here]")
+        "image" -> parts.add("[an image the server returned, which Yoru cannot show you here]")
         "audio" -> parts.add("[a sound the server returned]")
         "resource_link" ->
           parts.add(

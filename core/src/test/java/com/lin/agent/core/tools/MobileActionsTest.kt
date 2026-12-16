@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ class MobileActionsTest {
   }
 
   @Test
-  fun `its picks become Lin's tools`() {
+  fun `its picks become Yoru's tools`() {
     val all = MOBILE_ACTIONS.map { it.name }.toSet()
     assertEquals(
       QuickCommand("phone_setting", mapOf("setting" to "flashlight", "state" to "on")),
@@ -62,7 +62,7 @@ class MobileActionsTest {
     assertNull(
       fromMobileAction("create_calendar_event", mapOf("title" to "x", "datetime" to "friday"), setOf("create_calendar_event"))
     )
-    // Its other functions have no Lin equivalent and are left to the main model.
+    // Its other functions have no Yoru equivalent and are left to the main model.
     assertNull(fromMobileAction("send_email", mapOf("to" to "a@b.c"), setOf("send_email")))
   }
 

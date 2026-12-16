@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,8 +60,8 @@ class CarModeTest {
 
 class CarPaneTest {
 
-  private val trouble = CarLine("No model", "Download one in Lin")
-  private val listening = CarLine("Listening", "Say \"Hey Lin\"")
+  private val trouble = CarLine("No model", "Download one in Yoru")
+  private val listening = CarLine("Listening", "Say \"Hey Yoru\"")
   private val reminder = CarLine("Dentist", "today at 18:30")
   private val messages = CarLine("2 waiting", "Ben, Dana")
   private val playing = CarLine("Playing", "Portishead")
@@ -85,7 +85,7 @@ class CarPaneTest {
 
   @Test
   fun `room for two means the two that matter`() {
-    // Which two is the whole point: this is what Lin tells a driver when there is room for
+    // Which two is the whole point: this is what Yoru tells a driver when there is room for
     // nothing else.
     assertEquals(listOf(trouble, listening), carPane(everything, limit = 2))
   }

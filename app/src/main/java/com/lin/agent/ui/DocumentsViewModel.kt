@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,12 +44,12 @@ data class DocumentsState(
 )
 
 /**
- * The documents Lin may read, and the two ways one arrives.
+ * The documents Yoru may read, and the two ways one arrives.
  *
  * Worth stating what this does not do: there is no browsing. The app holds no storage permission
  * for documents, so the only way in is the system picker or a share from another app, and each
  * one grants exactly one file. That is not a limitation worked around - it is the access model,
- * and it means "what can Lin read" is answerable by looking at this list.
+ * and it means "what can Yoru read" is answerable by looking at this list.
  */
 @HiltViewModel
 class DocumentsViewModel
@@ -93,7 +93,7 @@ constructor(private val library: DocumentLibrary, private val documents: Documen
         _state.update {
           it.copy(
             error =
-              "Lin cannot read \"$name\". It reads PDF, Word (.docx) and plain text. An older " +
+              "Yoru cannot read \"$name\". It reads PDF, Word (.docx) and plain text. An older " +
                 ".doc has to be saved as .docx first."
           )
         }
@@ -107,7 +107,7 @@ constructor(private val library: DocumentLibrary, private val documents: Documen
   }
 
   /**
-   * Stops Lin reading one.
+   * Stops Yoru reading one.
    *
    * The URI permission is released as well as the row removed. Leaving it would mean the app
    * still held access to a file the user had just told it to forget, which is exactly the kind
@@ -124,9 +124,9 @@ constructor(private val library: DocumentLibrary, private val documents: Documen
           )
         }
         .onFailure { Log.i(TAG, "No persisted permission to release for ${document.name}") }
-      // One Lin wrote is Lin's own file, so forgetting it deletes it - there is nowhere else it
+      // One Yoru wrote is Yoru's own file, so forgetting it deletes it - there is nowhere else it
       // exists. One of the user's own is only forgotten; deleting somebody's document because
-      // they asked Lin to stop reading it would be indefensible.
+      // they asked Yoru to stop reading it would be indefensible.
       if (document.written) {
         runCatching { uri.path?.let { File(it).delete() } }
       }
@@ -134,7 +134,7 @@ constructor(private val library: DocumentLibrary, private val documents: Documen
     }
   }
 
-  /** A share sheet for a document Lin wrote, which is how it leaves Lin's own storage. */
+  /** A share sheet for a document Yoru wrote, which is how it leaves Yoru's own storage. */
   fun shareIntent(document: KnownDoc, context: Context): Intent? {
     val path = Uri.parse(document.uri).path ?: return null
     val shared =

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,7 +74,7 @@ class CalendarTool(private val calendars: Calendars) : AgentTool {
       is CalendarRead.Ok -> ToolResult.Ok(describeEvents(read.events, now))
       CalendarRead.NotPermitted ->
         ToolResult.Failed(
-          "Lin cannot see the calendar yet - the user grants that in settings. Tell them, " +
+          "Yoru cannot see the calendar yet - the user grants that in settings. Tell them, " +
             "rather than guessing at what might be on."
         )
       is CalendarRead.Failed -> ToolResult.Failed(read.why)

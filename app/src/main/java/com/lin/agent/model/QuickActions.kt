@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -61,7 +61,7 @@ constructor(private val store: ModelStore, private val settings: SettingsReposit
   suspend fun ready(): Boolean =
     store.isPresent(ModelCatalog.MOBILE_ACTIONS) && runCatching { settings.quickActionsModel.first() }.getOrDefault(true)
 
-  /** Lin's tool for [said], or null to let the main model have it. */
+  /** Yoru's tool for [said], or null to let the main model have it. */
   suspend fun pick(said: String): QuickCommand? {
     val allowed = actionsFor(said)
     if (allowed.isEmpty() || !ready()) return null

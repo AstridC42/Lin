@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +36,6 @@ class DebugReportTest {
 
   @Test
   fun aReportIsLabelledLines() {
-    assertEquals("Lin\nVersion: 1\nServer: -", debugReport("Lin", listOf("Version" to "1", "Server" to " ")))
+    assertEquals("Yoru\nVersion: 1\nServer: -", debugReport("Yoru", listOf("Version" to "1", "Server" to " ")))
   }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ import org.junit.Test
 
 class RemindersTest {
 
-  // A Friday, in the zone the first person to use Lin is in.
+  // A Friday, in the zone the first person to use Yoru is in.
   private val zone = ZoneId.of("Asia/Jerusalem")
   private val now = at(2026, 10, 16, 14, 30)
 

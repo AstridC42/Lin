@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ data class ShellCommand(val argv: List<String>)
  * actually has is not knowable from here. The caller runs them in order and stops at the first
  * that works - see [shellWorked], which is the part that is easy to get wrong.
  *
- * Empty for the two switches Lin can already set properly: the torch needs no permission and
+ * Empty for the two switches Yoru can already set properly: the torch needs no permission and
  * never did, and Do Not Disturb has a real API behind a grant the user gives once. Running a
  * shell command for either would be borrowing a privilege to do something already allowed.
  */
@@ -80,7 +80,7 @@ fun commandsFor(switch: Switch, on: Boolean): List<ShellCommand> {
  *
  * Not simply `exitCode == 0`, and this is the trap the whole function exists for: `svc` prints
  * its usage and **exits zero** when handed a subcommand it does not have. So a phone whose
- * `svc` has no `nfc` reports success at having printed a help message, and Lin says "done" to
+ * `svc` has no `nfc` reports success at having printed a help message, and Yoru says "done" to
  * nothing - which is the exact failure the honest-results rule in this app is about.
  *
  * So the output is read as well. Anything that looks like a usage message or a refusal counts

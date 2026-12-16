@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2026 The Lin Authors
+  Copyright 2026 The Yoru Authors
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -15,14 +15,14 @@
   limitations under the License.
 -->
 <!--
-  What Lin's accessibility service asks for, and nothing beyond it.
+  What Yoru's accessibility service asks for, and nothing beyond it.
 
   flagReportViewIds is the one that is not optional: without it every node arrives with no
   viewIdResourceName, which is what the per-app composer recipes are matched on, and the whole
   feature falls back to guessing from labels alone.
 
   No flagRequestFilterKeyEvents, no flagRequestTouchExplorationMode, no
-  flagRequestFingerprintGestures, no flagRequestShortcutWarningDialogSpokenFeedback: Lin reads
+  flagRequestFingerprintGestures, no flagRequestShortcutWarningDialogSpokenFeedback: Yoru reads
   the tree when asked and performs two actions on it. It does not need the key events or the
   touch stream, so it does not ask for them.
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -200,7 +200,7 @@ class SearchEmptyTest {
 
   @Test
   fun `an empty search never says the thing does not exist`() {
-    // The bug this exists for: with no results Lin said "it's possible there aren't any
+    // The bug this exists for: with no results Yoru said "it's possible there aren't any
     // official Doctor Who Lego sets" - a claim about the world built from a broken search.
     val said = nothingCameBack(SearchProvider.BRAVE, """{"web":{"results":[]}}""")
     assertTrue(said, said.contains("do not tell them"))
@@ -437,12 +437,12 @@ class SearxngRequestTest {
   }
 
   @Test
-  fun `the user agent is shaped like a browser but says it is Lin`() {
+  fun `the user agent is shaped like a browser but says it is Yoru`() {
     // The limiter matches a list of bot agents, and Android's default is the shape it
     // looks for. Not a pretence of being a browser - it names itself - just the right shape.
     val agent = searx().second["User-Agent"].orEmpty()
     assertTrue(agent, agent.startsWith("Mozilla/5.0"))
-    assertTrue(agent, agent.contains("Lin/"))
+    assertTrue(agent, agent.contains("Yoru/"))
     assertTrue(agent, !agent.contains("Dalvik"))
   }
 

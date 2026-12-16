@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,7 +57,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Lin's latest answer on the home screen, with the question it answered. Tap it to carry on in
+ * Yoru's latest answer on the home screen, with the question it answered. Tap it to carry on in
  * the app, or the microphone to ask something else. Updated whenever the history changes.
  */
 class LastAnswerWidget : GlanceAppWidget() {

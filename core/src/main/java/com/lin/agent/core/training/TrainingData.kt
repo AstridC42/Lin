@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -142,10 +142,21 @@ object TrainingData {
    */
   fun packName(sequence: Int, at: Long): String {
     val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(at))
-    return "lin-%04d-%s.jsonl".format(sequence, day)
+    return "yoru-%04d-%s.jsonl".format(sequence, day)
   }
 
-  /** The sequence number in a pack's name, or null if that is not a pack name. */
+  /**
+   * The sequence number in a pack's name, or null if that is not a pack name.
+   *
+   * Both prefixes are read although only the new one is written. The number is how the next
+   * pack avoids overwriting the last, and a phone that already holds `lin-0007-…` must not be
+   * handed a fresh `yoru-0001-…`: the sequence has to carry on across the rename, not restart
+   * beside it.
+   */
   fun sequenceOf(name: String): Int? =
-    Regex("^lin-(\\d{4})-\\d{4}-\\d{2}-\\d{2}\\.jsonl$").find(name)?.groupValues?.get(1)?.toIntOrNull()
+    Regex("^(?:yoru|lin)-(\\d{4})-\\d{4}-\\d{2}-\\d{2}\\.jsonl$")
+      .find(name)
+      ?.groupValues
+      ?.get(1)
+      ?.toIntOrNull()
 }

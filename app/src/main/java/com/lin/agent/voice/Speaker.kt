@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ class Speaker
 constructor(
   @ApplicationContext private val context: Context,
   private val settings: SettingsRepository,
-  /** Lin's own voice, used instead of the phone's whenever it is on and downloaded. */
+  /** Yoru's own voice, used instead of the phone's whenever it is on and downloaded. */
   private val linVoice: LinVoice,
 ) {
 
@@ -76,8 +76,8 @@ constructor(
   /**
    * Reads a reply out loud, and says when it has finished.
    *
-   * [whenDone] is how voice chat works: the microphone may only reopen once Lin has stopped
-   * talking, or it hears Lin.
+   * [whenDone] is how voice chat works: the microphone may only reopen once Yoru has stopped
+   * talking, or it hears Yoru.
    */
   suspend fun say(reply: String, whenDone: (() -> Unit)? = null) {
     val text = forSpeaking(reply)
@@ -85,7 +85,7 @@ constructor(
       whenDone?.invoke()
       return
     }
-    // Lin's own voice first; the phone's text-to-speech only when Lin has none of its own yet.
+    // Yoru's own voice first; the phone's text-to-speech only when Yoru has none of its own yet.
     runCatching { engine?.stop() }
     if (runCatching { linVoice.say(text, whenDone) }.getOrDefault(false)) return
 
@@ -199,7 +199,7 @@ constructor(
     linVoice.stop()
   }
 
-  /** A sample in one of Lin's own voices, for the settings screen. False if it is not downloaded. */
+  /** A sample in one of Yoru's own voices, for the settings screen. False if it is not downloaded. */
   suspend fun previewOwn(model: com.lin.agent.core.models.CatalogModel, speaker: String?, sample: String): Boolean =
     runCatching { linVoice.say(sample, null, override = model, speaker = speaker) }.getOrDefault(false)
 
@@ -238,7 +238,7 @@ constructor(
       .getOrNull()
   }
 
-  /** Tells whoever asked that Lin has stopped talking. */
+  /** Tells whoever asked that Yoru has stopped talking. */
   private inner class Finished : UtteranceProgressListener() {
     override fun onStart(utteranceId: String?) = Unit
 

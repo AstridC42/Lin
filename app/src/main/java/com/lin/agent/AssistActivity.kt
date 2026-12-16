@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,12 +34,12 @@ import kotlinx.coroutines.flow.first
 import java.util.UUID
 
 /**
- * Lin when it is summoned rather than opened: a panel over whatever was already on screen.
+ * Yoru when it is summoned rather than opened: a panel over whatever was already on screen.
  *
  * Its own activity rather than a mode of [MainActivity], and that is a platform constraint
  * rather than a preference. A window's theme is fixed when it is created, so one activity
  * cannot be both a full-screen app and a translucent panel; it would keep whichever window it
- * happened to be born with and the other way of opening Lin would be wrong from then on. The
+ * happened to be born with and the other way of opening Yoru would be wrong from then on. The
  * attempt to do it in one activity is in the history of this file's manifest entry.
  *
  * What arrives here: the system's assistant intent (the power button, the gesture, the

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,12 +24,12 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.lin.agent.core.screen.ScreenNode
 
 /**
- * Lin's hands, and its eyes for what is on screen.
+ * Yoru's hands, and its eyes for what is on screen.
  *
  * This is the heaviest privilege on Android and it is worth saying exactly what it is. An
  * accessibility service can read the contents of every screen the person looks at and act on
  * their behalf - which is how a screen reader works, and also how Tasker and AutoInput drive
- * other apps. It is what makes the difference between Lin replying to a notification and Lin
+ * other apps. It is what makes the difference between Yoru replying to a notification and Yoru
  * writing a message in WhatsApp's own composer. It is granted by hand in the phone's settings,
  * shown there permanently, and revocable in two taps.
  *

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -84,7 +84,7 @@ object CrashReport {
   private fun write(context: Context, thread: Thread, error: Throwable) {
     val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
     val report = buildString {
-      appendLine("Lin crashed at ${stamp()}")
+      appendLine("Yoru crashed at ${stamp()}")
       appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
       appendLine("Thread: ${thread.name}")
       appendLine("Got as far as: ${LaunchHealth.lastMilestone(context).ifEmpty { "unknown" }}")

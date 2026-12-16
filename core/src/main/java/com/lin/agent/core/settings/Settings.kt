@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -113,11 +113,11 @@ class SettingsRepository(private val context: Context) {
    *
    * No default and no guessing. Somebody with Tidal, Spotify and YouTube Music installed has a
    * service they pay for and two they do not, and an assistant that opens the wrong one - or
-   * worse, starts a free tier playing an advert - is not saving them anything. Lin says it
+   * worse, starts a free tier playing an advert - is not saving them anything. Yoru says it
    * needs to be told rather than choosing.
    */
   /**
-   * When Lin reads a reply out loud: never, when spoken to, or always. See
+   * When Yoru reads a reply out loud: never, when spoken to, or always. See
    * [com.lin.agent.core.voice.SpeakWhen].
    *
    * Falls back to the old yes/no switch while nothing has been chosen here, so nobody loses
@@ -148,7 +148,7 @@ class SettingsRepository(private val context: Context) {
    * than failing to speak.
    */
   /**
-   * Whether the microphone reopens after Lin has finished speaking.
+   * Whether the microphone reopens after Yoru has finished speaking.
    *
    * Off. A phone that starts listening again on its own is exactly the behaviour people are
    * right to be wary of, so it is asked for rather than assumed - and it only ever applies to
@@ -159,7 +159,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setVoiceChat(value: Boolean) = write(VOICE_CHAT, value)
 
   /**
-   * Whether a voice conversation keeps going when Lin leaves the screen or the screen locks.
+   * Whether a voice conversation keeps going when Yoru leaves the screen or the screen locks.
    * Off: it needs a microphone notification for as long as the conversation lasts.
    */
   val backgroundVoice: Flow<Boolean> = read(BACKGROUND_VOICE, false)
@@ -167,19 +167,19 @@ class SettingsRepository(private val context: Context) {
   suspend fun setBackgroundVoice(value: Boolean) = write(BACKGROUND_VOICE, value)
 
   /**
-   * Whether Lin speaks and listens with its own models rather than the phone's text-to-speech
-   * and speech recognition. On: the phone's are used only until Lin's are downloaded.
+   * Whether Yoru speaks and listens with its own models rather than the phone's text-to-speech
+   * and speech recognition. On: the phone's are used only until Yoru's are downloaded.
    */
   val ownVoice: Flow<Boolean> = read(OWN_VOICE, true)
 
   suspend fun setOwnVoice(value: Boolean) = write(OWN_VOICE, value)
 
-  /** Which of Lin's voices, by catalog name. */
+  /** Which of Yoru's voices, by catalog name. */
   val linVoice: Flow<String> = read(LIN_VOICE, "Piper Amy")
 
   suspend fun setLinVoice(value: String) = write(LIN_VOICE, value)
 
-  /** Which of Lin's hearing models, by catalog name. */
+  /** Which of Yoru's hearing models, by catalog name. */
   val linHearing: Flow<String> = read(LIN_HEARING, "Moonshine Tiny")
 
   suspend fun setLinHearing(value: String) = write(LIN_HEARING, value)
@@ -203,13 +203,13 @@ class SettingsRepository(private val context: Context) {
   suspend fun setSpeechPitch(value: Float) = write(SPEECH_PITCH, value)
 
   /**
-   * Whether Lin may press Send itself in another app, as the name of a policy. See
+   * Whether Yoru may press Send itself in another app, as the name of a policy. See
    * [com.lin.agent.core.screen.TapPolicy].
    *
    * Never, by default, and for the same reason calls are staged in the dialer: a sent message
    * cannot be unsent. The difference is that staging this one is nearly free - the words are
    * in the real app's own box with the real send button under the person's thumb - so the
-   * default costs one tap and buys the guarantee that nothing Lin misheard ever left the phone.
+   * default costs one tap and buys the guarantee that nothing Yoru misheard ever left the phone.
    */
   val tapSend: Flow<String> = read(TAP_SEND, "")
 
@@ -268,7 +268,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setServerMaxTokens(value: String) = write(SERVER_MAX_TOKENS, value)
 
   /**
-   * Where Lin searches the web, as the name of a provider. See
+   * Where Yoru searches the web, as the name of a provider. See
    * [com.lin.agent.core.web.SearchProvider].
    *
    * Nothing by default, and the tool says so rather than guessing: searching means sending
@@ -320,7 +320,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setQuickActionsModel(value: Boolean) = write(QUICK_ACTIONS_MODEL, value)
 
   /**
-   * The folder Lin keeps notes in, as the tree address Android's folder picker returned - usually
+   * The folder Yoru keeps notes in, as the tree address Android's folder picker returned - usually
    * a folder inside an Obsidian vault. Empty means none chosen. Android keeps the permission to
    * use it; this is only where to find it. See [com.lin.agent.core.notes.Notes].
    */
@@ -328,7 +328,7 @@ class SettingsRepository(private val context: Context) {
 
   suspend fun setNotesFolder(value: String) = write(NOTES_FOLDER, value)
 
-  /** Whether Lin may write notes of her own into the notes folder. On by default; reading is always allowed. */
+  /** Whether Yoru may write notes of her own into the notes folder. On by default; reading is always allowed. */
   val notesToSelf: Flow<Boolean> = read(NOTES_TO_SELF, true)
 
   suspend fun setNotesToSelf(value: Boolean) = write(NOTES_TO_SELF, value)
@@ -343,7 +343,7 @@ class SettingsRepository(private val context: Context) {
 
   /**
    * Cloudflare's account id and a Browser Run API token, for reading and capturing pages in
-   * Cloudflare's Kitesurf browser. Both optional; with both set, Lin falls back to it for pages
+   * Cloudflare's Kitesurf browser. Both optional; with both set, Yoru falls back to it for pages
    * it cannot read itself. See [com.lin.agent.core.web.Kitesurf].
    */
   val cloudflareAccount: Flow<String> = read(CLOUDFLARE_ACCOUNT, "")
@@ -376,7 +376,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setPersona(value: String) = write(PERSONA, value)
 
   /**
-   * Things Lin does on a schedule without being asked, as JSON. See
+   * Things Yoru does on a schedule without being asked, as JSON. See
    * [com.lin.agent.core.standing.tasksFrom].
    */
   val standingTasks: Flow<String> = read(STANDING_TASKS, "")
@@ -384,7 +384,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setStandingTasks(value: String) = write(STANDING_TASKS, value)
 
   /**
-   * The reminders Lin has been asked to send, as JSON. See
+   * The reminders Yoru has been asked to send, as JSON. See
    * [com.lin.agent.core.remind.remindersFrom].
    *
    * Here rather than in a database because an alarm does not survive a reboot and the words
@@ -426,7 +426,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setAnswerOnServer(value: Boolean) = write(ANSWER_ON_SERVER, value)
 
   /**
-   * Whether Lin may place a call itself, rather than opening the dialer.
+   * Whether Yoru may place a call itself, rather than opening the dialer.
    *
    * Off, and it stays off until somebody turns it on knowing what it does. A call is the one
    * action in this app that cannot be undone, and the model deciding to make one is exactly the
@@ -440,7 +440,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setAllowDirectCalls(value: Boolean) = write(ALLOW_DIRECT_CALLS, value)
 
   /**
-   * Where Lin may ring somebody without the last tap being a person's: nowhere, in the car, or
+   * Where Yoru may ring somebody without the last tap being a person's: nowhere, in the car, or
    * anywhere. See [com.lin.agent.core.car.DialPolicy].
    *
    * Reading falls back to the old yes/no switch while nothing has been chosen here, so somebody
@@ -477,19 +477,19 @@ class SettingsRepository(private val context: Context) {
    * It exists because of a platform rule rather than a preference: a microphone foreground
    * service may not be started from the background at all, and none of the usual exemptions
    * cover it - but a service started by somebody tapping a notification is allowed. So the
-   * notification is how Lin can start listening in a car without the app being opened.
+   * notification is how Yoru can start listening in a car without the app being opened.
    */
   val carNotification: Flow<Boolean> = read(CAR_NOTIFICATION, false)
 
   suspend fun setCarNotification(value: Boolean) = write(CAR_NOTIFICATION, value)
 
-  /** Lin as a conversation in Android Auto: answers read out by the car, replies by voice. */
+  /** Yoru as a conversation in Android Auto: answers read out by the car, replies by voice. */
   val carChat: Flow<Boolean> = read(CAR_CHAT, false)
 
   suspend fun setCarChat(value: Boolean) = write(CAR_CHAT, value)
 
   /**
-   * The four tiles on Lin's car screen, as JSON. Empty means the ones the app starts with; see
+   * The four tiles on Yoru's car screen, as JSON. Empty means the ones the app starts with; see
    * [com.lin.agent.core.car.carShortcutsFrom].
    */
   val carShortcuts: Flow<String> = read(CAR_SHORTCUTS, "")
@@ -514,7 +514,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setWriteLikeMe(value: Boolean) = write(WRITE_LIKE_ME, value)
 
   /**
-   * The user's own Qdrant: where Lin's knowledge base lives.
+   * The user's own Qdrant: where Yoru's knowledge base lives.
    *
    * An address of their own, because the point of it is that the passages are theirs. A key
    * only when their instance wants one; plenty on a home network do not.
@@ -533,7 +533,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setQdrantCollection(value: String) = write(QDRANT_COLLECTION, value)
 
   /**
-   * Whether Lin reads its replies out when it was spoken to.
+   * Whether Yoru reads its replies out when it was spoken to.
    *
    * On by default, unlike the other switches here, and the reason is the asymmetry: being
    * answered out loud after speaking is what somebody who just spoke expects, while the cost of
@@ -545,12 +545,12 @@ class SettingsRepository(private val context: Context) {
   suspend fun setSpokenReplies(value: Boolean) = write(SPOKEN_REPLIES, value)
 
   /**
-   * Whether Lin reads finished conversations for things worth remembering.
+   * Whether Yoru reads finished conversations for things worth remembering.
    *
    * Off by default, and that is the one default on this screen chosen against convenience. The
-   * other switches decide what Lin may do; this one decides what it writes down about somebody
+   * other switches decide what Yoru may do; this one decides what it writes down about somebody
    * without being asked each time, which is a different kind of permission. Everything it
-   * writes is visible and deletable under what Lin remembers - but the first time it happens
+   * writes is visible and deletable under what Yoru remembers - but the first time it happens
    * should be because the person said yes, not because they had not read the settings.
    */
   val digestConversations: Flow<Boolean> = read(DIGEST_CONVERSATIONS, false)
@@ -601,7 +601,7 @@ class SettingsRepository(private val context: Context) {
    * a copy of what they said for them to train on, and it was. A feature somebody requested
    * should not have to be found afterwards.
    *
-   * What it means is said on its own screen rather than only here: everything said to Lin is
+   * What it means is said on its own screen rather than only here: everything said to Yoru is
    * written to this phone in readable text, and a conversation that used a tool carries
    * whatever the tool returned - which can include other people's messages and the contents of
    * documents.
@@ -618,7 +618,7 @@ class SettingsRepository(private val context: Context) {
   suspend fun setServerModelTyped(value: Boolean) = write(SERVER_MODEL_TYPED, value)
 
   /**
-   * Whether to listen for "Hey Lin" when the app is not open.
+   * Whether to listen for "Hey Yoru" when the app is not open.
    *
    * Off, and of all the defaults in this file this is the one least open to argument: it
    * holds the microphone open indefinitely. It is also the most expensive, because there is

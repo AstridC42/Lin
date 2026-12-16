@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ enum class Launch {
 }
 
 /**
- * Whether the microphone opens again once Lin has finished answering.
+ * Whether the microphone opens again once Yoru has finished answering.
  *
  * This is what makes it a conversation rather than a series of questions: ask out loud, hear
  * the answer, reply - without reaching for the phone between each one.
@@ -39,11 +39,11 @@ enum class Launch {
  * Three conditions, and each rules out a way of getting it wrong. Only when it was turned on,
  * because a microphone that reopens by itself is the thing people are right to be wary of.
  * Only when the question was spoken, so typing one question does not leave the phone
- * listening. And only when Lin actually spoke, because reopening after a silent answer would
+ * listening. And only when Yoru actually spoke, because reopening after a silent answer would
  * leave somebody talking to a phone that said nothing and is now recording them.
  *
- * The caller must also wait until the speaking has finished. A microphone opened while Lin is
- * still talking hears Lin.
+ * The caller must also wait until the speaking has finished. A microphone opened while Yoru is
+ * still talking hears Yoru.
  */
 fun shouldListenAgain(voiceChat: Boolean, asked: Asked, spoke: Boolean): Boolean =
   voiceChat && spoke && asked == Asked.SPOKEN
@@ -55,7 +55,7 @@ enum class Asked {
 }
 
 /**
- * Whether Lin starts listening the moment it opens.
+ * Whether Yoru starts listening the moment it opens.
  *
  * Only when summoned as the assistant, and only with a microphone to listen with. Opening the
  * app from the launcher and having it start recording would be a surprise of exactly the kind
@@ -65,7 +65,7 @@ enum class Asked {
 fun shouldListenOnLaunch(launch: Launch, microphoneGranted: Boolean): Boolean =
   launch == Launch.ASSIST && microphoneGranted
 
-/** When Lin reads a reply out loud. */
+/** When Yoru reads a reply out loud. */
 enum class SpeakWhen {
   /** Never. The reply is on screen; that is enough.  */
   NEVER,
@@ -83,7 +83,7 @@ enum class SpeakWhen {
   ALWAYS,
 }
 
-/** Reads the stored name, defaulting to the one that follows how Lin is being used. */
+/** Reads the stored name, defaulting to the one that follows how Yoru is being used. */
 fun speakWhenNamed(stored: String?): SpeakWhen =
   SpeakWhen.entries.firstOrNull { it.name.equals(stored?.trim(), ignoreCase = true) }
     ?: SpeakWhen.WHEN_SPOKEN_TO
@@ -162,7 +162,7 @@ private val CODE_TICKS = Regex("`+")
 /**
  * Emoji and the other pictographs, removed before anything is spoken.
  *
- * Lin is allowed an emoji in what she writes, which is why this has to exist: a speech engine
+ * Yoru is allowed an emoji in what she writes, which is why this has to exist: a speech engine
  * handed one either reads its name out - "slightly smiling face" - or stops dead on it, and
  * both are worse in a car than not having it. Stripping where it would be heard is better
  * than forbidding where it might be, because when the prompt is written nobody knows yet

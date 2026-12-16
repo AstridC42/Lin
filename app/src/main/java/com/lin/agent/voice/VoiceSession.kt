@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /**
- * Keeps a voice conversation going after Lin leaves the screen: another app on top, or the screen
+ * Keeps a voice conversation going after Yoru leaves the screen: another app on top, or the screen
  * locked.
  *
  * Android lets an app use the microphone in the background only from a foreground service that

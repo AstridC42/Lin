@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ data class ArchiveState(
  *
  * This is the one part of the app that keeps transcripts, and it does so because it was asked
  * for: the corpus is the point. Worth being plain about what that means rather than burying it -
- * everything said to Lin is written to the phone's storage in readable text, and a conversation
+ * everything said to Yoru is written to the phone's storage in readable text, and a conversation
  * that used a tool carries whatever the tool returned, which can include other people's
  * messages and the contents of documents. The screen says so, there is a switch, and nothing is
  * deleted without being asked.

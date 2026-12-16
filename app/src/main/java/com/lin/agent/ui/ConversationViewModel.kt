@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 
-/** A tool Lin used on this turn, and how it went. */
+/** A tool Yoru used on this turn, and how it went. */
 data class ToolRun(val name: String, val state: ToolState, val said: String = "")
 
 /** The three things that can be true of a tool call, all of which the screen shows. */
@@ -147,7 +147,7 @@ data class ConversationState(
    */
   val answerer: com.lin.agent.core.route.Answerer? = null,
   /**
-   * Whether Lin is reading an answer aloud right now.
+   * Whether Yoru is reading an answer aloud right now.
    *
    * Tracked so there is a way to stop her. Until this there was none: the button that says
    * Stop while an answer is being written goes back to saying Send the moment the words are
@@ -173,7 +173,7 @@ data class ConversationState(
   val showTiming: Boolean = false,
   /** The tool running right now, so a long delegation reads as busy rather than stuck. */
   /**
-   * What Lin did on this turn, in order, with what became of each.
+   * What Yoru did on this turn, in order, with what became of each.
    *
    * One list rather than a name for the running one and a list of the failed ones. The screen
    * shows all three states - running, done, could not - and two fields that each knew half of
@@ -194,7 +194,7 @@ data class ConversationState(
    *
    * Shown to the user, not only fed back to the model. A failed tool used to be invisible: the
    * message went into the conversation the model sees, and a 2B model handed "that did not
-   * work" will still often say it did - which is how Lin reported remembering a name it had
+   * work" will still often say it did - which is how Yoru reported remembering a name it had
    * not saved. The model's account of what it did is not evidence that it did it.
    */
   /** Pictures a tool found, shown directly rather than described by a model that cannot see. */
@@ -413,7 +413,7 @@ constructor(
   fun detach(item: Attachment) = _state.update { it.copy(attached = it.attached - item) }
 
   /** A picture made inside the app - a cut-out - joining the next message. */
-  /** Lin asking for the cut-out editor on a photo; the screen opens it. */
+  /** Yoru asking for the cut-out editor on a photo; the screen opens it. */
   val cutOutRequests = photoDesk.cutOut
 
   fun attachPicture(item: Attachment.Picture) = _state.update { it.copy(attached = it.attached + item, error = "") }
@@ -503,7 +503,7 @@ constructor(
   /**
    * Acts on a summon, exactly once.
    *
-   * Summoned as the assistant means somebody held the power button, or said "Hey Lin", and
+   * Summoned as the assistant means somebody held the power button, or said "Hey Yoru", and
    * there is no keyboard in either - so the microphone opens. Said words arrive already spoken
    * and are simply asked: making somebody repeat the question they just asked is slower than
    * not having a wake word at all. Opened from the launcher, neither happens.
@@ -554,7 +554,7 @@ constructor(
    * also ran when the app was opened to change a setting, glance at a past conversation or
    * check a routine, which is most of the times an app is opened. Several gigabytes of
    * weights being read on every open is felt across the whole phone, and that is what it felt
-   * like: Lin made the device slow the moment it appeared.
+   * like: Yoru made the device slow the moment it appeared.
    *
    * So it is tied to intent instead of to the app existing. Tapping the composer or the
    * microphone is the first unambiguous sign that a question is coming, and both happen
@@ -786,7 +786,7 @@ constructor(
     }
   }
 
-  /** Stops Lin mid-sentence. The one thing a person needs while being read a long answer. */
+  /** Stops Yoru mid-sentence. The one thing a person needs while being read a long answer. */
   fun stopSpeaking() {
     speaker.stop()
     _state.update { it.copy(speaking = false) }
@@ -1001,7 +1001,7 @@ constructor(
                   shouldListenAgain(settings.voiceChat.first(), asked, spoke = speaking)
                 if (speaking) {
                   // The microphone reopens from the engine's own "finished" callback rather
-                  // than after a guessed delay: opened a moment too early it hears Lin, and a
+                  // than after a guessed delay: opened a moment too early it hears Yoru, and a
                   // delay long enough to be safe is long enough to feel broken.
                   _state.update { it.copy(speaking = true) }
                   speaker.say(
@@ -1223,7 +1223,7 @@ constructor(
 
   fun dismissError() = _state.update { it.copy(error = "") }
 
-  /** One place Lin can answer from, for the switcher on the header chip. */
+  /** One place Yoru can answer from, for the switcher on the header chip. */
   data class AnswerChoice(val onServer: Boolean, val title: String, val detail: String, val available: Boolean, val selected: Boolean)
 
   /** Where answers can come from now, and which is in use. Read fresh each time the switcher opens. */
@@ -1342,15 +1342,15 @@ constructor(
    * it. The date changes once a day, which costs one rebuild.
    */
   /**
-   * The system prompt for this turn: the date, who the user is, and what Lin can do.
+   * The system prompt for this turn: the date, who the user is, and what Yoru can do.
    *
    * All three parts are built rather than written down. The capability half used to be a
    * constant listing every tool and how to treat it, and by the time it was replaced it
-   * still said Lin could not change Wi-Fi - which Shizuku had made untrue - and said nothing
+   * still said Yoru could not change Wi-Fi - which Shizuku had made untrue - and said nothing
    * about the six tools added after it was written. A prompt assembled from the tools
    * actually on offer cannot drift from them. See [capabilityPrompt].
    *
-   * The personal half is whatever the user answered in the quiz, or the answers Lin ships
+   * The personal half is whatever the user answered in the quiz, or the answers Yoru ships
    * with when they have not taken it - see [DEFAULT_PERSONA]. It is never empty, because an
    * assistant that has to be told who it is talking to in every conversation is one nobody
    * finishes setting up.
@@ -1361,7 +1361,7 @@ constructor(
         personaOrDefault(personaFrom(runCatching { settings.persona.first() }.getOrNull()))
       )
     // Examples of how the user writes, when they asked for drafts to sound like them. Built
-    // from their own past messages to Lin, because nobody can describe their own style and a
+    // from their own past messages to Yoru, because nobody can describe their own style and a
     // few real sentences do more than a paragraph about tone. Worked out once per
     // conversation with everything else - see [reachNow] - so it cannot change the prompt
     // mid-chat and throw the model's context away.

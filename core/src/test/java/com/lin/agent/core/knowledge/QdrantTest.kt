@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,7 +64,7 @@ class QdrantTest {
   }
 
   @Test
-  fun `a collection is made for this phone's embedder, measured the way Lin measures elsewhere`() {
+  fun `a collection is made for this phone's embedder, measured the way Yoru measures elsewhere`() {
     val body = JSONObject(Qdrant.createBody(768))
     assertEquals(768, body.getJSONObject("vectors").getInt("size"))
     assertEquals("Cosine", body.getJSONObject("vectors").getString("distance"))

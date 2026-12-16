@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,7 +49,7 @@ import kotlinx.coroutines.flow.first
  * playing a moment later and reports that, rather than reporting the intent it sent. "I played
  * Stan" when the app opened on a search page is exactly the kind of claim this project treats
  * as a bug. That check needs notification access, so without it the answer says what was asked
- * for and that Lin cannot see whether it worked.
+ * for and that Yoru cannot see whether it worked.
  */
 class PlayMusicTool(
   private val context: Context,
@@ -92,13 +92,13 @@ class PlayMusicTool(
     val chosen = settings.musicApp.first()
     if (chosen.isBlank()) {
       return ToolResult.Failed(
-        "No music app has been chosen yet. Tell the user to pick one in Lin's settings, under " +
-          "Music - Lin will not guess which service to open."
+        "No music app has been chosen yet. Tell the user to pick one in Yoru's settings, under " +
+          "Music - Yoru will not guess which service to open."
       )
     }
     if (!isInstalled(chosen)) {
       return ToolResult.Failed(
-        "The music app Lin was told to use is not installed any more. Tell the user to choose " +
+        "The music app Yoru was told to use is not installed any more. Tell the user to choose " +
           "another one in settings."
       )
     }
@@ -134,7 +134,7 @@ class PlayMusicTool(
 
     val controllers = activeControllers(context)
       ?: return ToolResult.Ok(
-        "$app was asked to play ${request.query}. Lin cannot see whether it started - that " +
+        "$app was asked to play ${request.query}. Yoru cannot see whether it started - that " +
           "needs notification access, which the user turns on in settings. Say what was asked " +
           "for, not that it is playing."
       )

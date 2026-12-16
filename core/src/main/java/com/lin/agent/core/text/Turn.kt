@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package com.lin.agent.core.text
 
 import java.util.Locale
 
-/** One thing Lin did on a turn, as far as the screen's summary of it is concerned. */
+/** One thing Yoru did on a turn, as far as the screen's summary of it is concerned. */
 data class Step(val tool: String, val running: Boolean = false, val failed: Boolean = false)
 
 /**
@@ -45,7 +45,7 @@ fun stepVerb(tool: String, running: Boolean): String {
  * The whole turn's work in one line: "Searched the web · Read a page ×2 · 1 could not".
  *
  * One line, collapsed, before the answer - where every polished assistant puts it - because
- * the work is how the answer was reached, not the answer. Lin used to give every tool its own
+ * the work is how the answer was reached, not the answer. Yoru used to give every tool its own
  * full-width card after the answer, and a search that read four pages pushed the reply off
  * the screen beneath a column of plumbing.
  *
@@ -121,7 +121,7 @@ data class Sourced(val body: String, val sources: List<String>)
 /**
  * The answer's "Sources:" list, lifted out so the screen can show it as chips.
  *
- * Lin is told to end a web answer with that list, and it does - as a block of long addresses
+ * Yoru is told to end a web answer with that list, and it does - as a block of long addresses
  * that reads like a bibliography at the bottom of a chat message. Every assistant that cites
  * well shows sources as small labelled chips instead. So the list is found, taken off the
  * body, and handed back as addresses. Only a trailing list counts: "sources" in the middle of

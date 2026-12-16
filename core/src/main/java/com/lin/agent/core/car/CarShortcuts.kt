@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,14 +20,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The four things Lin can be asked in a car without speaking.
+ * The four things Yoru can be asked in a car without speaking.
  *
  * A car screen is read in the half second somebody is not looking at the road, so it holds one
  * microphone and four tiles and nothing else. Four is not a round number picked for looks: a
  * grid of five large touch targets is what fits a head unit at arm's length, and the fifth is
  * the microphone, which is always there.
  *
- * Each shortcut is a sentence Lin is asked, and a short label for the tile. The sentence is
+ * Each shortcut is a sentence Yoru is asked, and a short label for the tile. The sentence is
  * what makes this safe to build on: a tile does not call a special car-only code path that
  * could work when the real one does not - it asks exactly what a person would have said.
  */
@@ -48,7 +48,7 @@ private const val LABEL_LIMIT = 24
 private const val SAY_LIMIT = 200
 
 /**
- * One tile: the word on it, and what Lin is asked when it is pressed.
+ * One tile: the word on it, and what Yoru is asked when it is pressed.
  *
  * A shortcut with a blank [say] is an empty slot. It is kept rather than dropped so that the
  * four slots keep their positions while being edited - clearing the second one must not slide

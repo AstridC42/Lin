@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  * said it is standing still - see [Parked] - and never while moving.
  *
  * Nothing here types. A head unit has no keyboard, so a tile is set from a fixed list of things
- * Lin can be asked, or cleared. Writing your own words is the phone's job, where there is a
+ * Yoru can be asked, or cleared. Writing your own words is the phone's job, where there is a
  * keyboard and somebody is not behind a wheel.
  */
 class CarEditScreen(carContext: CarContext) : Screen(carContext) {
@@ -92,7 +92,7 @@ class CarEditScreen(carContext: CarContext) : Screen(carContext) {
   }
 }
 
-/** What one tile asks: a list of sentences Lin understands, and the way to empty the tile. */
+/** What one tile asks: a list of sentences Yoru understands, and the way to empty the tile. */
 class CarPickScreen(
   carContext: CarContext,
   private val slot: Int,
@@ -107,7 +107,7 @@ class CarPickScreen(
           .setTitle(suggestion)
           .setOnClickListener {
             // The label is the first couple of words, which is all a tile has room for; the
-            // whole sentence is what Lin is asked.
+            // whole sentence is what Yoru is asked.
             onPick(slot, CarShortcut(label = tileLabel(suggestion), say = suggestion))
             screenManager.pop()
           }

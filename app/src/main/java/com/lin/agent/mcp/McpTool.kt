@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The Lin Authors
+ * Copyright 2026 The Yoru Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ import com.lin.agent.core.mcp.askFirst
 import com.lin.agent.engine.mcp.qualifiedName
 
 /**
- * A tool on somebody else's server, offered to the model as one of Lin's.
+ * A tool on somebody else's server, offered to the model as one of Yoru's.
  *
  * Three things are worth noticing about how little this does.
  *
@@ -39,10 +39,10 @@ import com.lin.agent.engine.mcp.qualifiedName
  * offering `search` is the collision the specification itself gives as the example. Without a
  * prefix the second one loaded would simply disappear.
  *
- * **Anything that reaches another person waits.** Lin's own tools stage: a message is drafted
+ * **Anything that reaches another person waits.** Yoru's own tools stage: a message is drafted
  * and waits for Send, a call opens the dialer. A tool that arrived at runtime from somebody
  * else's server was not written here and cannot be made to follow that rule from the inside,
- * so [com.lin.agent.core.mcp.askFirst] applies it from the outside, on the only thing Lin
+ * so [com.lin.agent.core.mcp.askFirst] applies it from the outside, on the only thing Yoru
  * reliably knows - the name. A tool it picks out is put on screen with its arguments in full
  * and does not run until the person taps Send. See [runNow] for the other half.
  *
@@ -64,7 +64,7 @@ class McpTool(
   override val description =
     remote.description.ifBlank { "A tool on the $serverName server." }.let { said ->
       // Said in the description rather than left for the user to work out from the prefix:
-      // the model is choosing between this and Lin's own tools, and "this one goes over the
+      // the model is choosing between this and Yoru's own tools, and "this one goes over the
       // network to a server you added" is the difference that matters.
       if (said.endsWith(".")) "$said From $serverName." else "$said. From $serverName."
     }
@@ -72,7 +72,7 @@ class McpTool(
   /**
    * Empty, and unused.
    *
-   * Lin's own tools describe their arguments as a list and the schema is generated from it.
+   * Yoru's own tools describe their arguments as a list and the schema is generated from it.
    * This one has a schema already, so the list has nothing to say - see [parametersSchema].
    */
   override val parameters = emptyList<ToolParameter>()
@@ -98,7 +98,7 @@ class McpTool(
   /**
    * Stages the call if it has a consequence, and otherwise makes it.
    *
-   * The model is told plainly that nothing has happened yet, in the same words Lin's own
+   * The model is told plainly that nothing has happened yet, in the same words Yoru's own
    * staged tools use, because a model that believes the mail went out will say so.
    */
   override suspend fun run(arguments: Map<String, Any?>): ToolResult {
@@ -125,7 +125,7 @@ class McpTool(
   /** The call itself, once the person has agreed to it - or straight away, if it is harmless. */
   suspend fun runNow(arguments: Map<String, Any?>): ToolResult =
     try {
-      // The server's own name for it, not the prefixed one Lin shows the model.
+      // The server's own name for it, not the prefixed one Yoru shows the model.
       val outcome = client.call(remote.name, arguments)
       if (outcome.failed) ToolResult.Failed(outcome.text) else ToolResult.Ok(outcome.text)
     } catch (stopped: kotlinx.coroutines.CancellationException) {
