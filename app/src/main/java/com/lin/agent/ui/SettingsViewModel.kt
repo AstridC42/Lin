@@ -716,6 +716,23 @@ constructor(
     }
   }
 
+  /**
+   * Changes a server that is already there.
+   *
+   * The old entry goes only when the address itself changed, because the address is what
+   * identifies a server here: saving over the same one is an edit, and saving under a new one
+   * would otherwise leave the original behind as a duplicate nobody asked for.
+   */
+  fun editMcpServer(wasUrl: String, name: String, url: String, header: String) {
+    val trimmed = url.trim()
+    if (trimmed.isEmpty()) return
+    viewModelScope.launch {
+      if (wasUrl.isNotBlank() && wasUrl != trimmed) mcp.remove(wasUrl)
+      mcp.add(McpServer(name = name.trim().ifEmpty { hostOf(trimmed) }, url = trimmed, header = header.trim()))
+      reload()
+    }
+  }
+
   fun removeMcpServer(url: String) {
     viewModelScope.launch {
       mcp.remove(url)

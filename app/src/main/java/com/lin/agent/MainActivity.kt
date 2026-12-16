@@ -199,12 +199,14 @@ class MainActivity : ComponentActivity() {
               onOpenDocuments = { screen = DOCUMENTS },
               onOpenTraining = { screen = TRAINING },
               onOpenBackup = { screen = BACKUP },
+              onOpenMcp = { screen = MCP },
             )
           // Back goes to settings, not the conversation: that is where it was opened from, and
           // landing somewhere else after deleting something reads as the app losing its place.
           MEMORY -> MemoryScreen(onBack = { screen = SETTINGS })
           TRAINING -> TrainingScreen(onBack = { screen = SETTINGS })
           BACKUP -> BackupScreen(onBack = { screen = SETTINGS })
+          MCP -> com.lin.agent.ui.McpScreen(onBack = { screen = SETTINGS })
           DOCUMENTS ->
             DocumentsScreen(
               // A share has no settings screen behind it, so back goes where the user would
@@ -284,6 +286,7 @@ private const val DOCUMENTS = "documents"
 private const val TRAINING = "training"
 private const val BACKUP = "backup"
 private const val SETUP = "setup"
+private const val MCP = "mcp"
 
 /** Reading one setting from an activity, without making the activity a view model's owner. */
 @dagger.hilt.EntryPoint

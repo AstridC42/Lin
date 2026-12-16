@@ -43,6 +43,14 @@ data class ServerStatus(
   val toolCount: Int = 0,
   val trouble: String = "",
   val checking: Boolean = false,
+  /**
+   * Whether this address turned out to be an MCP portal that had to be opened first.
+   *
+   * Worth saying on the screen. A portal is the one case where the tools somebody sees are not
+   * simply what the server offers - they are what the portal was persuaded to pass through -
+   * and when that goes wrong the symptom is a server with three tools and no explanation.
+   */
+  val throughPortal: Boolean = false,
 )
 
 /**
@@ -95,11 +103,17 @@ constructor(
 
     for (server in configured) {
       val client = clients.getOrPut(server.url) { McpClient(server) }
-      val outcome = runCatching { client.tools() }.mapCatching { listed -> opened(client, listed) }
+      var portal = false
+      val outcome =
+        runCatching { client.tools() }
+          .mapCatching { listed ->
+            portal = onlyPortalTools(listed.map { it.name })
+            opened(client, listed)
+          }
       outcome
         .onSuccess { remote ->
           remote.forEach { collected.add(McpTool(server.name, it, client, confirmations)) }
-          reported.add(ServerStatus(server, toolCount = remote.size))
+          reported.add(ServerStatus(server, toolCount = remote.size, throughPortal = portal))
         }
         .onFailure { failure ->
           Log.w(TAG, "${server.url} would not list its tools", failure)
