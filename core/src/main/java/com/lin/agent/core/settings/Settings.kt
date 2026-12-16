@@ -546,6 +546,41 @@ class SettingsRepository(private val context: Context) {
   suspend fun setQdrantCollection(value: String) = write(QDRANT_COLLECTION, value)
 
   /**
+   * The user's own Immich: their whole photo library, which is not on the phone.
+   *
+   * An address and a key they make in Immich itself. Both are needed - Immich, unlike Qdrant,
+   * refuses an anonymous request even on a home network, which is the right default for
+   * somebody's photographs.
+   */
+  val immichUrl: Flow<String> = read(IMMICH_URL, "")
+
+  suspend fun setImmichUrl(value: String) = write(IMMICH_URL, value)
+
+  val immichKey: Flow<String> = read(IMMICH_KEY, "")
+
+  suspend fun setImmichKey(value: String) = write(IMMICH_KEY, value)
+
+  /**
+   * The user's own Nextcloud: their files and their notes.
+   *
+   * The password here is never theirs. It is an app password this device was granted through
+   * Nextcloud's login flow, which they can revoke from the web, and it is stored for the same
+   * reason the server address is: there is nobody else to ask for it at three in the morning
+   * when a reminder needs a file. See [com.lin.agent.core.apps.Nextcloud].
+   */
+  val nextcloudUrl: Flow<String> = read(NEXTCLOUD_URL, "")
+
+  suspend fun setNextcloudUrl(value: String) = write(NEXTCLOUD_URL, value)
+
+  val nextcloudUser: Flow<String> = read(NEXTCLOUD_USER, "")
+
+  suspend fun setNextcloudUser(value: String) = write(NEXTCLOUD_USER, value)
+
+  val nextcloudPassword: Flow<String> = read(NEXTCLOUD_PASSWORD, "")
+
+  suspend fun setNextcloudPassword(value: String) = write(NEXTCLOUD_PASSWORD, value)
+
+  /**
    * Whether Yoru reads its replies out when it was spoken to.
    *
    * On by default, unlike the other switches here, and the reason is the asymmetry: being
@@ -804,6 +839,11 @@ class SettingsRepository(private val context: Context) {
     val QDRANT_URL = stringPreferencesKey("qdrant_url")
     val QDRANT_KEY = stringPreferencesKey("qdrant_key")
     val QDRANT_COLLECTION = stringPreferencesKey("qdrant_collection")
+    val IMMICH_URL = stringPreferencesKey("immich_url")
+    val IMMICH_KEY = stringPreferencesKey("immich_key")
+    val NEXTCLOUD_URL = stringPreferencesKey("nextcloud_url")
+    val NEXTCLOUD_USER = stringPreferencesKey("nextcloud_user")
+    val NEXTCLOUD_PASSWORD = stringPreferencesKey("nextcloud_password")
     val SPOKEN_REPLIES = booleanPreferencesKey("spoken_replies")
     val DIGEST_CONVERSATIONS = booleanPreferencesKey("digest_conversations")
     val REASONING = stringPreferencesKey("reasoning")

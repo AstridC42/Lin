@@ -171,6 +171,18 @@ data class SettingsState(
   val qdrantCollection: String = "",
   /** How many passages are in it, once it has been asked. Empty until then. */
   val knowledgeCount: String = "",
+  /** The user's own Immich: their whole photo library. */
+  val immichUrl: String = "",
+  val immichKey: String = "",
+  /** What the library said when it was asked. Empty until then. */
+  val immichState: String = "",
+  /** The user's own Nextcloud, and who this phone is signed in to it as. */
+  val nextcloudUrl: String = "",
+  val nextcloudUser: String = "",
+  /** What the cloud said, or where the sign-in has got to. Empty until something is happening. */
+  val nextcloudState: String = "",
+  /** True while the browser is open and the app is waiting to be granted an app password. */
+  val nextcloudSigningIn: Boolean = false,
   val cloudflareAccount: String = "",
   val cloudflareToken: String = "",
   val kitesurfTrial: String = "",
@@ -256,6 +268,8 @@ constructor(
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
   private val qdrant: com.lin.agent.web.QdrantClient,
   private val bankCopier: com.lin.agent.mcp.BankCopier,
+  private val immich: com.lin.agent.web.ImmichClient,
+  private val cloud: com.lin.agent.web.NextcloudClient,
 ) : ViewModel() {
 
   private val _state = MutableStateFlow(SettingsState())
@@ -302,6 +316,10 @@ constructor(
           layout = settings.layout.first(),
           showTiming = settings.showTiming.first(),
           writeLikeMe = settings.writeLikeMe.first(),
+          immichUrl = settings.immichUrl.first(),
+          immichKey = settings.immichKey.first(),
+          nextcloudUrl = settings.nextcloudUrl.first(),
+          nextcloudUser = settings.nextcloudUser.first(),
           qdrantUrl = settings.qdrantUrl.first(),
           qdrantKey = settings.qdrantKey.first(),
           qdrantCollection = settings.qdrantCollection.first(),
@@ -859,6 +877,128 @@ constructor(
     val all = com.lin.agent.core.car.withCarShortcut(_state.value.carShortcuts, slot, shortcut)
     _state.update { it.copy(carShortcuts = all) }
     viewModelScope.launch { settings.setCarShortcuts(com.lin.agent.core.car.carShortcutsToStore(all)) }
+  }
+
+  fun setImmichUrl(value: String) {
+    _state.update { it.copy(immichUrl = value, immichState = "") }
+    viewModelScope.launch { settings.setImmichUrl(value) }
+  }
+
+  fun setImmichKey(value: String) {
+    _state.update { it.copy(immichKey = value, immichState = "") }
+    viewModelScope.launch { settings.setImmichKey(value) }
+  }
+
+  /**
+   * Asks the photo library whether it is there, which is the only honest way to say so.
+   *
+   * It asks for the albums rather than only pinging: the ping needs no key, so a phone with the
+   * address right and the key wrong would be told everything was fine and then fail on the
+   * first question somebody asked.
+   */
+  fun checkPhotoLibrary() {
+    _state.update { it.copy(immichState = appContext.getString(R.string.settings_connection_checking)) }
+    viewModelScope.launch {
+      val said =
+        when (val checked = immich.check()) {
+          com.lin.agent.web.ImmichClient.Result.NotSet ->
+            appContext.getString(R.string.settings_immich_not_set)
+          is com.lin.agent.web.ImmichClient.Result.Failed -> checked.why
+          is com.lin.agent.web.ImmichClient.Result.Ok -> checked.value
+        }
+      _state.update { it.copy(immichState = said) }
+    }
+  }
+
+  fun setNextcloudUrl(value: String) {
+    _state.update { it.copy(nextcloudUrl = value, nextcloudState = "") }
+    viewModelScope.launch { settings.setNextcloudUrl(value) }
+  }
+
+  /**
+   * Signs in to Nextcloud the way Nextcloud's own clients do, and waits.
+   *
+   * The browser does the signing in - two-factor, a hardware key, somebody's company
+   * single sign-on, all of it - and this polls until the server hands over an app password for
+   * this phone alone. Nothing here ever sees the real password.
+   *
+   * The polling is bounded by the token's own twenty minutes and stops the moment the screen
+   * goes away, because [viewModelScope] takes it with it. A browser that was opened and never
+   * finished with costs one request a second to a server on the user's own network, and then
+   * stops on its own.
+   */
+  fun signInToCloud(open: (String) -> Unit) {
+    val url = _state.value.nextcloudUrl
+    _state.update { it.copy(nextcloudState = appContext.getString(R.string.settings_cloud_starting)) }
+    viewModelScope.launch {
+      val login =
+        when (val started = cloud.startLogin(url)) {
+          com.lin.agent.web.NextcloudClient.Result.NotSet ->
+            return@launch _state.update { it.copy(nextcloudState = appContext.getString(R.string.settings_cloud_address_first)) }
+          is com.lin.agent.web.NextcloudClient.Result.Failed ->
+            return@launch _state.update { it.copy(nextcloudState = started.why) }
+          is com.lin.agent.web.NextcloudClient.Result.Ok -> started.value
+        }
+      open(login.page)
+      _state.update {
+        it.copy(nextcloudSigningIn = true, nextcloudState = appContext.getString(R.string.settings_cloud_waiting))
+      }
+      val until = System.currentTimeMillis() + 20 * 60 * 1000
+      while (System.currentTimeMillis() < until) {
+        kotlinx.coroutines.delay(2_000)
+        when (val polled = cloud.poll(login)) {
+          com.lin.agent.web.NextcloudClient.Polled.Waiting -> Unit
+          is com.lin.agent.web.NextcloudClient.Polled.Failed -> {
+            _state.update { it.copy(nextcloudSigningIn = false, nextcloudState = polled.why) }
+            return@launch
+          }
+          is com.lin.agent.web.NextcloudClient.Polled.Signed -> {
+            settings.setNextcloudUrl(polled.account.server)
+            settings.setNextcloudUser(polled.account.user)
+            settings.setNextcloudPassword(polled.account.password)
+            _state.update {
+              it.copy(
+                nextcloudSigningIn = false,
+                nextcloudUrl = polled.account.server,
+                nextcloudUser = polled.account.user,
+                nextcloudState =
+                  appContext.getString(R.string.settings_cloud_signed_in, polled.account.user),
+              )
+            }
+            return@launch
+          }
+        }
+      }
+      _state.update { it.copy(nextcloudSigningIn = false, nextcloudState = appContext.getString(R.string.settings_cloud_gave_up)) }
+    }
+  }
+
+  /** When there is no browser on the phone to sign in with, which is rare but not impossible. */
+  fun cloudCouldNotOpen() {
+    _state.update {
+      it.copy(nextcloudSigningIn = false, nextcloudState = appContext.getString(R.string.settings_cloud_no_browser))
+    }
+  }
+
+  /** Hands this phone's app password back and forgets it. The user's own password is untouched. */
+  fun signOutOfCloud() {
+    viewModelScope.launch {
+      cloud.signOut()
+      _state.update { it.copy(nextcloudUser = "", nextcloudState = "", nextcloudSigningIn = false) }
+    }
+  }
+
+  fun checkCloud() {
+    _state.update { it.copy(nextcloudState = appContext.getString(R.string.settings_connection_checking)) }
+    viewModelScope.launch {
+      val said =
+        when (val checked = cloud.check()) {
+          com.lin.agent.web.NextcloudClient.Result.NotSet -> appContext.getString(R.string.settings_cloud_not_set)
+          is com.lin.agent.web.NextcloudClient.Result.Failed -> checked.why
+          is com.lin.agent.web.NextcloudClient.Result.Ok -> checked.value
+        }
+      _state.update { it.copy(nextcloudState = said) }
+    }
   }
 
   fun setQdrantUrl(value: String) {

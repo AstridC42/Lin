@@ -79,6 +79,10 @@ a company's cloud unless you point it there.
   later. Pages are fetched by Firecrawl (yours or the hosted one); every passage is turned into
   a vector on the phone, so the text itself only ever reaches your Qdrant.
 - Long-term memory: remembers facts you tell it, and can learn from finished conversations.
+- **Your own apps:** search your whole Immich photo library by what is in the picture, and
+  find, read and write files and notes in your Nextcloud. Signing in to Nextcloud happens in
+  your browser and gives this phone its own revocable app password. See
+  [docs/CONNECTIONS.md](docs/CONNECTIONS.md) for what else can be connected and what each needs.
 - A short "about you" quiz sets tone, length, units and more.
 
 **Everywhere**
@@ -146,7 +150,7 @@ Both are signed with the same key, so one installs over the other without losing
 ## Build from source
 
 ```bash
-git clone https://github.com/AstridC42/Yoru.git
+git clone https://github.com/AstridC42/Lin.git
 cd Yoru
 ./gradlew :app:assembleDebug
 ```

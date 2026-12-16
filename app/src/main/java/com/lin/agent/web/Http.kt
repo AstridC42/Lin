@@ -66,3 +66,49 @@ internal suspend fun request(
       }
       .getOrElse { Reply(0, it.message ?: it::class.java.simpleName) }
   }
+
+/**
+ * The same request, answered as bytes: a picture rather than a document.
+ *
+ * Separate from [request] rather than a flag on it, because the two have different failure
+ * modes worth keeping apart - a caller fetching a thumbnail has nothing to say about a 404
+ * except to carry on without the picture, and null says that where a Reply with an empty body
+ * would read as an empty image.
+ *
+ * Capped, so one enormous file cannot take the phone's memory with it.
+ */
+internal suspend fun bytes(
+  url: String,
+  headers: Map<String, String>,
+  most: Int = 4 * 1024 * 1024,
+  connectMs: Int = 10_000,
+  readMs: Int = 60_000,
+): ByteArray? =
+  withContext(Dispatchers.IO) {
+    runCatching {
+        val connection =
+          (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = connectMs
+            readTimeout = readMs
+            headers.forEach { (name, value) -> setRequestProperty(name, value) }
+          }
+        try {
+          if (connection.responseCode !in 200..299) return@runCatching null
+          connection.inputStream.use { stream ->
+            val buffer = java.io.ByteArrayOutputStream()
+            val chunk = ByteArray(16 * 1024)
+            while (true) {
+              val read = stream.read(chunk)
+              if (read <= 0) break
+              buffer.write(chunk, 0, read)
+              if (buffer.size() > most) return@runCatching null
+            }
+            buffer.toByteArray()
+          }
+        } finally {
+          connection.disconnect()
+        }
+      }
+      .getOrNull()
+  }
