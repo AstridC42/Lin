@@ -1121,7 +1121,7 @@ private fun Said(message: Message, actions: AnswerActions? = null, plate: Boolea
         // a sixth of a phone's width on every line.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           Image(
-            painterResource(R.drawable.lin_logo),
+            painterResource(R.drawable.yoru_logo),
             contentDescription = null,
             modifier = Modifier.padding(top = 2.dp).size(22.dp),
           )
@@ -1718,7 +1718,7 @@ private fun HistoryList(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
       ) {
-        Image(painterResource(R.drawable.lin_logo), contentDescription = null, modifier = Modifier.size(28.dp))
+        Image(painterResource(R.drawable.yoru_logo), contentDescription = null, modifier = Modifier.size(28.dp))
         Text(
           stringResource(R.string.app_name),
           style = MaterialTheme.typography.titleLarge,
@@ -1997,7 +1997,7 @@ private fun Working(preparing: Preparing = Preparing.NONE, loadingModel: String 
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     modifier = Modifier.semantics { contentDescription = said }.padding(vertical = 4.dp),
   ) {
-    Image(painterResource(R.drawable.lin_logo), contentDescription = null, modifier = Modifier.size(22.dp))
+    Image(painterResource(R.drawable.yoru_logo), contentDescription = null, modifier = Modifier.size(22.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
       repeat(3) { index ->
         val distance = kotlin.math.abs(phase - index).let { minOf(it, 3f - it) }

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Yoru Authors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  Yoru's name written in Sherman's Circular Gallifreyan, as the launcher icon's foreground, on the watch.
+  Loren Sherman's alphabet is fan-made and, in his own words, free for anyone to use; Doctor
+  Who and the idea of a circular Gallifreyan language are the BBC's. shermansplanet.com.
+
+  It says YORU. That is the point of writing it rather than drawing circles that look the part:
+  anyone who reads the script can read the icon. From the bottom, counter-clockwise:
+
+    Y  a circle the word circle runs straight through, carrying two dots.
+    O  a vowel on its own: a small circle on the inside of the word circle, touching it.
+       (A vowel may instead be attached to the consonant before it. Detached is used here,
+       as the alphabet allows, because attached puts a second circle inside a letter that is
+       already carrying dots, which is a smudge at the size a launcher icon is looked at.)
+    R  not a circle at all: the word circle itself swoops inward, and the three dots sit in
+       the scoop. R is one of the six letters drawn this way.
+    U  a small circle on the word circle whose line points away from the centre. That
+       direction is the whole difference between U and I, so it is not decoration.
+
+  The two consonants are from different rows of the alphabet and so meet the word circle in
+  different ways - Y straddles it, R replaces a stretch of it - which is what the shapes mean,
+  so the geometry is computed rather than eyeballed. Everything sits inside the adaptive icon's
+  72dp safe zone, the furthest point being Y's outer edge at 35.1 of the 36 available: a mask
+  that clipped a line or a dot would spell a different letter.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <!--
+    The word circle, which runs all the way round except at the top, where it swoops inward:
+    that scoop is the letter R. One stroke, because that is how the script is written.
+  -->
+  <path android:pathData="M66,33.22 A24,24 0 1,1 42,33.22 A12,12 0 0,0 66,33.22"
+      android:strokeColor="#FFE8B04A" android:strokeWidth="4.2" />
+
+  <!-- Y, at the bottom, where a word begins: a circle the word circle passes through. -->
+  <path android:pathData="M45,78 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+      android:strokeColor="#FFE8B04A" android:strokeWidth="4.2" />
+  <!-- Y carries two dots; R carries three. Both sets follow their letter's own curve. -->
+  <path android:pathData="M56.48,80.3 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M54.07,82.32 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z"
+      android:fillColor="#FFE8B04A" />
+  <path android:pathData="M57.09,39.77 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M53.89,41.1 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M50.43,40.95 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z"
+      android:fillColor="#FFE8B04A" />
+
+  <!-- O: a vowel inside the word circle, touching it. -->
+  <path android:pathData="M71.6,54 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z"
+      android:strokeColor="#FFE8B04A" android:strokeWidth="3.6" />
+
+  <!-- U: on the word circle, with its line pointing out, as the vowel U must. -->
+  <path android:pathData="M26.8,54 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z"
+      android:strokeColor="#FFE8B04A" android:strokeWidth="3.6" />
+  <path android:pathData="M26.8,54 L20.5,54"
+      android:strokeColor="#FFE8B04A" android:strokeWidth="3.6" android:strokeLineCap="round" />
+</vector>

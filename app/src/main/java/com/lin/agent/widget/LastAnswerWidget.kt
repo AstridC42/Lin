@@ -89,7 +89,7 @@ class LastAnswerWidget : GlanceAppWidget() {
           .clickable(actionStartActivity(WidgetActions.open(context))),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-        Image(ImageProvider(R.drawable.lin_logo), contentDescription = null, modifier = GlanceModifier.size(22.dp))
+        Image(ImageProvider(R.drawable.yoru_logo), contentDescription = null, modifier = GlanceModifier.size(22.dp))
         Text(
           context.getString(R.string.app_name),
           style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),

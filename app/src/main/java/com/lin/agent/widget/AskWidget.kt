@@ -102,7 +102,7 @@ class AskWidget : GlanceAppWidget() {
             .padding(start = 12.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Image(ImageProvider(R.drawable.lin_logo), contentDescription = null, modifier = GlanceModifier.size(28.dp))
+        Image(ImageProvider(R.drawable.yoru_logo), contentDescription = null, modifier = GlanceModifier.size(28.dp))
         Text(
           context.getString(R.string.widget_ask),
           style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 16.sp),
