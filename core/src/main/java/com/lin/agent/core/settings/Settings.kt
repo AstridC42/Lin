@@ -376,6 +376,19 @@ class SettingsRepository(private val context: Context) {
   suspend fun setPersona(value: String) = write(PERSONA, value)
 
   /**
+   * Which memories have been copied into which Hindsight bank, as JSON. See
+   * [com.lin.agent.core.memory.copiedFrom].
+   *
+   * Kept so that copying is something somebody can do twice. A bank gains memories after the
+   * first copy - Yoru keeps remembering - and the obvious way to catch it up is to press the
+   * button again, which without this would send everything a second time and leave the bank
+   * holding two of each.
+   */
+  val memoriesCopied: Flow<String> = read(MEMORIES_COPIED, "")
+
+  suspend fun setMemoriesCopied(value: String) = write(MEMORIES_COPIED, value)
+
+  /**
    * Things Yoru does on a schedule without being asked, as JSON. See
    * [com.lin.agent.core.standing.tasksFrom].
    */
@@ -764,6 +777,7 @@ class SettingsRepository(private val context: Context) {
     val KOKORO_SPEAKER = stringPreferencesKey("kokoro_speaker")
     val QUICK_ACTIONS_MODEL = booleanPreferencesKey("quick_actions_model")
     val PERSONA = stringPreferencesKey("persona")
+    val MEMORIES_COPIED = stringPreferencesKey("memories_copied")
     val STANDING_TASKS = stringPreferencesKey("standing_tasks")
     val REMINDERS = stringPreferencesKey("reminders")
     val LAST_DIGEST = stringPreferencesKey("last_digest")
