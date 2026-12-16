@@ -527,6 +527,26 @@ constructor(
 
   /** Opens the microphone and sends what it hears. */
   /**
+   * Starts loading only what is actually going to answer.
+   *
+   * Hung off the readiness check, which already runs when the app opens and asks the server
+   * whether it is there. That answer decides: while the server is reachable the phone's model
+   * is left alone entirely, because loading gigabytes of weights for a model that is not going
+   * to be asked anything is the whole of the cost and none of the benefit. Warming the server
+   * is one small request - it holds its own weights.
+   *
+   * When the server is not there, the phone is answering and the load is going to happen, so
+   * it starts now rather than after the first question. That is where the minutes were.
+   */
+  private fun warmWhateverAnswers(backend: LlmBackend) {
+    if (backend is com.lin.agent.engine.ServerBackend) {
+      viewModelScope.launch { runCatching { backends.warmServer() } }
+      return
+    }
+    warmUp()
+  }
+
+  /**
    * Starts loading whichever model will answer, ahead of the first question.
    *
    * **Not at launch.** This used to run from `init`, so that the minutes a phone spends
@@ -539,6 +559,11 @@ constructor(
    * So it is tied to intent instead of to the app existing. Tapping the composer or the
    * microphone is the first unambiguous sign that a question is coming, and both happen
    * seconds before send - which is where nearly all of the original benefit was.
+   *
+   * [warmWhateverAnswers] calls this at launch too, but only when the server is not answering
+   * and the phone is therefore going to have to. This is the path for the other case: the
+   * server was reachable when the app opened and has gone since, or was never configured as
+   * the answerer in the first place.
    *
    * Idempotent, because both of those can happen several times before anything is asked, and
    * each call would otherwise queue another load of the same weights.
@@ -613,7 +638,7 @@ constructor(
           _state.update {
             it.copy(missingModel = readiness.suggested, backendId = "", notice = "")
           }
-        is ChatReadiness.Ready ->
+        is ChatReadiness.Ready -> {
           _state.update {
             it.copy(
               missingModel = null,
@@ -621,6 +646,8 @@ constructor(
               notice = readiness.notice,
             )
           }
+          warmWhateverAnswers(readiness.backend)
+        }
       }
     }
   }
