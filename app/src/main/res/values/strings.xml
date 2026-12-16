@@ -997,9 +997,24 @@
     <string name="mcp_call_sent">Done — the server took it.</string>
     <string name="mcp_call_failed">It did not go: %1$s</string>
 
-    <string name="settings_hindsight">Hindsight memory bank</string>
-    <string name="settings_hindsight_detail">A memory bank of your own that Yoru can keep things in and look things up from. Give it the address of your bank and whatever headers it needs in front — through a portal, that is the portal\'s address, and the portal holds the key so none is stored here.</string>
+    <string name="settings_hindsight">Hindsight memory banks</string>
+  <string name="settings_bank_label">Bank name</string>
+  <string name="settings_bank_label_detail">What this bank is called on your Hindsight server — the last part of its address. It becomes part of the tool names Yoru sees, so each bank stays separate.</string>
+  <string name="settings_bank_add">Add bank</string>
+  <string name="settings_bank_unnamed">Unnamed bank</string>
+  <string name="settings_bank_copy">Copy what Yoru remembers into this bank</string>
+  <string name="settings_bank_copying">Copying…</string>
+  <string name="settings_bank_copy_keeps">The phone keeps its own copy. Nothing here deletes anything.</string>
+  <string name="settings_bank_copy_none">Nothing left to copy — this bank already has it all.</string>
+  <plurals name="settings_bank_copy_done">
+    <item quantity="one">Copied %1$d memory.</item>
+    <item quantity="other">Copied %1$d memories.</item>
+  </plurals>
+  <plurals name="settings_bank_copy_partly">
+    <item quantity="one">Copied %1$d. One would not go — try again to send it.</item>
+    <item quantity="other">Copied %1$d. %2$d would not go — try again to send the rest.</item>
+  </plurals>
+    <string name="settings_hindsight_detail">Memory banks of your own that Yoru can keep things in and look things up from. Add as many as you like — one of your own, and a shared one later. Give each the address of that bank and whatever headers it needs in front; through a portal, that is the portal\'s address, and the portal holds the key so none is stored here.</string>
     <string name="settings_hindsight_url">Bank address</string>
-    <string name="settings_hindsight_save">Connect</string>
-    <string name="settings_hindsight_not_yet">Once it answers, Yoru can use its tools. What Yoru already remembers on this phone is not moved there yet, and nothing here deletes it.</string>
+      <string name="settings_hindsight_not_yet">Once a bank answers, Yoru can use its tools. Each bank\'s tools are named after it, so banks never get mixed up with one another.</string>
 </resources>

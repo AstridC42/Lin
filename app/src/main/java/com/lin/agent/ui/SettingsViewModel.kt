@@ -106,6 +106,10 @@ data class MusicAppLine(val label: String, val packageName: String)
 
 data class SettingsState(
   val ollamaUrl: String = "",
+  /** The bank a copy is running into, or empty. Stops a second press starting a second run. */
+  val copying: String = "",
+  /** What the last copy did, in words the screen can show. */
+  val copyResult: String = "",
   /**
    * How the server model should generate, as typed. Empty means the server decides.
    *
@@ -251,6 +255,7 @@ constructor(
   private val speaker: com.lin.agent.voice.Speaker,
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
   private val qdrant: com.lin.agent.web.QdrantClient,
+  private val bankCopier: com.lin.agent.mcp.BankCopier,
 ) : ViewModel() {
 
   private val _state = MutableStateFlow(SettingsState())
@@ -697,6 +702,51 @@ constructor(
     viewModelScope.launch {
       mcp.remove(url)
       reload()
+    }
+  }
+
+  /**
+   * Adds a Hindsight memory bank, which is an MCP server stored under a name that marks it
+   * as one. See [com.lin.agent.core.memory.Banks].
+   */
+  fun addBank(label: String, url: String, header: String) =
+    addMcpServer(com.lin.agent.core.memory.Banks.serverName(label), url, header)
+
+  /**
+   * Copies what Yoru remembers on the phone into a bank, keeping the local copy.
+   *
+   * [copying] is the bank being written to while it runs, so the screen can say so and stop
+   * a second press starting the same several hundred calls again.
+   */
+  fun copyMemoriesInto(bankServerName: String) {
+    if (_state.value.copying.isNotEmpty()) return
+    _state.update { it.copy(copying = bankServerName, copyResult = "") }
+    viewModelScope.launch {
+      val outcome = runCatching { bankCopier.copyInto(bankServerName) }
+        .getOrElse { com.lin.agent.core.memory.CopyOutcome(0, 0, it.message.orEmpty()) }
+      _state.update {
+        it.copy(
+          copying = "",
+          copyResult =
+            when {
+              outcome.trouble.isNotEmpty() -> outcome.trouble
+              outcome.sent == 0 && outcome.failed == 0 -> appContext.getString(R.string.settings_bank_copy_none)
+              outcome.failed > 0 ->
+                appContext.resources.getQuantityString(
+                  R.plurals.settings_bank_copy_partly,
+                  outcome.failed,
+                  outcome.sent,
+                  outcome.failed,
+                )
+              else ->
+                appContext.resources.getQuantityString(
+                  R.plurals.settings_bank_copy_done,
+                  outcome.sent,
+                  outcome.sent,
+                )
+            },
+        )
+      }
     }
   }
 

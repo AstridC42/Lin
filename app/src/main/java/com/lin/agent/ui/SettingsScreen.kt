@@ -92,6 +92,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.lin.agent.core.memory.Banks
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -2321,42 +2322,57 @@ private fun searchProviderDetail(provider: SearchProvider) =
 /**
  * Hindsight, with a door of its own.
  *
- * Underneath it is an MCP server like any other, and it could be added through the section
- * below by typing the address and the headers. It is here as well because a memory bank is
- * not a tool somebody adds once and forgets: it is where Yoru's memory lives, it sits with
- * Memory in this tab because that is where a person goes looking for it, and finding it
- * meant knowing that a memory bank is an MCP server - which is an implementation detail
+ * Underneath, each bank is an MCP server like any other, and one could be added through the
+ * section below by typing the address and the headers. They are here as well because a memory
+ * bank is not a tool somebody adds once and forgets: it is where Yoru's memory lives, it sits
+ * with Memory in this tab because that is where a person goes looking for it, and finding it
+ * otherwise meant knowing that a memory bank is an MCP server - an implementation detail
  * nobody holding the phone should have to know.
  *
- * It writes the same stored entry, under a fixed name, so the two views cannot disagree.
+ * Several of them now, rather than one. A bank is recognised by the name it is stored under
+ * (see [com.lin.agent.core.memory.Banks]), so this box and the MCP list below are two views of
+ * the same stored entries and cannot disagree. The bare name "Hindsight", from when there
+ * could only be one, still counts as a bank - the entry already on the phone must not quietly
+ * disappear from the screen that manages it.
  */
 @Composable
 private fun ColumnScope.Hindsight(viewModel: SettingsViewModel) {
   val servers by viewModel.mcpStatus.collectAsStateWithLifecycle()
-  val existing = servers.firstOrNull { it.server.name == HINDSIGHT }
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  val banks = servers.filter { Banks.isBank(it.server.name) }
+  var label by rememberSaveable { mutableStateOf("") }
   var url by rememberSaveable { mutableStateOf("") }
   var header by rememberSaveable { mutableStateOf("") }
 
-  Section(R.string.settings_hindsight, summary = existing?.server?.url.orEmpty()) {
+  Section(
+    R.string.settings_hindsight,
+    summary = banks.joinToString(", ") { Banks.labelOf(it.server.name).ifEmpty { it.server.url } },
+  ) {
     Text(
       stringResource(R.string.settings_hindsight_detail),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    if (existing != null) {
+
+    for (bank in banks) {
+      val name = bank.server.name
       LinCard(Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
-          Text(existing.server.url, style = MaterialTheme.typography.bodyMedium)
+          Text(
+            Banks.labelOf(name).ifEmpty { stringResource(R.string.settings_bank_unnamed) },
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Text(
+            bank.server.url,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
           Text(
             when {
-              existing.checking -> stringResource(R.string.settings_mcp_checking)
-              existing.trouble.isNotEmpty() -> existing.trouble
+              bank.checking -> stringResource(R.string.settings_mcp_checking)
+              bank.trouble.isNotEmpty() -> bank.trouble
               else ->
-                pluralStringResource(
-                  R.plurals.settings_mcp_tools,
-                  existing.toolCount,
-                  existing.toolCount,
-                )
+                pluralStringResource(R.plurals.settings_mcp_tools, bank.toolCount, bank.toolCount)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2365,40 +2381,71 @@ private fun ColumnScope.Hindsight(viewModel: SettingsViewModel) {
             TextButton(onClick = viewModel::refreshMcp) {
               Text(stringResource(R.string.settings_mcp_refresh))
             }
-            TextButton(onClick = { viewModel.removeMcpServer(existing.server.url) }) {
+            TextButton(onClick = { viewModel.removeMcpServer(bank.server.url) }) {
               Text(stringResource(R.string.settings_mcp_remove))
             }
           }
+          // The copy is offered per bank rather than once, because "already copied" is
+          // counted per bank: a memory that has gone to his own bank has not gone to a
+          // shared one.
+          TextButton(
+            onClick = { viewModel.copyMemoriesInto(name) },
+            enabled = state.copying.isEmpty() && bank.toolCount > 0,
+          ) {
+            Text(
+              if (state.copying == name) stringResource(R.string.settings_bank_copying)
+              else stringResource(R.string.settings_bank_copy)
+            )
+          }
+          Text(
+            stringResource(R.string.settings_bank_copy_keeps),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
-    } else {
-      OutlinedTextField(
-        value = url,
-        onValueChange = { url = it },
-        label = { Text(stringResource(R.string.settings_hindsight_url)) },
-        placeholder = { Text("https://…/mcp/lin/") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      OutlinedTextField(
-        value = header,
-        onValueChange = { header = it },
-        label = { Text(stringResource(R.string.settings_mcp_header)) },
-        supportingText = { Text(stringResource(R.string.settings_mcp_header_detail)) },
-        singleLine = false,
-        minLines = 2,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      Button(
-        onClick = {
-          viewModel.addMcpServer(HINDSIGHT, url, header)
-          url = ""
-          header = ""
-        },
-        shape = RoundedCornerShape(20.dp),
-      ) {
-        Text(stringResource(R.string.settings_hindsight_save))
-      }
+    }
+
+    if (state.copyResult.isNotEmpty()) {
+      Text(state.copyResult, style = MaterialTheme.typography.bodySmall)
+    }
+
+    OutlinedTextField(
+      value = label,
+      onValueChange = { label = it },
+      label = { Text(stringResource(R.string.settings_bank_label)) },
+      supportingText = { Text(stringResource(R.string.settings_bank_label_detail)) },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = url,
+      onValueChange = { url = it },
+      label = { Text(stringResource(R.string.settings_hindsight_url)) },
+      placeholder = { Text("https://…/mcp/<bank>/") },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = header,
+      onValueChange = { header = it },
+      label = { Text(stringResource(R.string.settings_mcp_header)) },
+      supportingText = { Text(stringResource(R.string.settings_mcp_header_detail)) },
+      singleLine = false,
+      minLines = 2,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Button(
+      onClick = {
+        viewModel.addBank(label, url, header)
+        label = ""
+        url = ""
+        header = ""
+      },
+      shape = RoundedCornerShape(20.dp),
+      enabled = url.isNotBlank(),
+    ) {
+      Text(stringResource(R.string.settings_bank_add))
     }
     Text(
       stringResource(R.string.settings_hindsight_not_yet),
@@ -2407,9 +2454,6 @@ private fun ColumnScope.Hindsight(viewModel: SettingsViewModel) {
     )
   }
 }
-
-/** The name the bank is stored under, so the Hindsight box and the server list agree. */
-private const val HINDSIGHT = "Hindsight"
 
 @Composable
 private fun ColumnScope.McpServers(viewModel: SettingsViewModel) {
