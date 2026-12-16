@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.core.net.toUri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -644,6 +645,147 @@ private fun ColumnScope.KnowledgeBase(state: SettingsState, viewModel: SettingsV
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
+}
+
+/**
+ * The user's own apps: their photo library and their cloud.
+ *
+ * One section rather than one per service, because what they have in common is the thing worth
+ * saying: each is a server the user runs, reached with a key or a sign-in of their own, and
+ * neither involves anybody else's account. The two boxes inside differ only in how a server
+ * asks to be trusted - Immich by a key the user makes, Nextcloud by a sign-in in the browser
+ * that hands this phone an app password of its own.
+ *
+ * Both say what happened when they were asked, in the server's own words. A field that looks
+ * filled in says nothing about whether anything answers at the other end, and "connected" is a
+ * claim this screen should only make when something has answered.
+ */
+@Composable
+private fun ColumnScope.Connections(state: SettingsState, viewModel: SettingsViewModel) {
+  val context = LocalContext.current
+  Section(R.string.settings_connections, summary = connectionsSummary(state)) {
+    Text(
+      stringResource(R.string.settings_connections_detail),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    LinCard(Modifier.fillMaxWidth()) {
+      Column(
+        modifier = Modifier.padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Text(stringResource(R.string.settings_immich), style = MaterialTheme.typography.titleSmall)
+        Text(
+          stringResource(R.string.settings_immich_detail),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+          value = state.immichUrl,
+          onValueChange = viewModel::setImmichUrl,
+          label = { Text(stringResource(R.string.settings_immich_url)) },
+          placeholder = { Text("http://192.168.1.10:2283") },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+          value = state.immichKey,
+          onValueChange = viewModel::setImmichKey,
+          label = { Text(stringResource(R.string.settings_immich_key)) },
+          singleLine = true,
+          visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+          modifier = Modifier.fillMaxWidth(),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlinedButton(onClick = viewModel::checkPhotoLibrary) {
+            Text(stringResource(R.string.settings_immich_check))
+          }
+          if (state.immichState.isNotBlank()) {
+            Text(
+              state.immichState,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+    }
+
+    LinCard(Modifier.fillMaxWidth()) {
+      Column(
+        modifier = Modifier.padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Text(stringResource(R.string.settings_cloud), style = MaterialTheme.typography.titleSmall)
+        Text(
+          stringResource(R.string.settings_cloud_detail),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+          value = state.nextcloudUrl,
+          onValueChange = viewModel::setNextcloudUrl,
+          label = { Text(stringResource(R.string.settings_cloud_url)) },
+          placeholder = { Text("https://cloud.example.com") },
+          singleLine = true,
+          enabled = state.nextcloudUser.isBlank(),
+          modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.nextcloudUser.isNotBlank()) {
+          Text(
+            stringResource(R.string.settings_cloud_signed_in_as, state.nextcloudUser),
+            style = MaterialTheme.typography.bodySmall,
+          )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          if (state.nextcloudUser.isBlank()) {
+            OutlinedButton(
+              onClick = {
+                viewModel.signInToCloud { page ->
+                  // Their own browser, not a web view inside this app: the whole point of the
+                  // flow is that the sign-in happens somewhere the app cannot watch.
+                  val opened =
+                    runCatching {
+                        context.startActivity(
+                          android.content.Intent(android.content.Intent.ACTION_VIEW, page.toUri())
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                      }
+                      .isSuccess
+                  if (!opened) viewModel.cloudCouldNotOpen()
+                }
+              },
+              enabled = !state.nextcloudSigningIn,
+            ) {
+              Text(stringResource(R.string.settings_cloud_sign_in))
+            }
+          } else {
+            OutlinedButton(onClick = viewModel::checkCloud) { Text(stringResource(R.string.settings_cloud_check)) }
+            TextButton(onClick = viewModel::signOutOfCloud) { Text(stringResource(R.string.settings_cloud_sign_out)) }
+          }
+          if (state.nextcloudState.isNotBlank()) {
+            Text(
+              state.nextcloudState,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+/** What is connected, for the closed section's one line. */
+@Composable
+private fun connectionsSummary(state: SettingsState): String {
+  val connected =
+    listOfNotNull(
+      stringResource(R.string.settings_immich).takeIf { state.immichUrl.isNotBlank() && state.immichKey.isNotBlank() },
+      stringResource(R.string.settings_cloud).takeIf { state.nextcloudUser.isNotBlank() },
+    )
+  return connected.joinToString(", ")
 }
 
 @Composable
@@ -2070,6 +2212,8 @@ private fun ColumnScope.ToolsTab(state: SettingsState, viewModel: SettingsViewMo
   // feature having been removed, which is what unreachable means to the person holding it.
   McpServers(viewModel)
 
+  Connections(state, viewModel)
+
   Section(R.string.settings_tools_heading, open = true) {
     Text(
       stringResource(R.string.settings_tools_detail),
@@ -2707,7 +2851,7 @@ internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
         onClick = {
           runCatching {
             context.startActivity(
-              android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/AstridC42/Yoru"))
+              android.content.Intent(android.content.Intent.ACTION_VIEW, "https://github.com/AstridC42/Lin".toUri())
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             )
           }

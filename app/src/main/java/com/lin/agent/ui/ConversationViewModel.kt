@@ -248,6 +248,8 @@ constructor(
   private val qdrant: com.lin.agent.web.QdrantClient,
   private val firecrawl: com.lin.agent.web.FirecrawlClient,
   private val kitesurf: com.lin.agent.web.KitesurfClient,
+  private val immich: com.lin.agent.web.ImmichClient,
+  private val cloudFiles: com.lin.agent.web.NextcloudClient,
   private val notesFolder: com.lin.agent.notes.NotesFolder,
   private val embedders: com.lin.agent.model.Embedders,
   private val lastSaidHolder: com.lin.agent.model.LastSaid,
@@ -1250,6 +1252,8 @@ constructor(
         // about whether it could happen - so it is decided above and passed in as already true.
         delegate = true,
         screen = runCatching { com.lin.agent.screen.accessibilityGranted(appContext) }.getOrDefault(false),
+        photos = runCatching { immich.configured() }.getOrDefault(false),
+        cloud = runCatching { cloudFiles.configured() }.getOrDefault(false),
       )
     return com.lin.agent.core.tools.outOfReach(reach, DelegateTool.NAME).also { reachNow = it }
   }

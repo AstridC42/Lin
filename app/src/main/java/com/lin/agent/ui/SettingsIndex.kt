@@ -69,6 +69,11 @@ internal val settingsIndex: List<SettingEntry> =
     SettingEntry(SettingsTab.TOOLS, R.string.settings_knowledge, "qdrant vector database rag collection embeddings"),
     SettingEntry(SettingsTab.TOOLS, R.string.settings_kitesurf_heading, "cloudflare browser screenshot page"),
     SettingEntry(SettingsTab.TOOLS, R.string.settings_mcp_heading, "model context protocol servers remote tools"),
+    SettingEntry(
+      SettingsTab.TOOLS,
+      R.string.settings_connections,
+      "immich photo library nextcloud cloud files notes google microsoft accounts api key sign in",
+    ),
     SettingEntry(SettingsTab.DATA, R.string.notes_heading, "obsidian vault folder markdown"),
     SettingEntry(SettingsTab.DATA, R.string.settings_memory_heading, "remember forget facts"),
     SettingEntry(SettingsTab.DATA, R.string.settings_timing, "speed how long tokens per second"),

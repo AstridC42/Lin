@@ -61,6 +61,22 @@ class ToolsInReachTest {
   }
 
   @Test
+  fun `an unconnected photo library and cloud cost nothing and take nothing else with them`() {
+    val noLibrary = outOfReach(all.copy(photos = false), "delegate")
+    assertEquals(setOf("search_photo_library", "photo_albums"), noLibrary)
+    // The phone's own photo search is not the library's, and keeps working without it.
+    assertFalse("find_photo" in noLibrary)
+
+    val noCloud = outOfReach(all.copy(cloud = false), "delegate")
+    assertEquals(7, noCloud.size)
+    assertTrue("read_cloud_file" in noCloud)
+    assertTrue("add_to_cloud_note" in noCloud)
+    // The notes folder on the phone is a different thing and is still offered.
+    assertFalse("read_note" in noCloud)
+    assertFalse("search_photo_library" in noCloud)
+  }
+
+  @Test
   fun `the engine owns the delegate name, so it is passed in`() {
     assertTrue("delegate" in outOfReach(all.copy(delegate = false), "delegate"))
     assertTrue("hand_off" in outOfReach(all.copy(delegate = false), "hand_off"))

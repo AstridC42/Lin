@@ -66,6 +66,15 @@ Conventions every tool follows:
   apps, and `core/screen/refusePress` refuses the ones that spend money, delete something or
   cannot be undone - in code, so no prompt can talk it round.
 
+### Other apps and services
+
+Services the user runs themselves follow one shape: the wire format as pure functions in
+`core/apps/` (tested without a server), a thin client in `app/web/` over `web/Http.kt`'s
+`request()`, tools in `app/model/`, and a flag in `ToolsInReach` so the tools are withheld until
+the service is connected. Immich (`core/apps/Immich`) and Nextcloud (`core/apps/Nextcloud`) are
+the two that exist; [CONNECTIONS.md](CONNECTIONS.md) has the list of what else could be, what
+each one's sign-in needs, and the steps to add one.
+
 ## Backends
 
 - `engine/OnDeviceBackend`: LiteRT-LM, trying GPU, then CPU (NPU builds where available).
@@ -96,6 +105,7 @@ All in the app's private storage; nothing is uploaded.
 | Downloaded models | `files/models/` |
 | The compiled on-device engine | `noBackupFilesDir/engine/` - *not* `cacheDir`, which Android empties when storage runs low, costing a minute of recompilation on the next question |
 | Knowledge base passages and vectors | your own Qdrant, at the address you give (`core/knowledge`, `app/web/QdrantClient`) - the one thing here that is not on the phone |
+| Photo library and cloud credentials | DataStore settings, like any other address and key (`core/settings`) - the Nextcloud password is an app password granted to this device, not the user's own |
 | Documents Yoru writes | `files/` (see `core/documents`) |
 
 ## Photo cut-out
