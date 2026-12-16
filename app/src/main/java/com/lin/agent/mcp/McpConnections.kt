@@ -17,9 +17,16 @@
 package com.lin.agent.mcp
 
 import android.util.Log
+import com.lin.agent.core.mcp.Portal
+import com.lin.agent.core.mcp.bareToolName
+import com.lin.agent.core.mcp.onlyPortalTools
+import com.lin.agent.core.mcp.portalServersIn
+import com.lin.agent.core.mcp.portalToolNamed
+import com.lin.agent.core.mcp.toggleArguments
 import com.lin.agent.core.settings.SettingsRepository
 import com.lin.agent.engine.AgentTool
 import com.lin.agent.engine.mcp.McpServer
+import com.lin.agent.engine.mcp.RemoteTool
 import com.lin.agent.engine.mcp.serversFrom
 import com.lin.agent.engine.mcp.storedFrom
 import com.lin.agent.model.Tools
@@ -88,7 +95,7 @@ constructor(
 
     for (server in configured) {
       val client = clients.getOrPut(server.url) { McpClient(server) }
-      val outcome = runCatching { client.tools() }
+      val outcome = runCatching { client.tools() }.mapCatching { listed -> opened(client, listed) }
       outcome
         .onSuccess { remote ->
           remote.forEach { collected.add(McpTool(server.name, it, client, confirmations)) }
@@ -108,6 +115,61 @@ constructor(
 
     tools.setRemote(collected)
     _status.value = reported
+  }
+
+  /**
+   * The tools behind a portal, switched on, or whatever was listed if it is not a portal.
+   *
+   * A portal with everything switched off lists its own three meta tools and nothing else -
+   * see [Portal]. Left alone that is a memory bank with no memory tools, which is how a
+   * working Hindsight server came to report "that bank has no retain tool". So the portal is
+   * opened: ask it what is behind it, switch those on through its own toggle tool, and list
+   * again.
+   *
+   * Done at refresh rather than offered to the model, and it needs no confirmation card for
+   * the same reason nothing else here does: this is not a call somebody's model wrote, it is
+   * the app finishing the connection the user asked for when they added the server. It is
+   * also reversible from the portal itself.
+   *
+   * Every failure returns what was listed in the first place. A portal that will not open is a
+   * server with three tools, which is what it already was.
+   */
+  private suspend fun opened(client: McpClient, listed: List<RemoteTool>): List<RemoteTool> {
+    if (!onlyPortalTools(listed.map { it.name })) return listed
+
+    val lister = portalToolNamed(listed.map { it.name }, Portal.LIST)
+    val said =
+      lister?.let { runCatching { client.call(it, emptyMap()) }.getOrNull()?.takeIf { r -> !r.failed } }
+    val behind = portalServersIn(said?.text.orEmpty())
+    // The ones it says are off, and failing that all of them: a portal that reports everything
+    // as enabled while offering nothing but its own tools is not to be taken at its word.
+    val wanted = behind.filterNot { it.enabled }.ifEmpty { behind }.map { it.name }
+
+    val switched =
+      switch(client, listed, Portal.TOGGLE_ALL, wanted) ||
+        wanted.any { one -> switch(client, listed, Portal.TOGGLE_ONE, listOf(one)) }
+    if (!switched) {
+      Log.w(TAG, "A portal at ${client.server.url} could not be opened")
+      return listed
+    }
+
+    val reopened = runCatching { client.tools() }.getOrDefault(listed)
+    // Keep the meta tools out of the model's list once they have done their job: three tools
+    // for turning servers on and off are not something to hand a model that was asked about
+    // the weather.
+    return reopened.filterNot { onlyPortalTools(listOf(it.name)) }.ifEmpty { reopened }
+  }
+
+  /** One toggle call, or false if this portal does not have that tool or will not say how. */
+  private suspend fun switch(
+    client: McpClient,
+    listed: List<RemoteTool>,
+    bare: String,
+    servers: List<String>,
+  ): Boolean {
+    val tool = listed.firstOrNull { bareToolName(it.name) == bare } ?: return false
+    val arguments = toggleArguments(tool.inputSchema, servers) ?: return false
+    return runCatching { client.call(tool.name, arguments) }.getOrNull()?.failed == false
   }
 
   suspend fun add(server: McpServer) {
