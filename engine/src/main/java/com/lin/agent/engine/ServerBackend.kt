@@ -146,12 +146,20 @@ class ServerBackend(
 
         val answer = StringBuilder()
         val inline = InlineThinking()
+        // Calls the model writes into its own reply rather than reporting properly. See
+        // WrittenToolCalls: this is what makes tools work against a server whose chat template
+        // shows the model its tools and does not read the calls back out.
+        val written = WrittenToolCalls(request.tools.map { it.name }.toSet())
+        // One per turn, over both routes. A model handed the written syntax as well as the
+        // `tools` field sometimes answers in both, and running a tool twice for one request is
+        // worse than any duplicate it fixes.
+        val fresh = FreshToolCalls()
         var understoodAnything = false
         try {
-          fun bodyFor(sendThink: Boolean) =
-            if (kind.speaksOpenAi) openAiRequestBody(modelName, request, sampling)
-            else chatRequestBody(modelName, request, sampling, sendThink)
           val key = "$baseUrl|$modelName"
+          fun bodyFor(sendThink: Boolean) =
+            if (kind.speaksOpenAi) openAiRequestBody(modelName, request, sampling, key in writesCalls)
+            else chatRequestBody(modelName, request, sampling, sendThink, key in writesCalls)
           var stream = openStream(url, headersFrom(authHeader), bodyFor(key !in cannotThink))
           // Asked to think and refused: once more without the question, and never again for
           // this model. Remembered for the life of the process, which is long enough to stop
@@ -193,24 +201,25 @@ class ServerBackend(
               if (chunk.text.isNotEmpty()) {
                 val split = inline.feed(chunk.text)
                 if (split.thought.isNotEmpty()) emit(TurnEvent.Thought(split.thought))
-                if (split.text.isNotEmpty()) {
-                  answer.append(split.text)
-                  emit(TurnEvent.Token(split.text))
-                }
+                if (split.text.isNotEmpty()) pass(written.feed(split.text), answer, fresh)
               }
-              if (chunk.toolCalls.isNotEmpty()) emit(TurnEvent.ToolCalls(chunk.toolCalls))
+              if (chunk.toolCalls.isNotEmpty()) {
+                val calls = fresh.fresh(chunk.toolCalls)
+                if (calls.isNotEmpty()) emit(TurnEvent.ToolCalls(calls))
+              }
               if (chunk.done) {
                 val rest = inline.finish()
                 if (rest.thought.isNotEmpty()) emit(TurnEvent.Thought(rest.thought))
-                if (rest.text.isNotEmpty()) {
-                  answer.append(rest.text)
-                  emit(TurnEvent.Token(rest.text))
-                }
+                if (rest.text.isNotEmpty()) pass(written.feed(rest.text), answer, fresh)
+                pass(written.finish(), answer, fresh)
+                if (written.found) writesCalls.add(key)
                 emit(TurnEvent.Done(answer.toString()))
                 return@use
               }
             }
-            inline.finish().text.takeIf { it.isNotEmpty() }?.let { answer.append(it) }
+            inline.finish().text.takeIf { it.isNotEmpty() }?.let { pass(written.feed(it), answer, fresh) }
+            pass(written.finish(), answer, fresh)
+            if (written.found) writesCalls.add(key)
             // The stream ended without the done flag. Keeping whatever arrived is better than
             // discarding a reply that was merely cut short.
             when {
@@ -229,6 +238,24 @@ class ServerBackend(
       }
       .flowOn(Dispatchers.IO)
 
+  /**
+   * Words and calls out of one piece of a reply: text up to the screen, calls up to the loop.
+   *
+   * An extension on the collector so it can live outside the flow and still emit into it.
+   */
+  private suspend fun kotlinx.coroutines.flow.FlowCollector<TurnEvent>.pass(
+    part: Written,
+    answer: StringBuilder,
+    fresh: FreshToolCalls,
+  ) {
+    if (part.text.isNotEmpty()) {
+      answer.append(part.text)
+      emit(TurnEvent.Token(part.text))
+    }
+    val calls = fresh.fresh(part.calls)
+    if (calls.isNotEmpty()) emit(TurnEvent.ToolCalls(calls))
+  }
+
   private fun serverSaid(error: String): String =
     if (error.contains("not found", ignoreCase = true)) {
       "The server does not have \"$modelName\" any more. Pick another in settings."
@@ -239,6 +266,22 @@ class ServerBackend(
   companion object {
     /** Server and model pairs that Ollama has said cannot be asked to think. */
     private val cannotThink: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /**
+     * Server and model pairs that write their tool calls into the reply.
+     *
+     * Learned rather than configured, from the first call one of them writes. It decides how the
+     * *history* is sent back: a template that never rendered the call cannot render the result
+     * either, so for these the asking turn and its result go back as ordinary text the model can
+     * read, instead of as fields the template drops on the floor. Without that the model is
+     * handed a result it does not recognise as answering anything, asks again, and burns the
+     * turn's whole budget doing it.
+     *
+     * Remembered for the life of the process, like [cannotThink]: long enough that one turn's
+     * lesson is not paid for twice, short enough that a model fixed on the server is tried
+     * properly again after a restart.
+     */
+    private val writesCalls: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     private const val TAG = "LinServerBackend"
     private const val HTTP_OK = 200
@@ -366,12 +409,19 @@ internal fun chatRequestBody(
   request: TurnRequest,
   sampling: Sampling = Sampling(),
   sendThink: Boolean = true,
+  writesText: Boolean = false,
 ): String {
   val messages = JSONArray()
-  if (request.systemPrompt.isNotBlank()) {
-    messages.put(JSONObject().put("role", "system").put("content", request.systemPrompt))
+  val system = systemFor(request)
+  if (system.isNotBlank()) {
+    messages.put(JSONObject().put("role", "system").put("content", system))
   }
   for (message in request.messages) {
+    val plain = if (writesText) asText(message) else null
+    if (plain != null) {
+      messages.put(plain)
+      continue
+    }
     messages.put(
       JSONObject().put("role", wireRole(message.role)).put("content", message.text).apply {
         if (message.toolName.isNotEmpty()) put("tool_name", message.toolName)
@@ -445,6 +495,47 @@ internal fun chatRequestBody(
   return body.toString()
 }
 
+/**
+ * The system prompt as it goes on the wire: the app's own, and the tools written out.
+ *
+ * The manifest is added for every server, not only the ones already known to write their calls,
+ * and that is the point: a model whose template renders no tools has to be told they exist
+ * before it can ask for one, and there is no way to know from here whether a given template
+ * does. It is fixed text built from the tools alone, so it costs one cached prefix rather than
+ * a re-read per question. See [writtenToolManifest].
+ */
+internal fun systemFor(request: TurnRequest): String =
+  listOf(request.systemPrompt.trim(), writtenToolManifest(request.tools))
+    .filter { it.isNotEmpty() }
+    .joinToString(" ")
+
+/**
+ * One message rendered as plain text for a model that speaks its tool calls, or null for a
+ * message that needs no such treatment.
+ *
+ * The asking turn becomes assistant text containing the call; the result becomes a *user* turn
+ * containing the answer. User and assistant are the two roles every chat template renders - a
+ * `tool` role is exactly what the templates in question drop - so this is what puts a tool
+ * result in front of a model that would otherwise never see it.
+ */
+internal fun asText(message: Message): JSONObject? =
+  when {
+    message.role == Message.Role.TOOL ->
+      JSONObject()
+        .put("role", "user")
+        .put("content", writtenResult(message.toolName, message.text))
+    message.role == Message.Role.ASSISTANT && message.toolCalls.isNotEmpty() ->
+      JSONObject()
+        .put("role", "assistant")
+        .put(
+          "content",
+          listOf(message.text.trim(), message.toolCalls.joinToString("") { writtenCall(it) })
+            .filter { it.isNotEmpty() }
+            .joinToString(" "),
+        )
+    else -> null
+  }
+
 private fun wireRole(role: Message.Role): String =
   when (role) {
     Message.Role.USER -> "user"
@@ -463,12 +554,19 @@ internal fun openAiRequestBody(
   model: String,
   request: TurnRequest,
   sampling: Sampling = Sampling(),
+  writesText: Boolean = false,
 ): String {
   val messages = JSONArray()
-  if (request.systemPrompt.isNotBlank()) {
-    messages.put(JSONObject().put("role", "system").put("content", request.systemPrompt))
+  val system = systemFor(request)
+  if (system.isNotBlank()) {
+    messages.put(JSONObject().put("role", "system").put("content", system))
   }
   for (message in request.messages) {
+    val plain = if (writesText) asText(message) else null
+    if (plain != null) {
+      messages.put(plain)
+      continue
+    }
     val pictures = message.attachments.filterIsInstance<Attachment.Picture>()
     messages.put(
       JSONObject()
