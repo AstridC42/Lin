@@ -4,8 +4,8 @@ No computer needed: everything below works from a phone. Lin needs **Android 12 
 
 ## Get the APK
 
-Open the [latest build](../../../releases/latest) on the phone and tap the APK for your
-phone:
+Open the [releases page](../../../releases) on the phone, pick the build you want, and tap the
+APK for your phone:
 
 | File | For |
 | --- | --- |
@@ -14,10 +14,17 @@ phone:
 | `lin-…-armeabi-v7a.apk` | Older 32-bit phones. |
 | `lin-…-x86_64.apk` | Emulators and x86 tablets. |
 
-Every change to `main` publishes a new build (`lin-0.1.0-dev.…`); the newest three are kept.
-Numbered releases (`lin-v…`) appear on the
-same page when a version is worth naming. Each release lists the signing certificate's SHA-256
-and a `SHA256SUMS.txt` to check the download against.
+Every change to `main` publishes a new build (`lin-0.1.0-dev.…`), and that is the one with the
+current work in it. Numbered releases (`lin-v…`) are cut by hand when a version is worth
+naming, and are usually older.
+
+Go by the version number rather than by the word "latest". GitHub's `releases/latest` means
+the newest release that is *not* a pre-release, and every test build is marked as one, so that
+link gives you the hand-cut numbered release however long ago it was made.
+
+Old builds are pruned by hand rather than automatically, so the page may hold more than two.
+Each release lists the signing certificate's SHA-256 and a `SHA256SUMS.txt` to check the
+download against.
 
 ## Installing the APK
 
