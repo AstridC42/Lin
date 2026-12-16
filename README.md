@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/lin-mark.svg" width="96" alt="Yoru">
+  <img src="docs/images/yoru-mark.svg" width="96" alt="Yoru">
 </p>
 
 <h1 align="center">Yoru</h1>

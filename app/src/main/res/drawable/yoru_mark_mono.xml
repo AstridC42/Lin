@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Yoru Authors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  The same word for Android's themed icons, where only the alpha is used. Identical geometry to
+  yoru_mark.xml, which is where it says what it says.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <!--
+    The word circle, which runs all the way round except at the top, where it swoops inward:
+    that scoop is the letter R. One stroke, because that is how the script is written.
+  -->
+  <path android:pathData="M66,33.22 A24,24 0 1,1 42,33.22 A12,12 0 0,0 66,33.22"
+      android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" />
+
+  <!-- Y, at the bottom, where a word begins: a circle the word circle passes through. -->
+  <path android:pathData="M45,78 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"
+      android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" />
+  <!-- Y carries two dots; R carries three. Both sets follow their letter's own curve. -->
+  <path android:pathData="M56.48,80.3 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M54.07,82.32 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z"
+      android:fillColor="#FFFFFFFF" />
+  <path android:pathData="M57.09,39.77 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M53.89,41.1 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M50.43,40.95 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z"
+      android:fillColor="#FFFFFFFF" />
+
+  <!-- O: a vowel inside the word circle, touching it. -->
+  <path android:pathData="M71.6,54 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z"
+      android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" />
+
+  <!-- U: on the word circle, with its line pointing out, as the vowel U must. -->
+  <path android:pathData="M26.8,54 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z"
+      android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" />
+  <path android:pathData="M26.8,54 L20.5,54"
+      android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" />
+</vector>

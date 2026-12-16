@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="128" height="128"
+     role="img" aria-label="Yoru, written in Circular Gallifreyan">
+  <rect x="18" y="18" width="72" height="72" rx="18" fill="#14110D"/>
+  <g fill="none" stroke="#E8B04A" stroke-width="4.2">
+    <path d="M66,33.22 A24,24 0 1,1 42,33.22 A12,12 0 0,0 66,33.22"/>
+    <circle cx="54" cy="78" r="9"/>
+  </g>
+  <g fill="#E8B04A">
+    <circle cx="57.98" cy="80.3" r="1.5"/>
+    <circle cx="55.57" cy="82.32" r="1.5"/>
+    <circle cx="58.59" cy="39.77" r="1.5"/>
+    <circle cx="55.39" cy="41.1" r="1.5"/>
+    <circle cx="51.93" cy="40.95" r="1.5"/>
+  </g>
+  <g fill="none" stroke="#E8B04A" stroke-width="3.6" stroke-linecap="round">
+    <circle cx="74.8" cy="54" r="3.2"/>
+    <circle cx="30" cy="54" r="3.2"/>
+    <path d="M26.8,54 L20.5,54"/>
+  </g>
+</svg>

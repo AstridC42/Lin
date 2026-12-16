@@ -169,7 +169,7 @@ private fun WatchScreen(onSpeak: () -> Unit, onType: () -> Unit, onReadAloud: (S
       ) {
         item {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Image(painterResource(R.drawable.lin_logo), contentDescription = null, modifier = Modifier.size(22.dp))
+            Image(painterResource(R.drawable.yoru_logo), contentDescription = null, modifier = Modifier.size(22.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
           }
         }
