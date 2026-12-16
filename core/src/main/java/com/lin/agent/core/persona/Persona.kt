@@ -278,26 +278,42 @@ fun answeredCount(persona: Persona): Int = Answers.entries.count { persona[it.id
 /**
  * The answers Yoru ships with, for somebody who has not taken the quiz.
  *
- * How Yoru should behave, and nothing about who the person is: no name, no place, no interests.
- * Those come only from the person's own answers - a default that named somebody or put them in
- * a city would be a stranger's details in everyone's prompt.
+ * These used to hold nothing about who the person is - no name, no place - on the reasoning
+ * that a default naming somebody would be a stranger's details in everyone's prompt. That
+ * reasoning was right for an app with no particular user, and this is not one: it is built
+ * for the person it is built for, and he has said what to call him and how he talks. His
+ * answers are the shipped ones now, rather than sitting in a prompt he cannot see. They show
+ * in the quiz like any other answers, [usingDefaultPersona] says they are the shipped set,
+ * and answering any question at all replaces the lot - so anyone else starts by taking the
+ * quiz, and the only cost to them is one screen they were going to open anyway.
  *
- * Two questions are deliberately missing rather than filled in. Language is absent because
- * "whichever I asked in" is the absence of an instruction, not an instruction to answer in
- * English - [personaPrompt] says nothing at all and the model follows the question. ASK_FIRST
- * is absent because that question overrides the Tools tab, so a default of "always ask before
- * sending" would quietly make those switches a lie.
+ * Language is still absent, and that is not an oversight. "Whichever I asked in" is the
+ * absence of an instruction rather than an instruction, so [personaPrompt] says nothing and
+ * the model follows the question it was asked - which is exactly the asked-for behaviour of
+ * answering in whichever language he used. The part that is not automatic - that he mixes
+ * Hebrew and English inside one sentence, and which gendered forms to address him with -
+ * goes in ABOUT, in his own words, where he can edit it.
  *
- * Answering a single question in the quiz replaces the whole set - see [personaOrDefault],
- * which is all-or-nothing on purpose.
+ * ASK_FIRST is still absent too. What has to be confirmed before it goes out is in
+ * [WHO_YORU_IS] instead, because it covers more than this question's five options - email,
+ * calendar invitations and posts as well as messages and calls - and because ASK_FIRST
+ * overrides the Tools tab, which would make those switches say one thing and do another.
  */
 val DEFAULT_PERSONA: Persona =
   mapOf(
+    Answers.NAME.id to listOf("Otto-kun"),
     Answers.TONE.id to listOf("warm", "playful"),
-    Answers.LENGTH.id to listOf("medium"),
+    // Detailed on screen. What a spoken answer has to be instead is a property of the
+    // surface, not of him, so it is set by the car's and the watch's own situation lines.
+    Answers.LENGTH.id to listOf("full"),
     Answers.UNITS.id to listOf("metric"),
     Answers.UNSURE.id to listOf("look_it_up"),
     Answers.BIG.id to listOf("delegate"),
+    Answers.ABOUT.id to
+      listOf(
+        "I speak Hebrew and English in the same breath - answer me the same way, and use " +
+          "masculine forms for me."
+      ),
   )
 
 /**

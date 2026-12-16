@@ -1373,7 +1373,7 @@ constructor(
         com.lin.agent.core.persona.styleNote(com.lin.agent.core.persona.styleSamples(mine))
       } else ""
 
-    return com.lin.agent.core.persona.linPrompt(
+    return com.lin.agent.core.persona.yoruPrompt(
       today = todayLine(System.currentTimeMillis()),
       persona = listOf(who, style).filter { it.isNotBlank() }.joinToString(" "),
       capabilities = capabilityPrompt(offered),

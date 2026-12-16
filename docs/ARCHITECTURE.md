@@ -35,7 +35,7 @@ Package names follow the modules: `com.lin.agent.core.*`, `com.lin.agent.engine.
 4. The conversation is saved into the history (`history/ChatHistory`, a JSON file in app storage).
 
 The system prompt is built per turn (`ConversationViewModel.promptForToday`, which calls
-`core/persona/linPrompt`): who Yoru is, today's date, the person's quiz answers (`core/persona`),
+`core/persona/yoruPrompt`): who Yoru is, today's date, the person's quiz answers (`core/persona`),
 and a description generated from the tools actually on offer (`engine/capabilityPrompt`), so the
 prompt cannot promise a tool that is not there.
 

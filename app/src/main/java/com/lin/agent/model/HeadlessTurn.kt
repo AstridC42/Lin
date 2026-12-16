@@ -84,7 +84,7 @@ class HeadlessTurn(
     val who = personaPrompt(personaOrDefault(personaFrom(settings.persona.first())))
     // The same Yoru as the phone's chat, in the same order, differing only by [situation].
     val prompt =
-      com.lin.agent.core.persona.linPrompt(
+      com.lin.agent.core.persona.yoruPrompt(
         today = todayLine(System.currentTimeMillis()),
         persona = who,
         capabilities = capabilityPrompt(offered),
