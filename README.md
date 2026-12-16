@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest">Download</a> ·
+  <a href="../../releases">Download</a> ·
   <a href="docs/INSTALL.md">Install guide</a> ·
   <a href="docs/ARCHITECTURE.md">How it works</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -108,19 +108,24 @@ on-phone model, then your main model.
 
 ## Install
 
-Grab `lin-…-arm64-v8a.apk` from the [latest release](../../releases/latest) and open it on the
-phone. Android 12 or newer. The first run walks through the few things Lin needs and leaves the
-rest for later; Settings has a search box for finding any of it again. The
+Grab `lin-…-arm64-v8a.apk` from the [releases page](../../releases) and open it on the phone.
+Android 12 or newer. The first run walks through the few things Lin needs and leaves the rest
+for later; Settings has a search box for finding any of it again. The
 [install guide](docs/INSTALL.md) covers the warnings Android and Samsung show for apps from
 outside the Play Store.
 
-There are two downloads on the [releases page](../../releases), and the difference is worth
-knowing before you pick one:
+There are two downloads there, and the difference is worth knowing before you pick one:
 
-- **The stable release** (`lin-v…`) is what `latest` points at, and what to install if you want
-  Lin to work rather than to watch it being built.
-- **The test build** (`lin-0.1.0-dev.…`) is published from every push to `main`. It has whatever
-  landed this week, including whatever broke this week.
+- **The test build** (`lin-0.1.0-dev.…`) is published from every push to `main` and is the one
+  with the current work in it. It also has whatever broke this week.
+- **The stable release** (`lin-v…`) is cut by hand and is usually older - at the time of
+  writing, considerably older.
+
+Take the version numbers at face value rather than the word "latest". GitHub's
+`releases/latest` means *the newest release that is not a pre-release*, and every test build is
+marked as one - so that link serves the hand-cut stable however long ago it was made. This page
+used to point at it, which is a good way to install a two-month-old app and wonder why nothing
+has changed.
 
 Both are signed with the same key, so one installs over the other without losing anything.
 

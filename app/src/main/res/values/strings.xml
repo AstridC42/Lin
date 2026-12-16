@@ -954,7 +954,6 @@
     <string name="car_needs_notifications">Lin needs notifications to answer in the car. Allow them on the phone.</string>
     <string name="working_loading">Loading %1$s. This takes a minute the first time.</string>
     <string name="settings_timing">Timing</string>
-    <string name="settings_timing_show">Show how long each answer took</string>
     <string name="settings_timing_detail">Puts a line under each answer: how long the model took to load, how long before the first word, and words per second. Loading happens once; the wait before the first word is Lin reading the prompt and the list of tools; the rate is the model itself. If two models of different sizes show the same numbers, the time is not going into the model.</string>
     <string name="settings_knowledge">Knowledge base</string>
     <string name="settings_knowledge_detail">Lin can read a page, a document or a whole site and keep it in a Qdrant database of your own, then search it to answer questions later. The reading is done by Firecrawl, set up under Web search; the passages are embedded on this phone and nothing is sent anywhere else.</string>
@@ -989,7 +988,6 @@
     <string name="settings_mcp_preset_home_assistant">Home Assistant</string>
     <string name="settings_style">Write like me</string>
     <string name="settings_style_detail">A model drafting a text writes like a model, and the draft has to be rewritten — which is most of the work it was meant to save. With this on, Lin shows the model two or three of your own past messages so a draft sounds like you. It only affects things written to send as you, not Lin\'s own replies. Off by default because it sends a little more of your own writing to whichever model is answering.</string>
-    <string name="settings_style_switch">Draft messages in my writing style</string>
 
     <string name="mcp_call_waiting">Not sent</string>
     <string name="mcp_call_on">On %1$s</string>
@@ -998,4 +996,10 @@
     <string name="mcp_call_discard">Discard</string>
     <string name="mcp_call_sent">Done — the server took it.</string>
     <string name="mcp_call_failed">It did not go: %1$s</string>
+
+    <string name="settings_hindsight">Hindsight memory bank</string>
+    <string name="settings_hindsight_detail">A memory bank of your own that Lin can keep things in and look things up from. Give it the address of your bank and whatever headers it needs in front — through a portal, that is the portal\'s address, and the portal holds the key so none is stored here.</string>
+    <string name="settings_hindsight_url">Bank address</string>
+    <string name="settings_hindsight_save">Connect</string>
+    <string name="settings_hindsight_not_yet">Once it answers, Lin can use its tools. What Lin already remembers on this phone is not moved there yet, and nothing here deletes it.</string>
 </resources>
