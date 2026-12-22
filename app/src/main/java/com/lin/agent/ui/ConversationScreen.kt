@@ -212,6 +212,7 @@ fun ConversationScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val chats by viewModel.chats.collectAsStateWithLifecycle()
   val channel by viewModel.channel.collectAsStateWithLifecycle()
+  val notes by viewModel.channelNotes.collectAsStateWithLifecycle()
   val drawer = rememberDrawerState(DrawerValue.Closed)
   val drawerScope = rememberCoroutineScope()
   val posture by rememberPosture()
@@ -232,11 +233,13 @@ fun ConversationScreen(
             chats = chats,
             currentId = viewModel.currentChatId,
             currentChannel = channel,
+            notes = notes,
             onNewIn = viewModel::openChannel,
             onOpen = viewModel::openChat,
             onDelete = viewModel::deleteChat,
             onMove = viewModel::moveChat,
             onRename = viewModel::renameChannel,
+            onNote = viewModel::setChannelNote,
             onSettings = onOpenSettings,
           )
         }
@@ -255,6 +258,7 @@ fun ConversationScreen(
             chats = chats,
             currentId = viewModel.currentChatId,
             currentChannel = channel,
+            notes = notes,
             onNewIn = { name ->
               viewModel.openChannel(name)
               drawerScope.launch { drawer.close() }
@@ -266,6 +270,7 @@ fun ConversationScreen(
             onDelete = viewModel::deleteChat,
             onMove = viewModel::moveChat,
             onRename = viewModel::renameChannel,
+            onNote = viewModel::setChannelNote,
             onSettings = {
               drawerScope.launch { drawer.close() }
               onOpenSettings()
@@ -1746,15 +1751,17 @@ private fun HistoryDrawer(
   chats: List<SavedChat>,
   currentId: String?,
   currentChannel: String,
+  notes: Map<String, String>,
   onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
   onMove: (String, String) -> Unit,
   onRename: (String, String) -> Unit,
+  onNote: (String, String) -> Unit,
   onSettings: () -> Unit,
 ) {
   ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp)) {
-    HistoryList(chats, currentId, currentChannel, onNewIn, onOpen, onDelete, onMove, onRename, onSettings)
+    HistoryList(chats, currentId, currentChannel, notes, onNewIn, onOpen, onDelete, onMove, onRename, onNote, onSettings)
   }
 }
 
@@ -1764,11 +1771,13 @@ private fun HistoryList(
   chats: List<SavedChat>,
   currentId: String?,
   currentChannel: String,
+  notes: Map<String, String>,
   onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
   onMove: (String, String) -> Unit,
   onRename: (String, String) -> Unit,
+  onNote: (String, String) -> Unit,
   onSettings: () -> Unit,
 ) {
   var query by rememberSaveable { mutableStateOf("") }
@@ -1780,6 +1789,7 @@ private fun HistoryList(
   var moving by remember { mutableStateOf<SavedChat?>(null) }
   var naming by rememberSaveable { mutableStateOf(false) }
   var renaming by rememberSaveable { mutableStateOf<String?>(null) }
+  var noting by rememberSaveable { mutableStateOf<String?>(null) }
   val zone = remember { java.time.ZoneId.systemDefault() }
   val now = remember(chats) { System.currentTimeMillis() }
   val channels = remember(chats) { channelsOf(chats) }
@@ -1832,6 +1842,27 @@ private fun HistoryList(
           IconButton(onClick = { renaming = here }) {
             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.history_channel_rename))
           }
+        }
+        // What this channel is for, under its name: the one thing a channel has of its own, and
+        // the thing that makes it more than a folder. Shown where somebody already is rather
+        // than in settings, because it is about this channel and nothing else.
+        val note = com.lin.agent.core.history.channelNote(notes, here)
+        Surface(
+          onClick = { noting = here },
+          color = MaterialTheme.colorScheme.surfaceContainerLow,
+          shape = MaterialTheme.shapes.medium,
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+        ) {
+          Text(
+            note.ifBlank { stringResource(R.string.history_channel_note_empty) },
+            style = MaterialTheme.typography.bodySmall,
+            color =
+              if (note.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
+              else MaterialTheme.colorScheme.onSurface,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+          )
         }
       }
       NavigationDrawerItem(
@@ -2075,6 +2106,59 @@ private fun HistoryList(
       onDismiss = { renaming = null },
     )
   }
+
+  noting?.let { which ->
+    ChannelNote(
+      channel = which,
+      initial = com.lin.agent.core.history.channelNote(notes, which),
+      onDone = { said ->
+        noting = null
+        onNote(which, said)
+      },
+      onDismiss = { noting = null },
+    )
+  }
+}
+
+/**
+ * What a channel is for, in the user's own words.
+ *
+ * A few lines rather than one, because this is a standing instruction and not a name - "keep
+ * answers short, this is about my mother's appointments, don't offer to text anyone" is three
+ * clauses and all three matter.
+ *
+ * Saving an empty box clears the note, which is why the button is never disabled: clearing one
+ * is as deliberate as writing one, and a dialog that cannot be emptied is a dialog somebody has
+ * to work out how to defeat.
+ */
+@Composable
+private fun ChannelNote(channel: String, initial: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+  var said by rememberSaveable(initial) { mutableStateOf(initial) }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.history_channel_note_title, channel)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+          stringResource(R.string.history_channel_note_help),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextField(
+          value = said,
+          onValueChange = { said = it.take(com.lin.agent.core.history.LONGEST_CHANNEL_NOTE) },
+          placeholder = { Text(stringResource(R.string.history_channel_note_hint)) },
+          minLines = 3,
+          maxLines = 6,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = { onDone(said) }) { Text(stringResource(R.string.history_channel_save)) }
+    },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+  )
 }
 
 /**

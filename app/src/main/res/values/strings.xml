@@ -962,6 +962,12 @@
     <string name="bar_photo">Photo</string>
     <string name="layout_title">Layout</string>
 
+    <!-- What a channel is for: a standing instruction that holds in that channel only. -->
+    <string name="history_channel_note_empty">Say what this channel is for</string>
+    <string name="history_channel_note_title">%1$s: what it is for</string>
+    <string name="history_channel_note_help">Yoru follows this in this channel and nowhere else. Leave it empty to forget it.</string>
+    <string name="history_channel_note_hint">Short answers, no jokes. This is about work.</string>
+
     <!-- How Yoru is dressed: the palette, day or night, how big the text, true black. -->
     <string name="look_title">Look</string>
     <string name="theme_astrid">Soot &amp; brass</string>
