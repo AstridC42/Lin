@@ -299,12 +299,22 @@
           window it was born with. singleTask so a second summon reuses this one rather than
           stacking panels, and excludeFromRecents so a finished question does not sit in the
           task switcher pretending to be an open app.
+
+          taskAffinity="" is the line that makes the panel a panel, and it was missing.
+          Without it this activity shares the application's affinity, and singleTask means
+          "root of a task with my affinity" - so a summons arriving while Yoru's own task
+          existed put the panel into that task and brought the whole app up behind it. Hold
+          the power button with Yoru anywhere in the task switcher and the conversation came
+          up, the panel over it, and the app was still there when the panel closed. An empty
+          affinity belongs to no task but its own, so the panel now opens over whatever the
+          phone was showing, every time, and closing it goes back there.
         -->
         <activity
             android:name=".AssistActivity"
             android:exported="true"
             android:theme="@style/Theme.Yoru.Assist"
             android:launchMode="singleTask"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden">
