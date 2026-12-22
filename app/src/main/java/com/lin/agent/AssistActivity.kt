@@ -86,7 +86,8 @@ class AssistActivity : ComponentActivity() {
     setContent {
       LinTheme {
         AssistPanel(
-          launch = Launch.ASSIST,
+          launch = if (summon.typing) Launch.NORMAL else Launch.ASSIST,
+          typing = summon.typing,
           spoken = summon.spoken,
           token = summon.token,
           onClose = { finish() },
@@ -121,6 +122,13 @@ class AssistActivity : ComponentActivity() {
           fresh = UUID.randomUUID().toString(),
         ),
       spoken = intent?.getStringExtra(WakeService.EXTRA_SAID).orEmpty(),
+      // Summoned to be typed at rather than spoken to: the widget's bar, which is a search
+      // box and should behave like one. A summons opens the microphone, because somebody
+      // holding the power button is not holding a keyboard - somebody who just tapped a text
+      // field is. Read here with the rest of the summons so that a second tap on the bar,
+      // which arrives at onNewIntent rather than at onCreate, means the same thing as the
+      // first.
+      typing = intent?.getBooleanExtra(EXTRA_TYPE, false) == true,
     )
 
   private fun openFullApp() {
@@ -132,10 +140,17 @@ class AssistActivity : ComponentActivity() {
     finish()
   }
 
-  private companion object {
-    const val KEY_TOKEN = "summon_token"
+  companion object {
+    private const val KEY_TOKEN = "summon_token"
+
+    /** Set by the home screen bar: open with the keyboard up and the microphone shut. */
+    const val EXTRA_TYPE = "com.lin.agent.extra.TYPE"
   }
 }
 
 /** One summon: which one it is, and whatever was already said. */
-private data class Summoned(val token: String = "", val spoken: String = "")
+private data class Summoned(
+  val token: String = "",
+  val spoken: String = "",
+  val typing: Boolean = false,
+)

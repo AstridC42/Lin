@@ -1,0 +1,31 @@
+<!--
+  Copyright 2026 The Yoru Authors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  Colours for the two widget previews only.
+
+  The widgets themselves take their colours from the app's own schemes in Theme.kt, which is
+  where the palette lives. A preview is a plain layout rendered by the launcher's picker and
+  cannot read a Compose theme, so these four values are the light half of that palette written
+  out: parchment and brass, with values-night carrying the soot half. Four, not forty, because
+  nothing but the preview may use them.
+-->
+<resources>
+  <color name="widget_fill">#FFF7EFD9</color>
+  <color name="widget_brass">#FF7A4D06</color>
+  <color name="widget_on_brass">#FFF7EFD9</color>
+  <color name="widget_text">#FF1E1710</color>
+  <color name="widget_quiet">#FF5E4F34</color>
+</resources>

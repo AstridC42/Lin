@@ -14,15 +14,24 @@
   See the License for the specific language governing permissions and
   limitations under the License.
 -->
+<!--
+  The bar. previewLayout rather than a previewImage of the mark: Android 12 and later render a
+  layout in the picker, so somebody choosing a widget sees the bar they are about to place
+  instead of an app icon. previewImage stays for anything that asks for one. It shrinks to two
+  cells, where it keeps the mark and the microphone and drops the words, and grows to two rows,
+  where it gains the one-tap questions.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_ask_description"
     android:initialLayout="@layout/glance_default_loading_layout"
-    android:minWidth="180dp"
+    android:minWidth="110dp"
     android:minHeight="56dp"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="56dp"
+    android:maxResizeHeight="180dp"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
+    android:previewLayout="@layout/widget_ask_preview"
     android:previewImage="@drawable/yoru_logo"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
