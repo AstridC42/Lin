@@ -125,10 +125,10 @@ that arrived while the app was in the task switcher was dropped on the floor.
 
 **Open:**
 
-- **The panel reads one setting with `runBlocking` before its first frame.** It has to be read
-  before the window exists, so the shape is forced, but on a cold start that is a disk read in
-  the path that has to feel instant. Mirroring the one boolean somewhere synchronous would fix
-  it.
+- ~~**The panel reads one setting with `runBlocking` before its first frame.**~~ Fixed: the
+  read now has a quarter-second deadline, after which the panel opens without that one flag.
+  The shape is forced - the window flags are set before the first frame or not at all - but
+  the wrong answer there was no panel rather than a panel over a locked screen.
 - **The wake word is a speech recogniser in a loop.** It works, it costs battery, and it
   depends on the phone having an on-device recogniser at all. The code says as much and keeps
   the matcher separate so a proper small model can replace the listening half.
