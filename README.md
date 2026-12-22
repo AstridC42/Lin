@@ -79,6 +79,9 @@ a company's cloud unless you point it there.
   later. Pages are fetched by Firecrawl (yours or the hosted one); every passage is turned into
   a vector on the phone, so the text itself only ever reaches your Qdrant.
 - Long-term memory: remembers facts you tell it, and can learn from finished conversations.
+- **Memory banks (Hindsight):** as many as you like, each an MCP memory server of your own — one
+  for yourself, a shared one for a household later. What Yoru already remembers on the phone can
+  be copied into a bank, and the copy on the phone stays where it is.
 - **Your own apps:** search your whole Immich photo library by what is in the picture, and
   find, read and write files and notes in your Nextcloud. Signing in to Nextcloud happens in
   your browser and gives this phone its own revocable app password. See
@@ -92,8 +95,11 @@ a company's cloud unless you point it there.
   phone app's notification, and the phone does the thinking.
 - Routines: questions Yoru asks itself on a schedule and notifies you with the answer — or,
   if you ask it to, stays quiet unless the answer is worth telling you.
-- MCP client: connect Yoru to any Model Context Protocol server for more tools, with a preset for
-  Home Assistant.
+- MCP client: connect Yoru to any Model Context Protocol server for more tools, on a screen of
+  its own — add, edit and remove servers, set the headers they need, see what each one answered
+  and switch its tools on and off one at a time. Presets for the addresses that are easy to get
+  wrong, and a server that turns out to be an MCP *portal* is opened rather than reported as
+  having three tools.
 - Optional Shizuku integration for switches Android normally keeps from apps.
 - Built for foldables: unfolded, the chat list sits beside the conversation (split on the hinge
   when half open like a book); in tabletop mode the conversation goes above the crease.
@@ -111,11 +117,18 @@ a company's cloud unless you point it there.
 | Your server | Any model on Ollama, vLLM, Unsloth or another OpenAI-compatible server | Settings → Model server. |
 
 Each message goes to the fastest thing that can handle it: an instant command, then the small
-on-phone model, then your main model.
+on-phone model, then your main model. Yoru checks the server when you open the app and only
+loads the phone's own model when the server is not answering.
+
+Tools work against a server model whether or not its chat template knows how to report a call:
+Yoru sends the tools both ways, reads calls written into the reply as well as reported properly,
+and runs them. A model that names a tool without calling it, and then describes a result it was
+never given, is the one failure an assistant must not have.
 
 ## Install
 
 Grab `yoru-…-arm64-v8a.apk` from the [releases page](../../releases) and open it on the phone.
+That one APK is the whole app — there is nothing separate to install for the car or the watch.
 Android 12 or newer. The first run walks through the few things Yoru needs and leaves the rest
 for later; Settings has a search box for finding any of it again. The
 [install guide](docs/INSTALL.md) covers the warnings Android and Samsung show for apps from
@@ -152,11 +165,16 @@ Both are signed with the same key, so one installs over the other without losing
 
 ```bash
 git clone https://github.com/AstridC42/Lin.git
-cd Yoru
+cd Lin
 ./gradlew :app:assembleDebug
 ```
 
 Needs JDK 21 and the Android SDK (platform 37). See [docs/BUILDING.md](docs/BUILDING.md).
+
+The repository is still called `Lin`, which is what the app was called before it was Yoru. The
+Android package id is `com.lin.agent` for the same reason, and both stay as they are: renaming
+the package would install a second app beside the first and leave everything the first one had
+stored behind it.
 
 ## Project layout
 
