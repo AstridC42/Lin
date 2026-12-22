@@ -75,3 +75,21 @@ internal fun LinCard(modifier: Modifier = Modifier, content: @Composable ColumnS
     content = content,
   )
 }
+
+/**
+ * A line under an address field, when that address sends what it carries in the clear.
+ *
+ * Only when it is worth saying. A model server at `http://192.168.1.40:11434` is how every
+ * self-hosted model server on earth is addressed, and a warning on that one is a warning
+ * nobody reads; an `http://` address out on the internet is a key handed to whoever is between
+ * here and there. See [com.lin.agent.core.web.inTheClear] for which is which.
+ */
+@Composable
+internal fun InTheClearNote(url: String) {
+  if (!com.lin.agent.core.web.inTheClear(url)) return
+  androidx.compose.material3.Text(
+    stringResource(R.string.not_encrypted),
+    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+    color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+  )
+}

@@ -29,12 +29,6 @@ carApp = "1.7.0"
 litertlm = "0.18.0"
 # Interactive segmentation (photo cut-out). 1.1.1 is built on the same LiteRT-LM as above.
 tasksVision = "1.1.1"
-# The watch: Wear OS's phone-to-watch link, and the watch app's own UI.
-playServicesWearable = "20.0.1"
-wearCompose = "1.6.2"
-wearInput = "1.2.0"
-wearTiles = "1.6.2"
-wearProtolayout = "1.4.2"
 concurrentFutures = "1.3.0"
 fragment = "1.9.1"
 # Home screen widgets.
@@ -74,20 +68,12 @@ androidx-splashscreen = { group = "androidx.core", name = "core-splashscreen", v
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigation" }
-play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
-kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
-wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearCompose" }
-wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearCompose" }
-wear-input = { group = "androidx.wear", name = "wear-input", version.ref = "wearInput" }
-wear-tiles = { group = "androidx.wear.tiles", name = "tiles", version.ref = "wearTiles" }
-wear-protolayout = { group = "androidx.wear.protolayout", name = "protolayout", version.ref = "wearProtolayout" }
 sherpa-onnx = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx", version.ref = "sherpaOnnx" }
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
 glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 androidx-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "concurrentFutures" }
-wear-protolayout-material3 = { group = "androidx.wear.protolayout", name = "protolayout-material3", version.ref = "wearProtolayout" }
 tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "tasksVision" }
 litertlm = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

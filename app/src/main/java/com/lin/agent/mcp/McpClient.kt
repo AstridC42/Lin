@@ -39,6 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.lin.agent.core.web.withoutSecrets
 
 /**
  * One MCP server, spoken to over HTTP.
@@ -125,7 +126,7 @@ class McpClient(val server: McpServer) {
     // a server from before the handshake was removed. 404 and 405 are in here because that
     // is what a server hosting only the older endpoints answers a modern POST with.
     if (era == Era.UNKNOWN && attempt.status in FALLBACK_STATUSES) {
-      Log.i(TAG, "${server.url} answered ${attempt.status}; trying the handshake protocol")
+      Log.i(TAG, "${withoutSecrets(server.url)} answered ${attempt.status}; trying the handshake protocol")
       era = Era.LEGACY
       return legacyCall(method, params)
     }

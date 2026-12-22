@@ -485,10 +485,6 @@
             </intent-filter>
         </receiver>
 
-        <!--
-          Yoru on the watch: Wear OS wakes this when the watch app sends a question. Exported
-          because Google Play services delivers the message; it only accepts Yoru's own path.
-        -->
         <!-- Home screen widgets: "Ask Yoru", and Yoru's latest answer. -->
         <receiver
             android:name=".widget.AskWidgetReceiver"

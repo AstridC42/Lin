@@ -615,6 +615,7 @@ private fun ColumnScope.KnowledgeBase(state: SettingsState, viewModel: SettingsV
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
+    InTheClearNote(state.qdrantUrl)
     OutlinedTextField(
       value = state.qdrantKey,
       onValueChange = viewModel::setQdrantKey,
@@ -693,6 +694,7 @@ private fun ColumnScope.Connections(state: SettingsState, viewModel: SettingsVie
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
+        InTheClearNote(state.immichUrl)
         OutlinedTextField(
           value = state.immichKey,
           onValueChange = viewModel::setImmichKey,
@@ -736,6 +738,7 @@ private fun ColumnScope.Connections(state: SettingsState, viewModel: SettingsVie
           enabled = state.nextcloudUser.isBlank(),
           modifier = Modifier.fillMaxWidth(),
         )
+        InTheClearNote(state.nextcloudUrl)
         if (state.nextcloudUser.isNotBlank()) {
           Text(
             stringResource(R.string.settings_cloud_signed_in_as, state.nextcloudUser),
@@ -1121,6 +1124,7 @@ private fun ColumnScope.ServerTab(state: SettingsState, viewModel: SettingsViewM
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
+    InTheClearNote(state.ollamaUrl)
     OutlinedTextField(
       value = state.ollamaAuthHeader,
       onValueChange = viewModel::onAuthHeaderChanged,
