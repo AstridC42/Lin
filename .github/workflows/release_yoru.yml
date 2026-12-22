@@ -1,11 +1,16 @@
 # Builds and publishes Yoru.
 #
-# Two modes, one workflow, because the signing arrangement below is long and having two copies of
-# it is how they drift apart:
+# Everything Yoru publishes is a beta. There is no stable track and no "real release": every push
+# to main that touches the app's code publishes a `yoru-0.1.0-dev.N` pre-release, and the
+# Releases page is left holding exactly one of them - the newest.
 #
-#   * every push to main that touches the app's code publishes a `yoru-0.1.0-dev.N` pre-release, so
-#     the newest build always has a download link;
-#   * run by hand with a version, it publishes `yoru-v<version>` as a real release.
+# That is a deliberate choice rather than a stage Yoru has not reached yet. A stable release sets
+# an expectation this app has no way to meet: one person builds it, nothing is tested on a phone
+# except by using it, and a second, older download on the page only ever answered the question
+# "which of these two is broken" wrongly. One download, clearly marked as what it is.
+#
+# Run by hand (workflow_dispatch) it does the same thing, for when a build is wanted without a
+# commit to trigger it.
 #
 # Release assets rather than Actions artifacts, deliberately. Artifacts count against a 500 MB
 # allowance that the first version filled, after which every upload failed silently and there was
@@ -26,13 +31,8 @@ on:
       - '.github/workflows/release_yoru.yml'
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version to release, without the leading v (e.g. 1.0). Empty makes a test build.'
-        required: false
-        default: ''
-        type: string
       title:
-        description: 'Release title (e.g. Lin_V1.0). Empty uses "Yoru <version>".'
+        description: 'Release title. Empty uses "Yoru <version> (beta)".'
         required: false
         default: ''
         type: string
@@ -95,22 +95,12 @@ jobs:
 
       - name: Work out the version
         id: version
-        env:
-          ASKED: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if [ -n "$ASKED" ]; then
-            name="$ASKED"
-            tag="yoru-v$ASKED"
-            prerelease=false
-          else
-            name="0.1.0-dev.${GITHUB_RUN_NUMBER}"
-            # One release per build. The repository uses immutable releases, which freeze a
-            # release once it is published, so a single rolling release cannot be refilled.
-            tag="yoru-${name}"
-            # A pre-release, so the newest numbered release stays the "latest" download.
-            prerelease=true
-          fi
+          name="0.1.0-dev.${GITHUB_RUN_NUMBER}"
+          # One release per build. The repository uses immutable releases, which freeze a release
+          # once it is published, so a single rolling release cannot be refilled.
+          tag="yoru-${name}"
           # The run number, which only ever goes up across every run of this workflow. Deriving a
           # code from the semantic version instead invites two builds sharing one, and Android
           # refuses to install a versionCode that is not higher than what is already there.
@@ -119,7 +109,6 @@ jobs:
             echo "name=$name"
             echo "tag=$tag"
             echo "code=$code"
-            echo "prerelease=$prerelease"
           } >> "$GITHUB_OUTPUT"
           echo "Building $name ($code) as $tag"
 
@@ -241,18 +230,16 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.name }}
           FINGERPRINT: ${{ steps.keystore.outputs.fingerprint }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           set -euo pipefail
-          # The stable release this one follows. Empty on the very first release, and empty if
-          # the tag was pruned away, which is why every use of it below has a fallback.
-          # Both prefixes: the app was renamed, so the stable this build follows may still be
-          # a lin-v... tag from before that.
-          LAST_STABLE="$(git tag --list 'yoru-v*' 'lin-v*' --sort=-v:refname | head -n 1 || true)"
-          export LAST_STABLE
-          echo "Comparing against ${LAST_STABLE:-nothing}"
+          # Where "what changed" reaches back to: the release this one replaces. There is only
+          # ever one on the page, so it is the newest tag of any of the shapes this repository
+          # has used - including the lin-... ones from before the app was renamed.
+          LAST="$(git tag --list 'yoru-*' 'lin-*' --sort=-creatordate | head -n 1 || true)"
+          export LAST
+          echo "Comparing against ${LAST:-nothing}"
           {
-            echo "Yoru ${VERSION}, built from \`${GITHUB_SHA:0:7}\`."
+            echo "Yoru ${VERSION}, built from \`${GITHUB_SHA:0:7}\`. **This is a beta.**"
             echo
             echo "**Take \`yoru-${VERSION}-arm64-v8a.apk\`** unless you know your phone is"
             echo "something else. The universal APK works everywhere and is about half again as"
@@ -269,27 +256,23 @@ jobs:
             echo
             echo "Signing certificate SHA-256: \`${FINGERPRINT}\`"
             echo
-            # Which of the two tracks this is, and where the other one is. Somebody landing on
-            # the Releases page sees two downloads and no way to tell what the difference is.
-            if [ "$PRERELEASE" = "true" ]; then
-              echo "This is a **test build**: the newest code, built from every push. It is where"
-              echo "new things appear first and where they break first. The stable release${LAST_STABLE:+ (\`${LAST_STABLE}\`)}"
-              echo "is older and steadier."
-            else
-              echo "This is the **stable release**. Test builds are published from every push and"
-              echo "are newer; take one of those if you want what is being worked on right now."
-            fi
+            # What somebody is actually downloading. There is one release on the page and this
+            # is it: no stable track to compare against, and nothing older to fall back to.
+            echo "Every Yoru build is a beta, and this is the only one on the page: it is built"
+            echo "from the newest code and replaces the one before it. One person builds this"
+            echo "app and nothing is tested on a phone except by using it, so expect the newest"
+            echo "thing to be the broken thing. Nothing leaves your phone that you did not point"
+            echo "it at - but keep your own backups of anything you would be sorry to lose."
             echo
             echo "## What changed"
             echo
-            # Since the last stable release rather than an arbitrary fifteen commits. On a
-            # stable that is exactly the question somebody is asking - what do I get by
-            # updating - and on a test build it is what has landed since the last steady point.
-            # Falling back rather than printing nothing: a tag that was pruned away, or a
-            # history that does not reach it, must not turn into an empty "What changed".
+            # Since the build this one replaces, which is exactly the question somebody
+            # updating is asking. Falling back rather than printing nothing: a tag that was
+            # pruned away, or a history that does not reach it, must not turn into an empty
+            # "What changed".
             since=""
-            if [ -n "$LAST_STABLE" ]; then
-              since="$(git log --no-merges --pretty='- %s' "${LAST_STABLE}..HEAD" 2>/dev/null || true)"
+            if [ -n "$LAST" ]; then
+              since="$(git log --no-merges --pretty='- %s' "${LAST}..HEAD" 2>/dev/null || true)"
             fi
             if [ -n "$since" ]; then echo "$since"; else git log --no-merges --pretty='- %s' -n 15 || true; fi
           } > release-notes.md
@@ -302,10 +285,11 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: ${{ inputs.title != '' && inputs.title || format('Yoru {0}', steps.version.outputs.name) }}
+          name: ${{ inputs.title != '' && inputs.title || format('Yoru {0} (beta)', steps.version.outputs.name) }}
           body_path: release-notes.md
           draft: true
-          prerelease: ${{ steps.version.outputs.prerelease }}
+          # Always. There is no stable track, so nothing here is ever "latest" in GitHub's sense.
+          prerelease: true
           files: |
             dist/*.apk
             dist/SHA256SUMS.txt
@@ -314,39 +298,30 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
-        run: |
-          # Numbered releases become the "latest" download; test builds do not.
-          if [ "$PRERELEASE" = "true" ]; then
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-          else
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-          fi
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
 
-      # The Releases page always holds exactly one stable release (the newest numbered one) and
-      # one test build (the newest pre-release). Everything older goes, and so do its tags where
-      # GitHub allows it. Never fatal: a build that published is a success.
-      - name: Keep one stable release and one test build
+      # One release on the page: this one. Everything else published goes, whatever it is
+      # called - the dev builds before it and, once, the stable release from before there was
+      # no stable track. Tags go with them where GitHub allows it.
+      #
+      # Drafts are left alone. A draft is something somebody made and did not publish, which is
+      # not this workflow's to throw away.
+      #
+      # Never fatal: a build that published is a success.
+      - name: Leave exactly one release on the page
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP: ${{ steps.version.outputs.tag }}
         run: |
-          releases="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
-            --jq '.[] | select(.draft | not) | "\(.created_at) \(.id) \(.tag_name)"' | sort -r)"
-          drop() {
-            while read -r _ id tag; do
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
+            --jq '.[] | select(.draft | not) | "\(.id) \(.tag_name)"' |
+            while read -r id tag; do
+              [ "$tag" = "$KEEP" ] && continue
               echo "Removing $tag"
               gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || true
               gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/$tag" 2>/dev/null || true
             done
-          }
-          # The old rolling release, which immutable releases left empty.
-          echo "$releases" | awk '$3 == "lin-dev"' | drop
-          # Newest test build stays. Both prefixes, so the builds from before the app was
-          # renamed are still recognised as test builds and swept up in their turn.
-          echo "$releases" | awk '$3 ~ /^(yoru|lin)-0\.1\.0-dev\./' | tail -n +2 | drop
-          # Newest numbered release stays.
-          echo "$releases" | awk '$3 ~ /^(yoru|lin)-v/' | tail -n +2 | drop
 
       - name: Say where it went
         run: |

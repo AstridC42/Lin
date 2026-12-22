@@ -14,7 +14,8 @@ credited in the release notes unless you would rather it was not.
 
 ## Supported versions
 
-Only the latest build (`yoru-dev`, and the newest numbered release) receives fixes.
+Only the newest build receives fixes. It is the only one published: every Yoru build is a beta
+and each replaces the one before it.
 
 ## Scope
 

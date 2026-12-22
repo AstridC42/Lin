@@ -14,15 +14,14 @@ APK for your phone:
 | `yoru-…-armeabi-v7a.apk` | Older 32-bit phones. |
 | `yoru-…-x86_64.apk` | Emulators and x86 tablets. |
 
-Every change to `main` publishes a new build (`yoru-0.1.0-dev.…`), and that is the one with the
-current work in it. Numbered releases (`yoru-v…`) are cut by hand when a version is worth
-naming, and are usually older.
+Every change to `main` publishes a new build (`yoru-0.1.0-dev.…`) and removes the one before it,
+so there is exactly one download on that page and it is the newest code. All of them are betas -
+there is no stable version to choose instead - which means the newest thing in a build is the
+one most likely to be broken.
 
-Go by the version number rather than by the word "latest". GitHub's `releases/latest` means
-the newest release that is *not* a pre-release, and every test build is marked as one, so that
-link gives you the hand-cut numbered release however long ago it was made.
+GitHub's `releases/latest` link does not work here: it means the newest release that is *not* a
+pre-release, and every build is marked as one. Use the releases page itself.
 
-Old builds are pruned by hand rather than automatically, so the page may hold more than two.
 Each release lists the signing certificate's SHA-256 and a `SHA256SUMS.txt` to check the
 download against.
 

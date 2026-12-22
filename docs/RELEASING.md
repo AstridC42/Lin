@@ -2,24 +2,31 @@
 
 All builds are made by GitHub Actions; nothing is built by hand.
 
-| | Rolling build | Numbered release |
-| --- | --- | --- |
-| Tag | `yoru-0.1.0-dev.<run>`, one per build | `yoru-v0.2.0`, permanent |
-| When | every push to `main` that changes the app | when you run the workflow with a version |
-| Version name | `0.1.0-dev.<run>` | what you typed |
+**Yoru publishes one thing: the newest beta.** There is no stable track and no numbered release.
+That is deliberate - a stable release sets an expectation this app cannot meet, and a second,
+older download on the page only ever answered "which of these two is broken" wrongly.
 
-Each build is its own release because the repository uses immutable releases: a release is created as a draft, its files are attached, and only then is it published, after which it cannot change. The newest three test builds are kept; older ones are removed automatically.
+| | |
+| --- | --- |
+| Tag | `yoru-0.1.0-dev.<run>`, one per build |
+| When | every push to `main` that changes the app, or the workflow run by hand |
+| Version name | `0.1.0-dev.<run>` |
+| Marked | pre-release, always |
 
-Test builds are published as pre-releases; numbered releases are marked "latest", which is where the README's Download link goes. **Actions → Tidy releases** clears old releases and unused tags.
+Each build is its own release because the repository uses immutable releases: a release is
+created as a draft, its files are attached, and only then is it published, after which it cannot
+change - so a single rolling release cannot be refilled. Each build then deletes every other
+published release and its tag, leaving exactly one on the page. **Drafts are never touched**: a
+draft is something somebody made and did not publish.
 
-Both come from [`release_lin.yml`](../.github/workflows/release_lin.yml). It runs the unit tests,
-builds release APKs for each ABI plus a universal one, writes `SHA256SUMS.txt`, and publishes them
-with notes listing the recent commits and the signing certificate's fingerprint.
+GitHub's `releases/latest` link does not resolve to anything here, because that link means *the
+newest release that is not a pre-release* and every build is one. Link to the releases page.
 
-## Cutting a numbered release
-
-**Actions → Release Yoru → Run workflow**, type the version (for example `1.0`) and, if you like, a title (for example `Lin_V1.0`), run. About
-15–25 minutes.
+It all comes from [`release_yoru.yml`](../.github/workflows/release_yoru.yml), which runs the
+unit tests, builds release APKs for each ABI plus a universal one, writes `SHA256SUMS.txt`, and
+publishes them with notes listing what changed since the build before and the signing
+certificate's fingerprint. **Actions → Tidy releases** puts the page right by hand if something
+was ever published out of band.
 
 ## Versions
 
