@@ -111,14 +111,7 @@ class MainActivity : ComponentActivity() {
     // assistant settings makes the system point at the panel directly and skips this hop,
     // but nobody should have to know that.
     if (intent?.action in SUMMONS) {
-      startActivity(
-        Intent(this, AssistActivity::class.java).apply {
-          action = intent?.action
-          intent?.extras?.let { putExtras(it) }
-          addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-        }
-      )
-      finish()
+      handOnTheSummons(intent)
       return
     }
 
@@ -261,6 +254,49 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  /**
+   * A summons that arrives while this activity is already up.
+   *
+   * The hand-off in [onCreate] only runs when the activity is created, and a phone that still
+   * points at this activity by name (see the note there) does not create it twice: Android
+   * brings the task that already holds it to the front and delivers the summons here instead.
+   * Without this, holding the power button while Yoru sat in the task switcher brought the
+   * whole app up and no panel at all - the thing the panel exists to stop.
+   *
+   * Other intents are deliberately left where they are. Nothing in this activity reads the
+   * intent after the first composition, so calling `setIntent` for them would change nothing
+   * today and quietly change where a share lands the day that stops being true.
+   */
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    if (intent.action in SUMMONS) handOnTheSummons(intent)
+  }
+
+  /**
+   * Hands a summons to the panel and gets this activity out of the way.
+   *
+   * [Intent.FLAG_ACTIVITY_NEW_TASK] because the panel is not a screen of this app's task and
+   * must not be put into it: in a task of its own it draws over whatever the phone was already
+   * showing, which is the whole idea. The manifest keeps it there with an empty `taskAffinity`;
+   * this flag is the same statement made at the one call site that could get it wrong.
+   *
+   * Then this task goes back where it came from. Being summoned pulled it to the front, and
+   * leaving it there puts Yoru's conversation behind a panel meant to be over the app somebody
+   * was actually using - and leaves the app on screen when the panel closes. `moveTaskToBack`
+   * reports a refusal rather than throwing, so the finish that follows stands on its own.
+   */
+  private fun handOnTheSummons(summons: Intent?) {
+    startActivity(
+      Intent(this, AssistActivity::class.java).apply {
+        action = summons?.action
+        summons?.extras?.let { putExtras(it) }
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+      }
+    )
+    runCatching { moveTaskToBack(true) }
+    finish()
   }
 }
 
