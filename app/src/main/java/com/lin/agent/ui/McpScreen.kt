@@ -206,6 +206,8 @@ private fun ServerCard(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+      // Said here as well as on the form, because a server added months ago is read here.
+      InTheClearNote(status.server.url)
       // The headers are named, never shown: this is a screen somebody might hold up to show
       // somebody else what is going wrong, and the value is a credential.
       val headers = status.server.authHeaders()
@@ -325,6 +327,7 @@ private fun ServerForm(
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
+    InTheClearNote(url)
     OutlinedTextField(
       value = name,
       onValueChange = onName,

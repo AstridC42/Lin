@@ -783,6 +783,10 @@
   <string name="widget_answer_description">Your latest question and Yoru\'s answer, with a microphone for the next one.</string>
   <string name="widget_empty">Ask Yoru something and the answer shows here.</string>
   <string name="widget_open">Open Yoru</string>
+  <!-- Shown under an http:// address that is not on the user's own network. -->
+  <string name="not_encrypted">Not encrypted. This address starts with http://, so anything sent
+    to it - including any key or token above - travels where it can be read. Fine on your own
+    network; not over the internet.</string>
   <string name="widget_quick_today">Today</string>
   <string name="widget_quick_missed">Missed</string>
   <string name="widget_quick_music">Music</string>

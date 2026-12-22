@@ -24,6 +24,7 @@ import com.lin.agent.core.mcp.portalServersIn
 import com.lin.agent.core.mcp.portalToolNamed
 import com.lin.agent.core.mcp.toggleArguments
 import com.lin.agent.core.settings.SettingsRepository
+import com.lin.agent.core.web.withoutSecrets
 import com.lin.agent.engine.AgentTool
 import com.lin.agent.engine.mcp.McpServer
 import com.lin.agent.engine.mcp.RemoteTool
@@ -116,7 +117,7 @@ constructor(
           reported.add(ServerStatus(server, toolCount = remote.size, throughPortal = portal))
         }
         .onFailure { failure ->
-          Log.w(TAG, "${server.url} would not list its tools", failure)
+          Log.w(TAG, "${withoutSecrets(server.url)} would not list its tools", failure)
           reported.add(
             ServerStatus(server, trouble = failure.message ?: failure::class.simpleName.orEmpty())
           )
@@ -163,7 +164,7 @@ constructor(
       switch(client, listed, Portal.TOGGLE_ALL, wanted) ||
         wanted.any { one -> switch(client, listed, Portal.TOGGLE_ONE, listOf(one)) }
     if (!switched) {
-      Log.w(TAG, "A portal at ${client.server.url} could not be opened")
+      Log.w(TAG, "A portal at ${withoutSecrets(client.server.url)} could not be opened")
       return listed
     }
 

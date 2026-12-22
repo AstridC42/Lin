@@ -145,7 +145,6 @@ dependencies {
   implementation(project(":engine"))
   // Photo cut-out: the interactive segmenter. See model/Segmenter.
   implementation(libs.tasks.vision)
-  implementation(libs.kotlinx.coroutines.play.services)
   // Home screen widgets. See widget/.
   implementation(libs.glance.appwidget)
   // Yoru's own voice and hearing, on the phone. See voice/LinVoice and voice/LinEars.
