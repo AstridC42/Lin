@@ -60,6 +60,48 @@ fun refusePress(label: String): Refusal? {
 }
 
 /**
+ * The same list in Hebrew, because an English-only list is no list at all on a Hebrew phone.
+ *
+ * This is the hole the English list left: every bank, shop and delivery app on a phone set to
+ * Hebrew labels its one irreversible button in Hebrew, and `refusePress` waved all of them
+ * through. The words are listed in the forms a button actually carries - the bare verb and the
+ * infinitive both, since Hebrew buttons use either ("מחק" and "למחוק" are different words to a
+ * tokeniser).
+ *
+ * Two words are deliberately **not** here. "אישור" and "אשר" on their own are Hebrew for OK:
+ * they are on the dismiss button of every harmless dialog ever written, and refusing them
+ * would leave Yoru unable to close a message box - the "refuses at random" failure this file's
+ * header warns about. They appear here only in the phrases where the consequence is named as
+ * well ("אשר תשלום"), which is how the dangerous ones are actually written.
+ *
+ * Two of these do catch an innocent button now and then - "הזמן" is both "order" and "the
+ * time", "כניסה" is both "sign in" and "entrance" - and that is the direction to be wrong in.
+ * A refusal costs one sentence asking the person to press it themselves; the other mistake
+ * costs them money.
+ */
+private val HEBREW: List<List<String>> =
+  listOf(
+    // Spending.
+    listOf("שלם"), listOf("לשלם"), listOf("תשלום"), listOf("לתשלום"),
+    listOf("קנה"), listOf("לקנות"), listOf("רכוש"), listOf("רכישה"),
+    listOf("הזמן"), listOf("להזמין"), listOf("הזמנה"),
+    listOf("העבר"), listOf("להעביר"), listOf("העברה"),
+    listOf("תרום"), listOf("לתרום"), listOf("תרומה"),
+    listOf("הירשם"), listOf("מנוי"),
+    listOf("שלח", "כסף"), listOf("אשר", "תשלום"),
+    listOf("אישור", "תשלום"), listOf("בצע", "הזמנה"),
+    // Destruction.
+    listOf("מחק"), listOf("למחוק"), listOf("מחיקה"), listOf("מחק", "חשבון"),
+    listOf("הסר"), listOf("להסיר"), listOf("הסר", "התקנה"),
+    listOf("אפס"), listOf("איפוס"), listOf("לצמיתות"),
+    listOf("השבת"), listOf("סגור", "חשבון"), listOf("אשר", "מחיקה"),
+    // Identity and agreement.
+    listOf("התחבר"), listOf("התחברות"), listOf("היכנס"), listOf("כניסה"),
+    listOf("הרשמה"), listOf("מסכים"), listOf("אני", "מסכים"),
+    listOf("אפשר"), listOf("לאשר"),
+  )
+
+/**
  * Phrases Yoru never presses, as word sequences.
  *
  * Money, destruction and identity. Deliberately short: a list long enough to cover everything
@@ -81,7 +123,8 @@ private val NEVER: List<List<String>> =
     // Identity and agreement.
     listOf("sign", "in"), listOf("log", "in"), listOf("accept"), listOf("agree"),
     listOf("i", "agree"), listOf("allow"), listOf("grant"), listOf("authorise"), listOf("authorize"),
-  )
+  ) + HEBREW
+
 
 /** Whether [words] contains [phrase] as consecutive whole words. */
 private fun containsPhrase(words: List<String>, phrase: List<String>): Boolean {

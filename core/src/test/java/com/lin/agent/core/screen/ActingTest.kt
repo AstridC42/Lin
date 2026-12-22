@@ -50,6 +50,36 @@ class ActingTest {
   }
 
   @Test
+  fun `the Hebrew ones are refused too`() {
+    for (label in listOf(
+      // Spending: pay, to pay, payment, buy, purchase, order, transfer, donate, subscribe.
+      "שלם", "לשלם", "תשלום", "שלם עכשיו", "קנה", "רכישה", "בצע הזמנה", "העבר כסף", "תרומה", "מנוי",
+      // Destruction: delete, to delete, delete account, remove, uninstall, reset, permanently.
+      "מחק", "למחוק", "מחק חשבון", "הסר", "הסר התקנה", "איפוס", "מחיקה לצמיתות",
+      // Identity: sign in, sign up, I agree, allow.
+      "התחבר", "התחברות", "הרשמה", "אני מסכים", "אפשר",
+    )) assertNotNull("should refuse \"$label\"", refusePress(label))
+  }
+
+  @Test
+  fun `OK is still OK in Hebrew`() {
+    // The dismiss button of every harmless dialog ever written. Refusing it would leave Yoru
+    // unable to close a message box; the phrases that name a consequence are refused instead.
+    assertNull(refusePress("אישור"))
+    assertNull(refusePress("אשר"))
+    assertNotNull(refusePress("אשר תשלום"))
+    assertNotNull(refusePress("אישור תשלום"))
+  }
+
+  @Test
+  fun `ordinary Hebrew buttons are not refused`() {
+    // Next, back, search, open, play, settings, send (a message - that is staged elsewhere).
+    for (label in listOf("הבא", "חזור", "חיפוש", "פתח", "נגן", "הגדרות", "שלח")) {
+      assertNull("should allow \"$label\"", refusePress(label))
+    }
+  }
+
+  @Test
   fun `ordinary buttons are not refused`() {
     for (label in listOf("Next", "Back", "Search", "Open", "Play", "Settings", "Add to list", "Refresh")) {
       assertNull("should allow \"$label\"", refusePress(label))
