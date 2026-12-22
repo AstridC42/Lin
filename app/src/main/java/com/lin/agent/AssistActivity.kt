@@ -64,16 +64,25 @@ class AssistActivity : ComponentActivity() {
     // opens a panel nobody can see. Off by default, because a panel over a locked phone shows
     // the conversation to whoever is holding it. Read blocking, and it has to be: the window
     // flags are set before the first frame or not at all.
+    //
+    // With a deadline on it, though. This is the main thread, before the first frame, in the
+    // one path that has to feel instant - and on a cold summons it is also the first time
+    // anything has asked the settings file for a value, which means a disk read. If that read
+    // is slow enough to be felt, the panel opens without this one flag rather than making
+    // somebody wait for it: the wrong answer here is a panel they cannot see, and the wrong
+    // answer there is no panel at all.
     val overLockScreen =
       runCatching {
           kotlinx.coroutines.runBlocking {
-            EntryPointAccessors.fromApplication(applicationContext, SettingsEntryPoint::class.java)
-              .settings()
-              .answerWhenLocked
-              .first()
+            kotlinx.coroutines.withTimeoutOrNull(SETTING_WAIT_MS) {
+              EntryPointAccessors.fromApplication(applicationContext, SettingsEntryPoint::class.java)
+                .settings()
+                .answerWhenLocked
+                .first()
+            }
           }
         }
-        .getOrDefault(false)
+        .getOrNull() ?: false
     if (overLockScreen) {
       setShowWhenLocked(true)
       setTurnScreenOn(true)
@@ -145,6 +154,9 @@ class AssistActivity : ComponentActivity() {
 
     /** Set by the home screen bar: open with the keyboard up and the microphone shut. */
     const val EXTRA_TYPE = "com.lin.agent.extra.TYPE"
+
+    /** How long the panel will wait for one setting before opening without it. */
+    private const val SETTING_WAIT_MS = 250L
   }
 }
 
