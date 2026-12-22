@@ -147,20 +147,18 @@ for later; Settings has a search box for finding any of it again. The
 [install guide](docs/INSTALL.md) covers the warnings Android and Samsung show for apps from
 outside the Play Store.
 
-There are two downloads there, and the difference is worth knowing before you pick one:
+**Everything Yoru publishes is a beta, and there is exactly one of them on that page** - the
+newest, built from the newest code, replacing the one before it. There is no stable track, and
+that is a choice rather than a stage this app has not reached: one person builds it, nothing is
+tested on a phone except by using it, and a second, older download only ever answered "which of
+these two is broken" wrongly.
 
-- **The test build** (`yoru-0.1.0-dev.…`) is published from every push to `main` and is the one
-  with the current work in it. It also has whatever broke this week.
-- **The stable release** (`yoru-v…`) is cut by hand and is usually older - at the time of
-  writing, considerably older.
+So expect the newest thing to be the broken thing, and keep your own backups of anything you
+would be sorry to lose. Every build is signed with the same key, so each installs over the last
+without losing your models, memories or settings.
 
-Take the version numbers at face value rather than the word "latest". GitHub's
-`releases/latest` means *the newest release that is not a pre-release*, and every test build is
-marked as one - so that link serves the hand-cut stable however long ago it was made. This page
-used to point at it, which is a good way to install a two-month-old app and wonder why nothing
-has changed.
-
-Both are signed with the same key, so one installs over the other without losing anything.
+GitHub's `releases/latest` link does not work here: it means *the newest release that is not a
+pre-release*, and every build is marked as one. Use the [releases page](../../releases) itself.
 
 ## Privacy
 

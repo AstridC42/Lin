@@ -910,7 +910,8 @@
   <string name="error_hide_details">Hide details</string>
   <string name="error_dismiss">Dismiss</string>
   <string name="about_heading">About Yoru</string>
-  <string name="about_version">Yoru %1$s</string>
+  <string name="about_version">Yoru %1$s · beta</string>
+  <string name="about_beta">Every Yoru build is a beta. There is no stable version: what you have is the newest one, and the newest thing in it is the one most likely to be broken. Keep your own backups of anything you would be sorry to lose.</string>
   <string name="about_made_by">Built by AstridC42 with Claude Code. Open source.</string>
   <string name="about_copy_debug">Copy debug info</string>
   <string name="about_source">Source code</string>

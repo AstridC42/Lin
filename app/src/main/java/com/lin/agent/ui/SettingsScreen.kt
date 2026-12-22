@@ -2788,6 +2788,13 @@ internal fun ColumnScope.AboutSection(viewModel: SettingsViewModel) {
   val copied = stringResource(R.string.about_copied)
   Section(R.string.about_heading) {
     Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
+    // Said here rather than only on the releases page, because the app is installed once and the
+    // page is read once, and this is the screen somebody is on when something has gone wrong.
+    Text(
+      stringResource(R.string.about_beta),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Text(
       stringResource(R.string.about_made_by),
       style = MaterialTheme.typography.bodySmall,

@@ -1,17 +1,25 @@
 # Clears the Releases page down to what people should download.
 #
-# Run by hand: Actions -> Tidy releases -> Run workflow. It keeps the newest numbered release
-# (yoru-v..., and lin-v... from before the rename), deletes every other release - test builds
-# included - and deletes tags that no release uses any more, like the old app's v0.x and the
-# retired lin-dev. Tags that GitHub has
-# locked to a published immutable release cannot be deleted, and are skipped with a note.
+# Yoru publishes one thing: the newest beta. Each build sweeps the page itself, so this is for
+# putting the page right by hand when something was published out of band or an older release
+# is still sitting there.
+#
+# Run by hand: Actions -> Tidy releases -> Run workflow. It keeps the newest published releases
+# - one of them unless you ask for more - deletes the rest whatever they are called, deletes
+# the release workflow's own abandoned drafts, and deletes tags no release uses any more.
+#
+# Those drafts are not hypothetical: a build is made as a draft and published a step later, so
+# a run cancelled in between leaves one behind with every APK attached. Any other draft is left
+# alone - a draft somebody made and did not publish is not this workflow's to throw away. Tags
+# GitHub has locked to a published immutable release cannot be deleted and are skipped with a
+# note.
 name: Tidy releases
 
 on:
   workflow_dispatch:
     inputs:
-      keep_test_builds:
-        description: 'How many of the newest test builds to keep (0 removes them all)'
+      keep:
+        description: 'How many of the newest releases to keep'
         required: false
         default: '1'
         type: string
@@ -25,24 +33,35 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      KEEP_TEST: ${{ inputs.keep_test_builds }}
+      KEEP: ${{ inputs.keep }}
     steps:
-      - name: Delete old releases
+      - name: Delete every release but the newest
         run: |
           set -uo pipefail
           releases="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
-            --jq '.[] | select(.draft | not) | "\(.created_at) \(.id) \(.tag_name) \(.prerelease)"' | sort -r)"
+            --jq '.[] | select(.draft | not) | "\(.created_at) \(.id) \(.tag_name)"' | sort -r)"
           echo "$releases"
-          # The newest numbered release stays; older numbered ones go. Both prefixes count:
-          # the app was renamed, and a lin-v... release from before that is still a numbered
-          # release, not a test build to sweep away.
-          echo "$releases" | awk '$3 ~ /^(yoru|lin)-v/' | tail -n +2 | while read -r _ id tag _; do
+          # Newest first, so everything past the ones being kept is older than them. No
+          # distinction by name: there is one kind of release now, and a leftover from an older
+          # scheme is exactly what this is for.
+          echo "$releases" | tail -n +$(( ${KEEP:-1} + 1 )) | while read -r _ id tag; do
             echo "Deleting release $tag"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || echo "::warning::Could not delete $tag"
           done
-          # Test builds: keep the newest KEEP_TEST of them.
-          echo "$releases" | awk '$3 !~ /^(yoru|lin)-v/' | tail -n +$(( ${KEEP_TEST:-1} + 1 )) | while read -r _ id tag _; do
-            echo "Deleting release $tag"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || echo "::warning::Could not delete $tag"
-          done
+
+      - name: Delete the release workflow's abandoned drafts
+        run: |
+          set -uo pipefail
+          # Only this workflow's own tag shape. Any other draft is somebody's and stays.
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
+            --jq '.[] | select(.draft) | "\(.id) \(.tag_name)"' |
+            while read -r id tag; do
+              if echo "$tag" | grep -qE '^(yoru|lin)-0\.1\.0-dev\.[0-9]+$'; then
+                echo "Deleting the abandoned draft $tag"
+                gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id" || echo "::warning::Could not delete $tag"
+              else
+                echo "Leaving the draft $tag alone"
+              fi
+            done
 
       - name: Delete tags no release uses
         run: |
