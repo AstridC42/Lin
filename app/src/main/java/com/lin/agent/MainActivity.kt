@@ -150,6 +150,8 @@ class MainActivity : ComponentActivity() {
             SETTINGS -> CONVERSATION
             SETUP -> CONVERSATION
             MEMORY, TRAINING, BACKUP -> SETTINGS
+            // Opened from the conversation's drawer, so back goes where it was opened from.
+            TASKS -> CONVERSATION
             // A share has no settings screen behind it, so back goes where the user would
             // otherwise have been.
             DOCUMENTS -> if (shared != null) CONVERSATION else SETTINGS
@@ -200,6 +202,7 @@ class MainActivity : ComponentActivity() {
           TRAINING -> TrainingScreen(onBack = { screen = SETTINGS })
           BACKUP -> BackupScreen(onBack = { screen = SETTINGS })
           MCP -> com.lin.agent.ui.McpScreen(onBack = { screen = SETTINGS })
+          TASKS -> com.lin.agent.ui.TasksScreen(onBack = { screen = CONVERSATION })
           DOCUMENTS ->
             DocumentsScreen(
               // A share has no settings screen behind it, so back goes where the user would
@@ -218,6 +221,7 @@ class MainActivity : ComponentActivity() {
               // The empty state's button goes to the same screen the gear does, which is where
               // the downloads live. One place to manage models, not two.
               onGetModel = { screen = SETTINGS },
+              onOpenTasks = { screen = TASKS },
             )
         }
         }
@@ -323,6 +327,7 @@ private const val TRAINING = "training"
 private const val BACKUP = "backup"
 private const val SETUP = "setup"
 private const val MCP = "mcp"
+private const val TASKS = "tasks"
 
 /** Reading one setting from an activity, without making the activity a view model's owner. */
 @dagger.hilt.EntryPoint
