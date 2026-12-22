@@ -44,7 +44,11 @@ a company's cloud unless you point it there.
 - Voice in and out with **Yoru's own voice and hearing**, on the phone (no Google speech
   services needed); Yoru can be set as the phone's default digital assistant. Voice conversations
   can carry on in the background, with the screen off or another app open.
-- Home screen widgets: an "Ask Yoru" bar (type, talk, or one-tap questions) and Yoru's last answer.
+- **Home screen widgets**, in Yoru's own colours rather than the wallpaper's: an "Ask Yoru" bar
+  with three ways in - the mark opens the app, the bar opens the panel with the keyboard up, the
+  brass disc opens it listening - which shrinks to two cells and grows a row of one-tap
+  questions; and Yoru's last answer as a card, with the question above it and a microphone for
+  the next one.
 - Shows the model's thinking when the model supports it, and a Stop that stops it where it is.
 - **Two layouts:** *Instrument*, where a brass dial is home and voice comes first, or *Foundry*,
   where the conversation is home and the dial shrinks to a mic. Settings → Layout.

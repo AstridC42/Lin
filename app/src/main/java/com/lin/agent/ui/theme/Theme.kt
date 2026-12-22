@@ -60,7 +60,11 @@ private val Danger = Color(0xFFFF8A70)
 private val BloodRed = Color(0xFF4A1A12)
 private val CopperDeep = Color(0xFF33200F)
 
-private val LinDark =
+/**
+ * Shared with the home screen widgets, which are drawn by the launcher and so cannot read this
+ * app's theme: they build their own colours from these two schemes. One palette, two frames.
+ */
+internal val LinDark =
   darkColorScheme(
     primary = BrassBright,
     onPrimary = Soot,
@@ -95,7 +99,7 @@ private val LinDark =
     onErrorContainer = Parchment,
   )
 
-private val LinLight =
+internal val LinLight =
   lightColorScheme(
     // Brass darkened until it reads as text on parchment.
     primary = Color(0xFF7A4D06),

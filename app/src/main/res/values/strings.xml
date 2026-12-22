@@ -778,10 +778,20 @@
   <string name="voice_session_stop">Stop</string>
   <string name="widget_ask">Ask Yoru</string>
   <string name="widget_ask_label">Ask Yoru</string>
-  <string name="widget_ask_description">Type or talk to Yoru from the home screen.</string>
+  <string name="widget_ask_description">A bar to type or talk to Yoru from the home screen. Taller, it adds the questions worth one tap.</string>
   <string name="widget_answer_label">Yoru: last answer</string>
-  <string name="widget_answer_description">Your latest question and Yoru\'s answer.</string>
+  <string name="widget_answer_description">Your latest question and Yoru\'s answer, with a microphone for the next one.</string>
   <string name="widget_empty">Ask Yoru something and the answer shows here.</string>
+  <string name="widget_open">Open Yoru</string>
+  <string name="widget_quick_today">Today</string>
+  <string name="widget_quick_missed">Missed</string>
+  <string name="widget_quick_music">Music</string>
+  <!-- The three lines of the picker's preview card. Nothing real is shown there: the preview
+       is drawn before the widget is placed, and somebody else's answer is not Yoru's to put
+       in a shop window. -->
+  <string name="widget_preview_title">YORU</string>
+  <string name="widget_preview_question">What have I got on today?</string>
+  <string name="widget_preview_answer">Two things: the dentist at four, and Dana\'s train gets in at seven.</string>
   <string name="own_voice_title">Yoru\'s own voice and hearing</string>
   <string name="own_voice_detail">Speaks and listens with models on this phone: nothing goes to Google, and it works offline. Until they are downloaded, the phone\'s own voice and speech recognition are used.</string>
   <string name="own_voice_voice">Voice</string>

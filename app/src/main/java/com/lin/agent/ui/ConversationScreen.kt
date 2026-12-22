@@ -444,6 +444,8 @@ fun AssistPanel(
   launch: Launch = Launch.ASSIST,
   spoken: String = "",
   token: String = "",
+  /** Opened to be typed at - the home screen bar - so the cursor starts in the box. */
+  typing: Boolean = false,
   onClose: () -> Unit = {},
   /** Opens the full app, for the one thing the panel cannot do: downloading a model. */
   onGetModel: () -> Unit = {},
@@ -526,6 +528,7 @@ fun AssistPanel(
             launch = launch,
             spoken = spoken,
             token = token,
+            typeFirst = typing,
             // Takes what is left of the panel rather than all of it, so a one-line answer is
             // a one-line panel.
             fillHeight = false,
@@ -552,6 +555,8 @@ private fun ColumnScope.ConversationBody(
   spoken: String,
   token: String,
   fillHeight: Boolean,
+  /** The cursor starts in the box, because what opened this was somebody tapping a text box. */
+  typeFirst: Boolean = false,
   /** Flex mode: the conversation takes the top half and nothing spans the crease. */
   halfHeight: Boolean = false,
   onGetModel: () -> Unit,
@@ -1013,7 +1018,7 @@ private fun ColumnScope.ConversationBody(
         if (instrument) typing = false
       },
       brassMic = !instrument,
-      focusOnStart = instrument,
+      focusOnStart = instrument || typeFirst,
       // Back to the bar when the box is left empty: it was only ever summoned to type in.
       onBlur = {
         if (instrument && draft.isBlank() && state.attached.isEmpty()) typing = false

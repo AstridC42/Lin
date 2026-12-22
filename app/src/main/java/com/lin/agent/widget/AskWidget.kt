@@ -19,16 +19,14 @@ package com.lin.agent.widget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.Image
-import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -36,9 +34,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -48,7 +45,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -60,11 +56,28 @@ import com.lin.agent.voice.WakeService
 
 /** Ways into Yoru from a widget, shared by both of them. */
 internal object WidgetActions {
-  /** The app, to type. */
-  fun open(context: Context) = Intent(context, MainActivity::class.java)
+  /** The app, with the conversation and everything behind it. */
+  fun open(context: Context) =
+    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
   /** The assistant panel, already listening - the same as the "listen" shortcut. */
-  fun listen(context: Context) = Intent().setClassName(context, "com.lin.agent.ListenActivity")
+  fun listen(context: Context) =
+    Intent()
+      .setClassName(context, "com.lin.agent.ListenActivity")
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+  /**
+   * The assistant panel with the keyboard up, which is what tapping a search bar should do.
+   *
+   * It does not open the whole app: somebody tapping a bar on their home screen wants to ask
+   * one thing and go back to what they were doing, and the panel closes back onto the home
+   * screen instead of leaving them inside Yoru.
+   */
+  fun type(context: Context) =
+    Intent(context, AssistActivity::class.java)
+      .putExtra(AssistActivity.EXTRA_TYPE, true)
+      .setData("yoru://type".toUri())
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
   /**
    * The assistant panel, asking [question] straight away. No token, so every tap is its own
@@ -73,93 +86,135 @@ internal object WidgetActions {
   fun ask(context: Context, question: String) =
     Intent(context, AssistActivity::class.java)
       .putExtra(WakeService.EXTRA_SAID, question)
-      .setData(Uri.parse("lin://ask/" + Uri.encode(question)))
+      .setData(("yoru://ask/" + Uri.encode(question)).toUri())
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }
 
 /**
- * "Ask Yoru" on the home screen: a pill like a search bar. Tap it to type, tap the microphone to
- * talk. Given more height, it adds a row of things to ask with one tap.
+ * "Ask Yoru" on the home screen: a brass-rimmed bar with three ways in.
+ *
+ * Three, because a bar with one tap target wastes the row it occupies. The mark opens the app
+ * where the conversations are; the bar itself opens the panel with the keyboard up; the disc
+ * opens the panel listening. Given a second row of height it adds the questions worth a single
+ * tap, each of which goes straight to an answer without passing through a keyboard.
  */
 class AskWidget : GlanceAppWidget() {
 
-  override val sizeMode = SizeMode.Responsive(setOf(SMALL, TALL))
+  override val sizeMode = SizeMode.Responsive(setOf(NARROW, BAR, TALL))
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
-    provideContent { GlanceTheme { AskContent() } }
+    provideContent { GlanceTheme(colors = YoruWidgetColors) { AskContent() } }
   }
 
   @Composable
   private fun AskContent() {
     val context = LocalContext.current
     val size = LocalSize.current
-    Column(modifier = GlanceModifier.fillMaxSize().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-      Row(
-        modifier =
-          GlanceModifier.fillMaxWidth()
-            .height(52.dp)
-            .background(GlanceTheme.colors.surface)
-            .cornerRadius(26.dp)
-            .padding(start = 12.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+      modifier = GlanceModifier.fillMaxSize().appWidgetBackground(),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Rimmed(
+        radius = 26.dp,
+        fill = GlanceTheme.colors.surfaceVariant,
+        modifier = GlanceModifier.fillMaxWidth().height(52.dp),
       ) {
-        Image(ImageProvider(R.drawable.yoru_logo), contentDescription = null, modifier = GlanceModifier.size(28.dp))
-        Text(
-          context.getString(R.string.widget_ask),
-          style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 16.sp),
-          modifier = GlanceModifier.defaultWeight().padding(start = 10.dp).clickable(actionStartActivity(WidgetActions.open(context))),
-        )
-        Box(
-          modifier =
-            GlanceModifier.size(40.dp)
-              .background(GlanceTheme.colors.primary)
-              .cornerRadius(20.dp)
-              .clickable(actionStartActivity(WidgetActions.listen(context))),
-          contentAlignment = Alignment.Center,
+        Row(
+          modifier = GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 5.dp),
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Image(
-            ImageProvider(R.drawable.ic_mic),
-            contentDescription = context.getString(R.string.speak),
-            colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
-            modifier = GlanceModifier.size(20.dp),
+          YoruMark(
+            size = 24.dp,
+            action = actionStartActivity(WidgetActions.open(context)),
+            description = context.getString(R.string.widget_open),
+          )
+          if (size.width >= BAR.width) {
+            Text(
+              context.getString(R.string.widget_ask),
+              maxLines = 1,
+              style =
+                TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 15.sp),
+              modifier =
+                GlanceModifier.defaultWeight()
+                  .padding(start = 10.dp, end = 8.dp)
+                  .clickable(actionStartActivity(WidgetActions.type(context))),
+            )
+          } else {
+            // Two cells wide: no room for the words, but the space is still the way in to
+            // typing. A Box rather than a Spacer, because a spacer takes no clicks.
+            Box(
+              modifier =
+                GlanceModifier.defaultWeight()
+                  .fillMaxSize()
+                  .clickable(actionStartActivity(WidgetActions.type(context))),
+              content = {},
+            )
+          }
+          MicDisc(
+            size = 42.dp,
+            action = actionStartActivity(WidgetActions.listen(context)),
+            description = context.getString(R.string.speak),
           )
         }
       }
       if (size.height >= TALL.height) {
-        Spacer(GlanceModifier.height(8.dp))
+        Spacer(GlanceModifier.height(6.dp))
         Row(modifier = GlanceModifier.fillMaxWidth()) {
-          listOf(R.string.empty_today, R.string.empty_missed, R.string.empty_music).forEachIndexed { index, question ->
+          QUICK.forEachIndexed { index, (label, question) ->
             if (index > 0) Spacer(GlanceModifier.width(6.dp))
-            Chip(context.getString(question), GlanceModifier.defaultWeight())
+            Quick(label = label, question = question, modifier = GlanceModifier.defaultWeight())
           }
         }
       }
     }
   }
 
+  /**
+   * One question, one tap.
+   *
+   * The chip says a word and sends a sentence. A chip wide enough for "What have I got on
+   * today?" is a chip three to a row cannot be, and the word is what somebody reads at arm's
+   * length anyway; the sentence is what Yoru is asked.
+   */
   @Composable
-  private fun Chip(question: String, modifier: GlanceModifier) {
+  private fun Quick(label: Int, question: Int, modifier: GlanceModifier) {
     val context = LocalContext.current
-    Box(
+    Rimmed(
+      radius = 14.dp,
+      fill = GlanceTheme.colors.primaryContainer,
       modifier =
         modifier
-          .height(44.dp)
-          .background(GlanceTheme.colors.secondaryContainer)
-          .cornerRadius(16.dp)
-          .padding(horizontal = 8.dp)
-          .clickable(actionStartActivity(WidgetActions.ask(context, question))),
-      contentAlignment = Alignment.Center,
+          .height(40.dp)
+          .clickable(actionStartActivity(WidgetActions.ask(context, context.getString(question)))),
     ) {
       Text(
-        question,
-        maxLines = 2,
-        style = TextStyle(color = GlanceTheme.colors.onSecondaryContainer, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+        context.getString(label),
+        maxLines = 1,
+        style =
+          TextStyle(
+            color = GlanceTheme.colors.onPrimaryContainer,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+          ),
       )
     }
   }
 
   private companion object {
-    val SMALL = DpSize(180.dp, 56.dp)
-    val TALL = DpSize(250.dp, 110.dp)
+    /** Two cells: no room for words, so the mark and the microphone and nothing else. */
+    val NARROW = DpSize(110.dp, 56.dp)
+    /** The bar as it is meant to be seen. */
+    val BAR = DpSize(180.dp, 56.dp)
+    /** A second row, for the questions worth a single tap. */
+    val TALL = DpSize(180.dp, 104.dp)
+
+    /** The word on the chip, and the question it sends. */
+    val QUICK =
+      listOf(
+        R.string.widget_quick_today to R.string.empty_today,
+        R.string.widget_quick_missed to R.string.empty_missed,
+        R.string.widget_quick_music to R.string.empty_music,
+      )
   }
 }
 
