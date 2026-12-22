@@ -961,6 +961,23 @@
     <string name="bar_type">Type</string>
     <string name="bar_photo">Photo</string>
     <string name="layout_title">Layout</string>
+
+    <!-- How Yoru is dressed: the palette, day or night, how big the text, true black. -->
+    <string name="look_title">Look</string>
+    <string name="theme_astrid">Soot &amp; brass</string>
+    <string name="theme_verdigris">Verdigris</string>
+    <string name="theme_ember">Ember</string>
+    <string name="theme_ink">Ink</string>
+    <string name="theme_wallpaper">Wallpaper</string>
+    <string name="look_mode_system">Follow phone</string>
+    <string name="look_mode_light">Light</string>
+    <string name="look_mode_dark">Dark</string>
+    <string name="look_text_small">Small</string>
+    <string name="look_text_normal">Normal</string>
+    <string name="look_text_large">Large</string>
+    <string name="look_text_larger">Larger</string>
+    <string name="look_black">True black</string>
+    <string name="look_black_detail">Dark grounds go to black. Saves power on an OLED screen.</string>
     <string name="layout_instrument">Instrument</string>
     <string name="layout_instrument_detail">Voice first. A brass dial is home.</string>
     <string name="layout_foundry">Foundry</string>

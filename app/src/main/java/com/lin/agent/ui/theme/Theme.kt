@@ -24,6 +24,11 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -33,105 +38,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.lin.agent.R
+import com.lin.agent.SettingsEntryPoint
+import com.lin.agent.core.look.AppTheme
+import com.lin.agent.core.look.Look
+import com.lin.agent.core.look.ThemeMode.Companion.dark
+import dagger.hilt.android.EntryPointAccessors
 
 /*
- * Yoru's look: soot-black grounds, aged brass for the one primary action, copper as the second
- * metal and verdigris for anything that is live (a server answering, a step that worked).
- * Dark is the default; light swaps the ground to parchment and darkens the metals so they stay
- * readable as text. The rim colour (`outline`) is the brass edge the dial and cards are drawn
- * with.
- *
- * The rule the colours keep: a state that matters is never signalled by hue alone.
+ * Yoru's look, in two halves: the colours are in Palettes.kt, which is where the four palettes
+ * and the wallpaper option live, and the type and shapes are here. They are the half that does
+ * not change with the palette - a different metal does not want a different alphabet.
  */
-
-// Dark theme tokens.
-private val Soot = Color(0xFF14110D)
-private val SootRaised = Color(0xFF1B150E)
-private val SootCard = Color(0xFF211A12)
-private val SootHigh = Color(0xFF2C2318)
-private val SootLine = Color(0xFF4A3A20)
-private val Parchment = Color(0xFFEDE3CC)
-private val ParchmentMuted = Color(0xFFB3A382)
-private val BrassBright = Color(0xFFE3A63A)
-private val BrassRim = Color(0xFF8C6A2A)
-private val Copper = Color(0xFFD98A3D)
-private val Verdigris = Color(0xFF58C4AA)
-private val Danger = Color(0xFFFF8A70)
-private val BloodRed = Color(0xFF4A1A12)
-private val CopperDeep = Color(0xFF33200F)
-
-/**
- * Shared with the home screen widgets, which are drawn by the launcher and so cannot read this
- * app's theme: they build their own colours from these two schemes. One palette, two frames.
- */
-internal val LinDark =
-  darkColorScheme(
-    primary = BrassBright,
-    onPrimary = Soot,
-    // The person's own bubble: a darker brass-brown, never a second accent.
-    primaryContainer = SootHigh,
-    onPrimaryContainer = Parchment,
-    secondary = Copper,
-    onSecondary = Soot,
-    // Where a staged action lives: written, not sent.
-    secondaryContainer = CopperDeep,
-    onSecondaryContainer = Parchment,
-    tertiary = Verdigris,
-    onTertiary = Soot,
-    tertiaryContainer = Color(0xFF14302B),
-    onTertiaryContainer = Parchment,
-    background = Soot,
-    onBackground = Parchment,
-    surface = Soot,
-    onSurface = Parchment,
-    surfaceContainerLowest = Color(0xFF0E0C09),
-    surfaceContainerLow = SootRaised,
-    surfaceContainer = SootCard,
-    surfaceContainerHigh = SootHigh,
-    surfaceContainerHighest = Color(0xFF3A2E1E),
-    surfaceVariant = SootRaised,
-    onSurfaceVariant = ParchmentMuted,
-    outline = BrassRim,
-    outlineVariant = SootLine,
-    error = Danger,
-    onError = Soot,
-    errorContainer = BloodRed,
-    onErrorContainer = Parchment,
-  )
-
-internal val LinLight =
-  lightColorScheme(
-    // Brass darkened until it reads as text on parchment.
-    primary = Color(0xFF7A4D06),
-    onPrimary = Color(0xFFF7EFD9),
-    primaryContainer = Color(0xFFE4D6B0),
-    onPrimaryContainer = Color(0xFF1E1710),
-    secondary = Color(0xFF9A4A1E),
-    onSecondary = Color(0xFFF7EFD9),
-    secondaryContainer = Color(0xFFF0DCC0),
-    onSecondaryContainer = Color(0xFF1E1710),
-    tertiary = Color(0xFF1F6F63),
-    onTertiary = Color(0xFFF7EFD9),
-    tertiaryContainer = Color(0xFFCDE6DD),
-    onTertiaryContainer = Color(0xFF0D2A25),
-    background = Color(0xFFEFE4C8),
-    onBackground = Color(0xFF1E1710),
-    surface = Color(0xFFEFE4C8),
-    onSurface = Color(0xFF1E1710),
-    surfaceContainerLowest = Color(0xFFE6DABB),
-    surfaceContainerLow = Color(0xFFF7EFD9),
-    surfaceContainer = Color(0xFFF7EFD9),
-    surfaceContainerHigh = Color(0xFFE9DDBE),
-    surfaceContainerHighest = Color(0xFFDDCFA8),
-    surfaceVariant = Color(0xFFF7EFD9),
-    onSurfaceVariant = Color(0xFF5E4F34),
-    outline = Color(0xFF8A6A2A),
-    outlineVariant = Color(0xFFCDBE97),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFF7EFD9),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
-  )
 
 /**
  * Three voices, each used for what it is good at.
@@ -165,6 +82,30 @@ private fun sans(size: Float, line: Float, weight: FontWeight = FontWeight.Norma
 private fun mono(size: Float, line: Float, weight: FontWeight = FontWeight.Medium, spacing: Float = 0.02f) =
   TextStyle(fontFamily = Mono, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.em)
 
+/**
+ * The readable faces follow the text size somebody asked for; the pixel face does not. BigBlue
+ * Terminal is a bitmap face drawn at multiples of 16, and at 18.4sp it does not get larger, it
+ * gets furry - so the wordmark and the big numerals stay where they are while the body text,
+ * which is what a text-size setting is actually for, moves.
+ */
+private fun TextStyle.at(scale: Float) = copy(fontSize = fontSize * scale, lineHeight = lineHeight * scale)
+
+private fun Typography.at(scale: Float): Typography =
+  if (scale == 1f) this
+  else
+    copy(
+      headlineMedium = headlineMedium.at(scale),
+      headlineSmall = headlineSmall.at(scale),
+      titleMedium = titleMedium.at(scale),
+      titleSmall = titleSmall.at(scale),
+      bodyLarge = bodyLarge.at(scale),
+      bodyMedium = bodyMedium.at(scale),
+      bodySmall = bodySmall.at(scale),
+      labelLarge = labelLarge.at(scale),
+      labelMedium = labelMedium.at(scale),
+      labelSmall = labelSmall.at(scale),
+    )
+
 private val LinType =
   Typography(
     displayLarge = display(64, 64),
@@ -197,11 +138,42 @@ private val LinShapes =
     extraLarge = RoundedCornerShape(28.dp),
   )
 
+/**
+ * The last look this process drew with, so the panel does not open in brass and then turn to ink
+ * a frame later. It is only a cache: the stored setting is the truth, and the first panel after
+ * the app is killed still gets one frame of the default.
+ */
+private var lastLook = Look()
+
+/**
+ * Everything the look is made of, read from the settings and kept current. A composable rather
+ * than a parameter because there is nowhere sensible to thread it from: the panel, the app and
+ * the car screen all theme themselves, and none of them has a view model in scope when the theme
+ * goes on.
+ */
+@Composable
+private fun look(): Look {
+  val context = LocalContext.current
+  val settings =
+    remember(context) {
+      EntryPointAccessors.fromApplication(context.applicationContext, SettingsEntryPoint::class.java).settings()
+    }
+  val look by settings.look.collectAsState(initial = lastLook)
+  LaunchedEffect(look) { lastLook = look }
+  return look
+}
+
+/**
+ * @param darkTheme what the phone is set to. A light or dark choice in settings overrules it; the
+ *   default, and the only value any caller passes, is to follow the phone.
+ */
 @Composable
 fun LinTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+  val look = look()
+  val dark = look.mode.dark(darkTheme)
   MaterialTheme(
-    colorScheme = if (darkTheme) LinDark else LinLight,
-    typography = LinType,
+    colorScheme = schemeFor(look.theme, dark = dark, black = look.black, context = LocalContext.current),
+    typography = LinType.at(look.textSize.scale),
     shapes = LinShapes,
     content = content,
   )

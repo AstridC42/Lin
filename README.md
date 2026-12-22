@@ -44,6 +44,11 @@ a company's cloud unless you point it there.
 - Voice in and out with **Yoru's own voice and hearing**, on the phone (no Google speech
   services needed); Yoru can be set as the phone's default digital assistant. Voice conversations
   can carry on in the background, with the screen off or another app open.
+- **Four palettes and a way to set the rest of the look:** *Soot & brass* as drawn, *Verdigris*
+  for the same instrument left in the rain, *Ember* for the inside of the furnace, *Ink* for no
+  metal at all - or the wallpaper's own colours if that is what you want. Day, night or whatever
+  the phone is doing; four text sizes; and true black for an OLED screen. The widgets follow it
+  too. Settings → Look.
 - **Home screen widgets**, in Yoru's own colours rather than the wallpaper's: an "Ask Yoru" bar
   with three ways in - the mark opens the app, the bar opens the panel with the keyboard up, the
   brass disc opens it listening - which shrinks to two cells and grows a row of one-tap

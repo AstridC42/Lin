@@ -342,6 +342,37 @@ class SettingsRepository(private val context: Context) {
   suspend fun setLayout(value: String) = write(LAYOUT, value)
 
   /**
+   * How Yoru is dressed: which palette, day or night, how big the text, and whether the dark
+   * grounds go to true black. Stored as ids, so a palette that is renamed or dropped in a later
+   * version reads as the default rather than as a crash - see [com.lin.agent.core.look.Look].
+   *
+   * Read as one value because it is used as one: the app themes itself from it, and the home
+   * screen widgets, which are drawn in the launcher's process, read the same four keys.
+   */
+  val look: Flow<com.lin.agent.core.look.Look> =
+    kotlinx.coroutines.flow.combine(
+      read(THEME, ""),
+      read(THEME_MODE, ""),
+      read(TEXT_SIZE, ""),
+      read(BLACK_GROUNDS, false),
+    ) { theme, mode, size, black ->
+      com.lin.agent.core.look.Look(
+        theme = com.lin.agent.core.look.AppTheme.from(theme),
+        mode = com.lin.agent.core.look.ThemeMode.from(mode),
+        textSize = com.lin.agent.core.look.TextSize.from(size),
+        black = black,
+      )
+    }
+
+  suspend fun setTheme(value: com.lin.agent.core.look.AppTheme) = write(THEME, value.id)
+
+  suspend fun setThemeMode(value: com.lin.agent.core.look.ThemeMode) = write(THEME_MODE, value.id)
+
+  suspend fun setTextSize(value: com.lin.agent.core.look.TextSize) = write(TEXT_SIZE, value.id)
+
+  suspend fun setBlackGrounds(value: Boolean) = write(BLACK_GROUNDS, value)
+
+  /**
    * Cloudflare's account id and a Browser Run API token, for reading and capturing pages in
    * Cloudflare's Kitesurf browser. Both optional; with both set, Yoru falls back to it for pages
    * it cannot read itself. See [com.lin.agent.core.web.Kitesurf].
@@ -802,6 +833,10 @@ class SettingsRepository(private val context: Context) {
     val NOTES_FOLDER = stringPreferencesKey("notes_folder")
     val NOTES_TO_SELF = booleanPreferencesKey("notes_to_self")
     val LAYOUT = stringPreferencesKey("layout")
+    val THEME = stringPreferencesKey("theme")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
+    val TEXT_SIZE = stringPreferencesKey("text_size")
+    val BLACK_GROUNDS = booleanPreferencesKey("black_grounds")
     val CLOUDFLARE_ACCOUNT = stringPreferencesKey("cloudflare_account")
     val CLOUDFLARE_TOKEN = stringPreferencesKey("cloudflare_token")
     val WEB_IMAGES = booleanPreferencesKey("web_images")

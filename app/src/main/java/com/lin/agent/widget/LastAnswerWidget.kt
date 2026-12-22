@@ -87,8 +87,9 @@ class LastAnswerWidget : GlanceAppWidget() {
         runCatching { DateFormat.getTimeFormat(context).format(Date(it)) }.getOrDefault("")
       }.orEmpty()
     val channel = latest?.channel.orEmpty()
+    val look = widgetLook(context)
     provideContent {
-      GlanceTheme(colors = YoruWidgetColors) { Content(question, answer, at, channel) }
+      GlanceTheme(colors = widgetColors(context, look)) { Content(question, answer, at, channel) }
     }
   }
 
