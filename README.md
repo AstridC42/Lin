@@ -44,6 +44,10 @@ a company's cloud unless you point it there.
 - Voice in and out with **Yoru's own voice and hearing**, on the phone (no Google speech
   services needed); Yoru can be set as the phone's default digital assistant. Voice conversations
   can carry on in the background, with the screen off or another app open.
+- **A task list Yoru keeps**, for the third kind of thing it has to hold on to: not a moment
+  (that is a reminder) or a schedule (a routine), but something open whose only real question is
+  whose move it is. Yoru writes them down as you talk - "I will look into it", "I need you to
+  decide which of these two" - and what is waiting on you is what the drawer shows first.
 - **Four palettes and a way to set the rest of the look:** *Soot & brass* as drawn, *Verdigris*
   for the same instrument left in the rain, *Ember* for the inside of the furnace, *Ink* for no
   metal at all - or the wallpaper's own colours if that is what you want. Day, night or whatever

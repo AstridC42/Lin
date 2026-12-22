@@ -243,6 +243,8 @@ constructor(
   private val attachments: com.lin.agent.model.Attachments,
   @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
   private val tools: com.lin.agent.model.Tools,
+  private val whereWeAre: com.lin.agent.model.WhereWeAre,
+  private val taskBook: com.lin.agent.tasks.TaskBook,
   private val mcp: com.lin.agent.mcp.McpConnections,
   private val confirmations: com.lin.agent.mcp.McpConfirmations,
   private val qdrant: com.lin.agent.web.QdrantClient,
@@ -286,6 +288,17 @@ constructor(
   fun setChannelNote(channel: String, note: String) {
     viewModelScope.launch { settings.setChannelNote(channel, note) }
   }
+
+  /**
+   * How the task list stands, in a few words, for the drawer: "2 waiting on you, 1 in progress".
+   *
+   * Empty when nothing is open, so the drawer shows the plain word instead of a count of
+   * nothing.
+   */
+  val openTasks: kotlinx.coroutines.flow.StateFlow<String> =
+    taskBook.tasks
+      .map { com.lin.agent.core.tasks.taskSummary(it) }
+      .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), "")
 
   /** How the app is laid out: a dial for home, or the conversation. See [AppLayout]. */
   val layout: kotlinx.coroutines.flow.StateFlow<com.lin.agent.core.layout.AppLayout> =
@@ -1461,6 +1474,11 @@ constructor(
             .getOrDefault(emptyList())
         com.lin.agent.core.persona.styleNote(com.lin.agent.core.persona.styleSamples(mine))
       } else ""
+
+    // Which channel a tool should file something under, set here because this is the one place
+    // that runs at the start of every turn and knows both. The engine runs the tools and
+    // deliberately knows nothing about screens.
+    whereWeAre.channel = channel.value
 
     // Where this conversation is filed, and what the user has asked for there. Read here rather
     // than carried on the conversation, so a channel renamed or a note changed takes effect on

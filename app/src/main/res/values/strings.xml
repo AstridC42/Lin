@@ -962,6 +962,21 @@
     <string name="bar_photo">Photo</string>
     <string name="layout_title">Layout</string>
 
+    <!-- The task list: open things, whose move each one is. -->
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_detail">What is open, and whose move it is. Yoru writes these down as you talk; anything finished is forgotten after a week.</string>
+    <string name="tasks_none">Nothing is open.</string>
+    <string name="tasks_needs_you">Waiting on you</string>
+    <string name="tasks_doing">Yoru is on it</string>
+    <string name="tasks_done_heading">Done</string>
+    <string name="tasks_in_channel">In %1$s</string>
+    <string name="tasks_add">Add</string>
+    <string name="tasks_add_hint">Something to keep track of</string>
+    <string name="tasks_done">Mark done</string>
+    <string name="tasks_reopen">Open it again</string>
+    <string name="tasks_forget">Forget it</string>
+    <string name="tasks_open_count">Tasks · %1$s</string>
+
     <!-- What a channel is for: a standing instruction that holds in that channel only. -->
     <string name="history_channel_note_empty">Say what this channel is for</string>
     <string name="history_channel_note_title">%1$s: what it is for</string>

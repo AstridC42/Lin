@@ -207,12 +207,15 @@ fun ConversationScreen(
   token: String = "",
   onOpenSettings: () -> Unit = {},
   onGetModel: () -> Unit = {},
+  /** The task list. Reached from the drawer, where the conversations are. */
+  onOpenTasks: () -> Unit = {},
   viewModel: ConversationViewModel = hiltViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val chats by viewModel.chats.collectAsStateWithLifecycle()
   val channel by viewModel.channel.collectAsStateWithLifecycle()
   val notes by viewModel.channelNotes.collectAsStateWithLifecycle()
+  val tasks by viewModel.openTasks.collectAsStateWithLifecycle()
   val drawer = rememberDrawerState(DrawerValue.Closed)
   val drawerScope = rememberCoroutineScope()
   val posture by rememberPosture()
@@ -234,12 +237,14 @@ fun ConversationScreen(
             currentId = viewModel.currentChatId,
             currentChannel = channel,
             notes = notes,
+            openTasks = tasks,
             onNewIn = viewModel::openChannel,
             onOpen = viewModel::openChat,
             onDelete = viewModel::deleteChat,
             onMove = viewModel::moveChat,
             onRename = viewModel::renameChannel,
             onNote = viewModel::setChannelNote,
+            onTasks = onOpenTasks,
             onSettings = onOpenSettings,
           )
         }
@@ -259,6 +264,7 @@ fun ConversationScreen(
             currentId = viewModel.currentChatId,
             currentChannel = channel,
             notes = notes,
+            openTasks = tasks,
             onNewIn = { name ->
               viewModel.openChannel(name)
               drawerScope.launch { drawer.close() }
@@ -271,6 +277,10 @@ fun ConversationScreen(
             onMove = viewModel::moveChat,
             onRename = viewModel::renameChannel,
             onNote = viewModel::setChannelNote,
+            onTasks = {
+              drawerScope.launch { drawer.close() }
+              onOpenTasks()
+            },
             onSettings = {
               drawerScope.launch { drawer.close() }
               onOpenSettings()
@@ -1752,16 +1762,32 @@ private fun HistoryDrawer(
   currentId: String?,
   currentChannel: String,
   notes: Map<String, String>,
+  openTasks: String,
   onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
   onMove: (String, String) -> Unit,
   onRename: (String, String) -> Unit,
   onNote: (String, String) -> Unit,
+  onTasks: () -> Unit,
   onSettings: () -> Unit,
 ) {
   ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp)) {
-    HistoryList(chats, currentId, currentChannel, notes, onNewIn, onOpen, onDelete, onMove, onRename, onNote, onSettings)
+    HistoryList(
+      chats,
+      currentId,
+      currentChannel,
+      notes,
+      openTasks,
+      onNewIn,
+      onOpen,
+      onDelete,
+      onMove,
+      onRename,
+      onNote,
+      onTasks,
+      onSettings,
+    )
   }
 }
 
@@ -1772,12 +1798,14 @@ private fun HistoryList(
   currentId: String?,
   currentChannel: String,
   notes: Map<String, String>,
+  openTasks: String,
   onNewIn: (String) -> Unit,
   onOpen: (String) -> Unit,
   onDelete: (String) -> Unit,
   onMove: (String, String) -> Unit,
   onRename: (String, String) -> Unit,
   onNote: (String, String) -> Unit,
+  onTasks: () -> Unit,
   onSettings: () -> Unit,
 ) {
   var query by rememberSaveable { mutableStateOf("") }
@@ -2033,6 +2061,20 @@ private fun HistoryList(
         }
       }
       HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+      // The open things, above settings because it is read daily and settings is not. It says
+      // how the list stands rather than only its name: "Tasks" on its own is a door nobody
+      // opens, and "2 waiting on you" is a reason to.
+      NavigationDrawerItem(
+        label = {
+          Text(
+            if (openTasks.isBlank()) stringResource(R.string.tasks_title)
+            else stringResource(R.string.tasks_open_count, openTasks)
+          )
+        },
+        icon = { Icon(Icons.Filled.Check, contentDescription = null) },
+        selected = false,
+        onClick = onTasks,
+      )
       NavigationDrawerItem(
         label = { Text(stringResource(R.string.open_settings)) },
         icon = { Icon(Icons.Filled.Settings, contentDescription = null) },

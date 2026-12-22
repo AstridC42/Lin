@@ -342,6 +342,17 @@ class SettingsRepository(private val context: Context) {
   suspend fun setLayout(value: String) = write(LAYOUT, value)
 
   /**
+   * The open things Yoru is holding on to, as stored. See [com.lin.agent.core.tasks.Task].
+   *
+   * In the settings file rather than a database of its own: there are a handful of these, they
+   * are read whole or not at all, and the one thing that must never happen to them is being
+   * lost - which a single atomically written file does better than anything with a schema.
+   */
+  val tasks: Flow<String> = read(TASKS, "")
+
+  suspend fun setTasks(value: String) = write(TASKS, value)
+
+  /**
    * What each channel is for, by channel name. See [com.lin.agent.core.history.channelNote].
    *
    * One key holding all of them rather than a key each: channels are made by talking in them,
@@ -850,6 +861,7 @@ class SettingsRepository(private val context: Context) {
     val NOTES_TO_SELF = booleanPreferencesKey("notes_to_self")
     val LAYOUT = stringPreferencesKey("layout")
     val CHANNEL_NOTES = stringPreferencesKey("channel_notes")
+    val TASKS = stringPreferencesKey("tasks")
     val THEME = stringPreferencesKey("theme")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val TEXT_SIZE = stringPreferencesKey("text_size")

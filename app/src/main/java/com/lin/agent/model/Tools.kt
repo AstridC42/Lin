@@ -42,6 +42,19 @@ class LastSaid @Inject constructor() {
   @Volatile var text: String = ""
 }
 
+/**
+ * Which channel the conversation on screen is in, for the tools that file something under it.
+ *
+ * A holder rather than an argument, for the same reason [LastSaid] is one: a tool is run by the
+ * engine, which knows about tools and messages and deliberately nothing about screens. The
+ * conversation sets it; anything headless leaves it empty, which is right - a task written down
+ * by a routine at four in the morning belongs to no channel.
+ */
+@Singleton
+class WhereWeAre @Inject constructor() {
+  @Volatile var channel: String = ""
+}
+
 /** A tool as the settings screen needs to show it. */
 data class ToolListing(val name: String, val description: String, val fromServer: String = "")
 
@@ -86,6 +99,8 @@ constructor(
   private val reminders: com.lin.agent.remind.ReminderBook,
   private val photoDesk: PhotoDesk,
   private val notesFolder: com.lin.agent.notes.NotesFolder,
+  private val taskBook: com.lin.agent.tasks.TaskBook,
+  private val whereWeAre: WhereWeAre,
 ) {
 
   /**
@@ -132,6 +147,11 @@ constructor(
       // Yoru's own reminders, which are not the clock app's alarms: these arrive as a
       // notification from Yoru whether or not anything is open.
       RemindTool(reminders) { java.time.ZoneId.systemDefault() },
+      // The third kind of thing to hold on to, after a reminder's moment and a routine's
+      // schedule: something open, with no time, whose only question is whose move it is.
+      AddTaskTool(taskBook) { whereWeAre.channel },
+      ListTasksTool(taskBook),
+      UpdateTaskTool(taskBook),
       ListRemindersTool(reminders) { java.time.ZoneId.systemDefault() },
       CancelReminderTool(reminders) { java.time.ZoneId.systemDefault() },
       // The user's notes, in the folder they chose inside their Obsidian vault.
