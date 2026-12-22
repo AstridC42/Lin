@@ -342,6 +342,22 @@ class SettingsRepository(private val context: Context) {
   suspend fun setLayout(value: String) = write(LAYOUT, value)
 
   /**
+   * What each channel is for, by channel name. See [com.lin.agent.core.history.channelNote].
+   *
+   * One key holding all of them rather than a key each: channels are made by talking in them,
+   * so there is no moment at which a key could be created, and a settings file with a key per
+   * channel would keep one for every channel there has ever been.
+   */
+  val channelNotes: Flow<Map<String, String>> =
+    read(CHANNEL_NOTES, "").map { com.lin.agent.core.history.channelNotesFrom(it) }
+
+  /** Sets, or with an empty [note] clears, what one channel is for. */
+  suspend fun setChannelNote(channel: String, note: String) {
+    val now = com.lin.agent.core.history.channelNotesFrom(read(CHANNEL_NOTES, "").first())
+    write(CHANNEL_NOTES, com.lin.agent.core.history.channelNotesTo(com.lin.agent.core.history.withChannelNote(now, channel, note)))
+  }
+
+  /**
    * How Yoru is dressed: which palette, day or night, how big the text, and whether the dark
    * grounds go to true black. Stored as ids, so a palette that is renamed or dropped in a later
    * version reads as the default rather than as a crash - see [com.lin.agent.core.look.Look].
@@ -833,6 +849,7 @@ class SettingsRepository(private val context: Context) {
     val NOTES_FOLDER = stringPreferencesKey("notes_folder")
     val NOTES_TO_SELF = booleanPreferencesKey("notes_to_self")
     val LAYOUT = stringPreferencesKey("layout")
+    val CHANNEL_NOTES = stringPreferencesKey("channel_notes")
     val THEME = stringPreferencesKey("theme")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val TEXT_SIZE = stringPreferencesKey("text_size")

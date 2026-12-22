@@ -263,6 +263,30 @@ constructor(
   private val saved: SavedStateHandle,
 ) : ViewModel() {
 
+  /**
+   * What each channel is for. Used by the drawer to show it and by [promptForToday] to say it.
+   *
+   * See [com.lin.agent.core.history.channelNote]: a channel is still the conversations in it,
+   * and this is the one thing it has of its own.
+   */
+  val channelNotes: kotlinx.coroutines.flow.StateFlow<Map<String, String>> =
+    settings.channelNotes.stateIn(
+      viewModelScope,
+      kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),
+      emptyMap(),
+    )
+
+  /**
+   * Says what a channel is for, or forgets it with an empty [note].
+   *
+   * It takes effect on the next conversation in that channel rather than on the one open now:
+   * the system prompt is settled when a conversation starts, and changing it underneath a
+   * conversation in progress is how a model's context gets thrown away mid-answer.
+   */
+  fun setChannelNote(channel: String, note: String) {
+    viewModelScope.launch { settings.setChannelNote(channel, note) }
+  }
+
   /** How the app is laid out: a dial for home, or the conversation. See [AppLayout]. */
   val layout: kotlinx.coroutines.flow.StateFlow<com.lin.agent.core.layout.AppLayout> =
     settings.layout
@@ -1438,10 +1462,26 @@ constructor(
         com.lin.agent.core.persona.styleNote(com.lin.agent.core.persona.styleSamples(mine))
       } else ""
 
+    // Where this conversation is filed, and what the user has asked for there. Read here rather
+    // than carried on the conversation, so a channel renamed or a note changed takes effect on
+    // the next conversation in it without touching any history.
+    val here = channel.value
+    val note =
+      if (here.isBlank()) ""
+      else
+        com.lin.agent.core.history.channelPrompt(
+          here,
+          com.lin.agent.core.history.channelNote(
+            runCatching { settings.channelNotes.first() }.getOrDefault(emptyMap()),
+            here,
+          ),
+        )
+
     return com.lin.agent.core.persona.yoruPrompt(
       today = todayLine(System.currentTimeMillis()),
       persona = listOf(who, style).filter { it.isNotBlank() }.joinToString(" "),
       capabilities = capabilityPrompt(offered),
+      channel = note,
     )
   }
 

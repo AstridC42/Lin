@@ -87,7 +87,12 @@ const val ABOUT_EMOJI =
  *
  * [today] is the date line, [situation] is how this particular answer reaches the user (empty
  * in a normal chat; a sentence or two in a car or on a watch), [persona] is what the user
- * asked for, and [capabilities] describes the tools this turn is being given.
+ * asked for, [channel] is where this conversation is filed and what they have asked for there
+ * (empty in the main chat - see [com.lin.agent.core.history.channelPrompt]), and
+ * [capabilities] describes the tools this turn is being given.
+ *
+ * The channel sits between the two for the same reason the situation sits after them: it
+ * narrows what the user asked for in general, so it has to be read after it.
  *
  * Nothing is trimmed away when empty except by being empty: joining on single spaces and
  * dropping blanks keeps the prompt identical between a surface that has a situation and one
@@ -99,6 +104,7 @@ fun yoruPrompt(
   persona: String,
   capabilities: String,
   situation: String = "",
+  channel: String = "",
 ): String =
   listOf(
     today,
@@ -106,6 +112,7 @@ fun yoruPrompt(
     WHO_YORU_IS,
     ABOUT_EMOJI,
     persona,
+    channel,
     situation,
     capabilities,
   )
