@@ -36,6 +36,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -103,7 +104,8 @@ class AskWidget : GlanceAppWidget() {
   override val sizeMode = SizeMode.Responsive(setOf(NARROW, BAR, TALL))
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
-    provideContent { GlanceTheme(colors = YoruWidgetColors) { AskContent() } }
+    val look = widgetLook(context)
+    provideContent { GlanceTheme(colors = widgetColors(context, look)) { AskContent() } }
   }
 
   @Composable
@@ -200,13 +202,18 @@ class AskWidget : GlanceAppWidget() {
     }
   }
 
-  private companion object {
+  companion object {
+    /** Redraws every placed copy, for when the look changes. Never fatal. */
+    suspend fun refresh(context: Context) {
+      runCatching { AskWidget().updateAll(context) }
+    }
+
     /** Two cells: no room for words, so the mark and the microphone and nothing else. */
-    val NARROW = DpSize(110.dp, 56.dp)
+    private val NARROW = DpSize(110.dp, 56.dp)
     /** The bar as it is meant to be seen. */
-    val BAR = DpSize(180.dp, 56.dp)
+    private val BAR = DpSize(180.dp, 56.dp)
     /** A second row, for the questions worth a single tap. */
-    val TALL = DpSize(180.dp, 104.dp)
+    private val TALL = DpSize(180.dp, 104.dp)
 
     /** The word on the chip, and the question it sends. */
     val QUICK =

@@ -159,6 +159,8 @@ data class SettingsState(
   val notesToSelf: Boolean = true,
   /** The layout id: "instrument" or "foundry". See [com.lin.agent.core.layout.AppLayout]. */
   val layout: String = "",
+  /** Palette, day or night, text size, true black. See [com.lin.agent.core.look.Look]. */
+  val look: com.lin.agent.core.look.Look = com.lin.agent.core.look.Look(),
   /** The four tiles on Yoru's car screen. Always four; an empty one is a slot nobody filled. */
   val carShortcuts: List<com.lin.agent.core.car.CarShortcut> = emptyList(),
   /** Whether each answer carries how long it took. */
@@ -314,6 +316,7 @@ constructor(
           hfToken = settings.hfToken.first(),
           notesToSelf = settings.notesToSelf.first(),
           layout = settings.layout.first(),
+          look = settings.look.first(),
           showTiming = settings.showTiming.first(),
           writeLikeMe = settings.writeLikeMe.first(),
           immichUrl = settings.immichUrl.first(),
@@ -1065,6 +1068,39 @@ constructor(
   fun setLayout(layout: com.lin.agent.core.layout.AppLayout) {
     _state.update { it.copy(layout = layout.id) }
     viewModelScope.launch { settings.setLayout(layout.id) }
+  }
+
+  /**
+   * The look, as one value. Only what actually changed is written, because each of the four is
+   * its own key and a palette tap should not rewrite the text size.
+   *
+   * The theme itself follows the stored settings rather than this state, so the whole app turns
+   * over - the panel, the car screen, the widgets - and not only the screen with the chips on it.
+   */
+  fun setLook(look: com.lin.agent.core.look.Look) {
+    val was = _state.value.look
+    if (was == look) return
+    _state.update { it.copy(look = look) }
+    viewModelScope.launch {
+      if (look.theme != was.theme) settings.setTheme(look.theme)
+      if (look.mode != was.mode) settings.setThemeMode(look.mode)
+      if (look.textSize != was.textSize) settings.setTextSize(look.textSize)
+      if (look.black != was.black) settings.setBlackGrounds(look.black)
+      // The text size is the app's own business; the other three are what a widget is drawn in.
+      if (look.theme != was.theme || look.mode != was.mode || look.black != was.black) refreshWidgets()
+    }
+  }
+
+  /**
+   * A widget is drawn by the launcher and only when it is asked to be. Without this, a new
+   * palette reaches the home screen whenever the next answer happens to land - which reads as
+   * the setting not having worked.
+   */
+  private suspend fun refreshWidgets() {
+    runCatching {
+      com.lin.agent.widget.AskWidget.refresh(appContext)
+      com.lin.agent.widget.LastAnswerWidget.refresh(appContext)
+    }
   }
 
   fun setNotesToSelf(on: Boolean) {

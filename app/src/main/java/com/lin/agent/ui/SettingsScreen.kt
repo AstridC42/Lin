@@ -220,7 +220,7 @@ fun SettingsScreen(
             modifier = Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            SettingsHome(state, selected = shown, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout)
+            SettingsHome(state, selected = shown, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout, onLook = viewModel::setLook)
           }
           shown?.let { tab ->
             // Keyed on the tab so each category keeps its own scroll position.
@@ -247,7 +247,7 @@ fun SettingsScreen(
               modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              SettingsHome(state, selected = null, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout)
+              SettingsHome(state, selected = null, onPick = { openTab = it.ordinal }, onLayout = viewModel::setLayout, onLook = viewModel::setLook)
             }
           } else {
             SettingsPage(tab, state, viewModel, onOpenMemory, onOpenDocuments, onOpenTraining, onOpenBackup, onOpenMcp, Modifier.fillMaxSize())
@@ -301,6 +301,7 @@ internal fun SettingsHome(
   selected: SettingsTab?,
   onPick: (SettingsTab) -> Unit,
   onLayout: (com.lin.agent.core.layout.AppLayout) -> Unit,
+  onLook: (com.lin.agent.core.look.Look) -> Unit,
 ) {
   val layout = com.lin.agent.core.layout.AppLayout.from(state.layout)
 
@@ -331,6 +332,7 @@ internal fun SettingsHome(
 
   GaugePanel(state)
   LayoutChoice(layout, onLayout)
+  LookChoice(state.look, onLook)
   if (layout == com.lin.agent.core.layout.AppLayout.INSTRUMENT) {
     SettingsTab.entries.chunked(2).forEach { pair ->
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
